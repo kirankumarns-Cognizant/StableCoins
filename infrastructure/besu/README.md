@@ -52,6 +52,22 @@ Genesis and compiler both target London. Gas price is positive (minimum 1000 wei
 per gas); zeroBaseFee removes the base fee, not the configured execution fee.
 The gas asset is **BESU_GAS**, with no asserted USD/public-ETH value.
 
+### Isolated Node dependency security overrides
+
+The lockfile retains Solidity 0.8.30, ethers 6.16.0 and OpenZeppelin 5.4.0.
+Scoped npm overrides select `solc -> tmp 0.2.7` and `ethers -> ws 8.21.0` to
+address the temporary-path and WebSocket advisories without changing the compiler
+or contract. Do not replace this with an unreviewed `npm audit fix --force`.
+After pulling dependency changes, use the locked install below, run tests and
+inspect `npm --prefix infrastructure/besu audit`. An audit with no known findings
+is not a smart-contract or whole-solution security assessment (R08).
+
+References: [tmp symlink](https://github.com/advisories/GHSA-52f5-9888-hmc6),
+[tmp path traversal](https://github.com/advisories/GHSA-ph9p-34f9-6g65),
+[tmp type bypass](https://github.com/advisories/GHSA-7c78-jf6q-g5cm),
+[ws disclosure](https://github.com/advisories/GHSA-58qx-3vcg-4xpx) and
+[ws memory exhaustion](https://github.com/advisories/GHSA-96hv-2xvq-fx4p).
+
 ## 1. Install and compile source
 
 Why: install the isolated reproducible tooling and compile the reviewed token.

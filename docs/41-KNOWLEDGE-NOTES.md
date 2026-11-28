@@ -839,6 +839,72 @@ For this product vision, the engineering implication is to evaluate controls at 
 
 Sources: [Binance preliminary incident report](https://www.binance.com/en/square/post/384328127385979), [US forfeiture complaint filed November 23, 2026](https://www.justice.gov/usao-dc/media/1473936/dl?inline=), [EIP-7702 specification and security considerations](https://eips.ethereum.org/EIPS/eip-7702). Product implications are engineering inference.
 
+## K14: What does the spring-jcl Commons Logging warning mean?
+
+Date learned: 28 November 2026.
+
+Spring supplies spring-jcl, a bridge that connects Commons Logging calls to the configured logging system. The standard commons-logging library contains overlapping classes. When both implementations are visible to the JVM, Spring warns about potential conflicts. A dependency can bring the extra library indirectly (a transitive dependency), or package a copy inside its own jar (shading).
+
+The classpath is the collection of compiled application classes and libraries available to a running Java process. Overlapping logging classes can make behavior depend on which implementation is loaded. This warning alone does not establish that a test, payment, database operation or blockchain transfer failed. Repetition can occur because separate test JVMs or services each initialize logging.
+
+The usual cleanup is to inspect the resolved Maven dependency tree and exclude the redundant commons-logging dependency at its source, while preserving Spring's bridge and the intended logging backend. A shaded copy may require a different dependency-level remedy. Deleting jar files manually from Maven's cache is not a durable dependency fix. Project example: the warning appeared during PostgreSQL integration tests; no direct commons-logging declaration was found in the service POM scan, and the resolved source has not yet been established. Dependency cleanup remains E01 in the central backlog.
+
+Source: [Spring Framework maintainers: warning for overlapping Commons Logging implementations](https://github.com/spring-projects/spring-framework/issues/30575). Project reference: [service dependencies](../services/blockchain-service/pom.xml).
+
+### Why does Java warn that Byte Buddy loaded an agent dynamically?
+
+Date learned: 28 November 2026.
+
+A Java instrumentation agent can modify loaded classes. Testing libraries such as Mockito use Byte Buddy instrumentation to create certain kinds of mocks. Java 21 warns when an agent is attached to an already-running JVM, in preparation for tighter defaults in a future release. Seeing byte-buddy-agent in a test log establishes agent loading; Mockito is a common explanation, but the warning alone does not identify which library requested attachment. An instrumentation agent is a JVM tool, not an AI agent or a payment worker.
+
+The suggested EnableDynamicAgentLoading flag explicitly permits dynamic attachment and suppresses its warning; it does not repair an application defect or prove tests passed. The instrumentation trace option helps identify callers. A durable test configuration can attach the supported Mockito agent at JVM startup instead, after checking compatibility with the project's actual version. The separate bootstrap-classpath sharing warning concerns reduced class-data-sharing optimization after the bootstrap search path changes; it is not itself a test failure. Multiple forked test JVMs can repeat these messages. Assess the actual test results and verification gates rather than warning presence alone, and avoid changing the JVM configuration during an active acceptance run.
+
+Sources: [Mockito instrumentation guidance for Java 21+](https://javadoc.io/static/org.mockito/mockito-core/5.14.1/org/mockito/Mockito.html), [OpenJDK JEP 451](https://openjdk.org/jeps/451). Future test-tool compatibility review is tracked under D01 in the central backlog; no JVM flag or dependency change is implied by this explanation.
+
+## K15: How can another coding-agent session understand this project and inspect large logs?
+
+Date learned: 28 November 2026.
+
+A coding agent running in a Codespace can inspect files and tools in that environment directly. That access does not automatically reproduce the full conversation history or local memories of an agent on a different computer. OpenAI documents local Codex memory as host-specific state and recommends keeping required guidance in AGENTS.md or checked-in documentation. Signing in to the same account is not a substitute for an explicit project handover.
+
+A useful handover identifies the current revision, architecture decisions, latest observed evidence, unresolved questions and next validation gate. Repository instructions, activity history, the central backlog and conceptual knowledge notes have different purposes and together support continuity. Runtime logs and private handovers may exist only in one checkout; another session must verify their presence rather than assume Git transferred them. Preserve credentials separately from such context.
+
+Large diagnostic files can be analyzed in place or downloaded and attached as files rather than pasted into a chat. Analyze the final machine-readable report and fresh test reports alongside raw logs. Tests that deliberately reject invalid operations may log exceptions while passing, so an ERROR line alone does not prove a defect; conversely, a successful build alone does not establish an independent acceptance gate or a real blockchain transfer. Classify findings by evidence and preserve original logs.
+
+Sources: [Codex CLI](https://developers.openai.com/codex/cli/), [OpenAI: local Codex memories and required repository guidance](https://learn.chatgpt.com/docs/customization/memories), [project verification runner](../scripts/local-workbench.cjs). Codespaces use follows from running the Linux CLI in its terminal, subject to organization policy, network access and account availability.
+
+## K16: Why can Java verification pass while Besu setup reports a missing Node dependency or wallet?
+
+Date learned: 28 November 2026.
+
+The Java services and isolated Besu setup tooling use different dependency systems. Maven resolves Java artifacts; the setup component's package.json and lockfile define its Node libraries, including ethers for EVM interaction. A successful Java build does not install every Node component's dependencies. A Node MODULE_NOT_FOUND error during module loading can stop a status command before any blockchain connection is attempted; it therefore does not establish that the chain is down or defective. npm ci installs the locked Node dependency set in the selected component. It does not provision wallets or deploy contracts.
+
+Git transfers tracked source and lockfiles, while ignored node_modules and private wallet/password files are normally absent in another checkout. Missing credential files at default paths do not prove that a previously created wallet or private network no longer exists. For an existing chain, restoring the matching wallet and preserving its password is different from generating a new wallet: a new key has a different address, may lack permission and holds none of the original address's assets. Inventory existing chain identity and retained wallet generations before choosing restoration or fresh development setup. The source-code backup and recoverable runtime-state backup therefore serve different purposes.
+
+Project references: [isolated Node dependencies](../infrastructure/besu/package.json), [credential setup](../infrastructure/besu/CREDENTIAL-SETUP.md), [network setup and preserved identity](../infrastructure/besu/README.md). These describe project behavior; missing-file observations and operational commands remain in activity status/SOP rather than this learning note.
+
+### Why can a machine pass tests but be too small to run the complete Besu demo?
+
+Date learned: 28 November 2026.
+
+Tests can launch temporary databases sequentially and replace external services with mocks. The integrated demo instead runs validators, an RPC node, application services, database and messaging processes concurrently. Memory limits and Java heap limits apply to individual processes; their aggregate demand and native-memory overhead still compete on the same host. Passing a test build therefore does not prove sufficient capacity for the full topology. This project's provisional resource floor is a conservative setup guard, not measured production sizing. Free disk must also accommodate images, build artifacts and growing chain/database state.
+
+Codespaces machine types determine the remote host's resources independently of the laptop used to access it. Changing the existing Codespace's machine type and restarting it is different from creating a new workspace; preserve work and private state rather than deleting/recreating the Codespace as a sizing shortcut. Available machine types and their billing differ by account/policy. After resizing, inspect the resources visible to Docker because those are what the setup guard checks. An absent setup manifest is a separate initialization condition, not proof of an unhealthy blockchain.
+
+Sources: [GitHub: changing Codespaces machine type](https://docs.github.com/en/codespaces/customizing-your-codespace/changing-the-machine-type-for-your-codespace), [project resource check and status preconditions](../infrastructure/besu/network.cjs), [Besu topology](../infrastructure/besu/compose.yml).
+
+## K17: How can we patch an indirect dependency without changing a deployed token?
+
+Date learned: 28 November 2026.
+
+A direct dependency is named by the application; its dependencies are transitive. A vulnerable transitive package can cause an audit to flag both that package and its parent. The package-level audit count therefore need not equal the number of distinct advisory records or prove a vulnerability is exposed by a particular application path. Assess the installed versions and actual usage, and verify the patched tree rather than infer compromise from an audit warning.
+
+npm overrides let a project select a reviewed transitive version, including a selection scoped to a particular parent. An override can cross the parent's declared version range, so compatibility must be tested; it is not automatically safe just because an audit becomes clean. The lockfile records the resolved versions and integrity information. A clean locked installation checks that another checkout can reproduce that selection. Forced automatic remediation can instead replace a pinned compiler or other direct dependency, which requires a broader review.
+
+For blockchain tooling, a compiler change can alter deployment bytecode, metadata or runtime identity even when Solidity source is unchanged. Compare the compiler, ABI, deployment bytecode and runtime-code hash before and after a dependency repair. An unchanged artifact preserves that identity, but does not establish smart-contract security, receipt acceptance or a live deployment. Preserve existing chain manifests and deployed contract identities separately.
+
+Project example: only the isolated setup component's solc -> tmp and ethers -> ws selections were changed; the fixed-supply Solidity source, compiler and top-level libraries remained pinned. This is a dependency remediation pattern, not new mint/burn functionality. Sources: [npm overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#overrides), [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/), [Besu dependency configuration](../infrastructure/besu/package.json), [contract compilation](../infrastructure/besu/compile.cjs). Advisory-specific references are in the Besu setup guide.
+
 ## K11: Why can a test work from one folder and fail from another?
 
 Date learned: 27 November 2026.
