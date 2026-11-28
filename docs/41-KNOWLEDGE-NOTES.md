@@ -883,15 +883,49 @@ Git transfers tracked source and lockfiles, while ignored node_modules and priva
 
 Project references: [isolated Node dependencies](../infrastructure/besu/package.json), [credential setup](../infrastructure/besu/CREDENTIAL-SETUP.md), [network setup and preserved identity](../infrastructure/besu/README.md). These describe project behavior; missing-file observations and operational commands remain in activity status/SOP rather than this learning note.
 
+### How do network initialization, startup, identity pinning and token deployment differ?
+
+Date learned: 28 November 2026.
+
+These are separate responsibilities. Initialization generates validator/node identities and a genesis definition, the starting rules and allocations of a new private blockchain. Starting containers launches node processes against that retained identity and state. A running container does not by itself prove responsive RPC, peer connectivity or validator agreement: application readiness and actual block production need their own evidence. A Docker health indicator reflects its configured probe, not complete payment readiness.
+
+Identity pinning checks and retains the genesis block hash and expected validator identity. A chain ID alone is insufficient because a reset could reuse the same numeric chain ID while creating a different history. Preserving the pinned identity prevents a previous payment's references being silently reinterpreted on another private chain. Initializing again is therefore different from restarting existing nodes.
+
+Token deployment is a signed on-chain operation that creates the contract; in this fixed-supply DEMOUSD design the constructor allocates the demonstration supply to treasury. Preparing/compiling a contract is not deployment, and genesis native gas allocations are not the ERC-20 token supply or fiat reserves. Deployment evidence, including its contract address and receipt, must remain tied to the pinned chain. A later read-only preflight checks the configured chain/token, balances, gas and block progression; it neither approves a customer payment nor submits a transfer.
+
+Sources: [private network setup](../infrastructure/besu/README.md), [initialization and pinning](../infrastructure/besu/network.cjs), [durable contract deployment](../infrastructure/besu/deploy.cjs), [fixed-supply token](../infrastructure/besu/contracts/BesuDemoUSD.sol).
+
+### Why can credential status say passwordVerified false after a successful password setup?
+
+Date learned: 28 November 2026.
+
+File readiness and cryptographic verification answer different questions. A metadata-only status tool can confirm that encrypted keystores and a password file exist with restricted permissions without reading their contents. It cannot establish that the password unlocks the intended key, so it must not assert password verification. An interactive setup helper can establish that separately by decrypting the saved keystore, checking its public address, and only then saving the verified password file.
+
+Project example: credential-status deliberately returns passwordVerified false even when all files are present. PrepareBesuPassword's success message is evidence of an actual unlock during that helper invocation. Neither result proves RPC availability, chain identity, sufficient treasury funds or authorization to submit a payment; those checks belong to later, separate boundaries. Sources: [metadata-only status](../infrastructure/besu/credential-status.cjs), [interactive password verification](../infrastructure/besu/PrepareBesuPassword.java), [credential guide](../infrastructure/besu/CREDENTIAL-SETUP.md).
+
 ### Why can a machine pass tests but be too small to run the complete Besu demo?
 
 Date learned: 28 November 2026.
 
 Tests can launch temporary databases sequentially and replace external services with mocks. The integrated demo instead runs validators, an RPC node, application services, database and messaging processes concurrently. Memory limits and Java heap limits apply to individual processes; their aggregate demand and native-memory overhead still compete on the same host. Passing a test build therefore does not prove sufficient capacity for the full topology. This project's provisional resource floor is a conservative setup guard, not measured production sizing. Free disk must also accommodate images, build artifacts and growing chain/database state.
 
+Docker's reported memory is RAM available to its daemon host, which may be a Codespace or virtual machine; it is not the Docker image's disk size. A per-container memory limit caps that container and cannot create additional host RAM. Project example: the Besu topology has four validators and one RPC node, each capped at 1.5 GiB with a 768 MiB Java heap. Those limits are distinct from actual usage and from the host's memory requirement. The host must also accommodate the operating system, Docker, native JVM memory and the other application processes; adding up heap sizes alone is not capacity planning.
+
+The setup's provisional minimum is 12 GiB of Docker-reported memory, separate from its 6 GiB free-disk prerequisite. `df -h` describes filesystem space, whereas `free -h` describes memory visible to that Linux environment and `docker info` describes the Docker daemon's host resources. Those views can differ when the daemon runs remotely or inside another virtual machine. Illustrative example: 8.2 GiB free on a 32 GiB filesystem clears the documented disk floor but says nothing about available RAM. Likewise, Docker reporting 7.8 GiB describes an approximately 8 GiB memory environment, not an image-size problem. Raising Compose limits or adding disk cannot satisfy a host-RAM minimum.
+
 Codespaces machine types determine the remote host's resources independently of the laptop used to access it. Changing the existing Codespace's machine type and restarting it is different from creating a new workspace; preserve work and private state rather than deleting/recreating the Codespace as a sizing shortcut. Available machine types and their billing differ by account/policy. After resizing, inspect the resources visible to Docker because those are what the setup guard checks. An absent setup manifest is a separate initialization condition, not proof of an unhealthy blockchain.
 
-Sources: [GitHub: changing Codespaces machine type](https://docs.github.com/en/codespaces/customizing-your-codespace/changing-the-machine-type-for-your-codespace), [project resource check and status preconditions](../infrastructure/besu/network.cjs), [Besu topology](../infrastructure/besu/compose.yml).
+Sources: [Besu setup prerequisites](../infrastructure/besu/README.md), [GitHub: changing Codespaces machine type](https://docs.github.com/en/codespaces/customizing-your-codespace/changing-the-machine-type-for-your-codespace), [project resource check and status preconditions](../infrastructure/besu/network.cjs), [Besu topology and limits](../infrastructure/besu/compose.yml). Follow-up incorporated from the owner's Codespaces learning notes on 28 November 2026; the duplicate K14 heading was consolidated into this existing topic.
+
+### Why can a Java blockchain node fail to load native libraries inside a container?
+
+Date learned: 29 November 2026.
+
+Java applications can use native shared libraries for operating-system information, networking and cryptography. JNA and Netty may extract those libraries to a temporary directory before loading them. A writable directory is not enough: a filesystem mounted noexec can prevent executable mappings of a shared object, producing UnsatisfiedLinkError or failed to map segment from shared object. A later NoClassDefFoundError can be the consequence of that earlier initialization failure; it does not necessarily mean a Java dependency is absent.
+
+Container hardening must accommodate these runtime needs explicitly. An executable temporary mount is a limited exception, not a reason to make the entire filesystem writable or grant privileged mode. Keep the mount bounded and retain nosuid/nodev, a non-root process, dropped capabilities and no-new-privileges. The exception still allows native code in that mount, so it belongs in the documented security configuration. Container recreation applies changed mount settings; preserved external chain data and node identities are separate from the disposable container filesystem.
+
+Project example: Besu uses a bounded temporary mount for native libraries. Restart loops indicate repeated process exits; a container inventory and passing mocked tests alone do not prove successful native initialization or blockchain consensus. Sources: [Besu container configuration](../infrastructure/besu/compose.yml), [Docker tmpfs mounts](https://docs.docker.com/engine/storage/tmpfs/), [JNA native loading](https://github.com/java-native-access/jna/blob/master/src/com/sun/jna/Native.java).
 
 ## K17: How can we patch an indirect dependency without changing a deployed token?
 

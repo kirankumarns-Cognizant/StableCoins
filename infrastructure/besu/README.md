@@ -9,6 +9,29 @@ It is **not yet wired into payment execution or automatic orchestration**.
 Do not point the existing public-testnet configuration at Besu. The existing
 Base Sepolia application path, public wallets and completed payments are preserved.
 
+## Recovery from native-library startup failures
+
+If logs show JNA `failed to map segment from shared object` and Netty warns
+that extracted libraries under `/tmp` cannot execute, use the corrected Compose
+temporary mount. It permits native-library loading on a bounded 128 MiB tmpfs
+while retaining nosuid/nodev and the other container restrictions. This change
+does not require new wallets, genesis generation or deployment.
+
+After pulling the correction, in Codespaces Bash run:
+
+```bash
+node infrastructure/besu/cli.cjs stop
+node infrastructure/besu/cli.cjs start
+node infrastructure/besu/cli.cjs status
+```
+
+The start command uses Compose `up -d`, which recreates containers when their
+configuration changes while retaining their existing bind-mounted node data.
+A plain container restart does not apply changed mount options. Do not repeat
+`init` or remove network state. Inspect startup logs and sustained uptimes before
+retrying `node infrastructure/besu/cli.cjs pin`. Successful pinning is still
+required before explicit token deployment. Track acceptance under B09/B10.
+
 ## Component boundary
 
 - This folder owns the Compose topology, genesis/node setup, development token,
@@ -106,6 +129,15 @@ means preserve the directory for inspection; do not initialize/fund from it.
 
 Why: generate four validator identities and a separate RPC identity, write
 the genesis/allowlists and retain all data under ignored `.local/besu-network`.
+
+Download the pinned image before initialization, so its first download is not
+part of the bounded identity-generation command. Recheck free disk after the
+download: initialization/start still require at least 6 GiB available.
+
+~~~bash
+docker pull hyperledger/besu:26.9.0
+df -h /workspaces/StableCoins
+~~~
 
 ~~~bash
 node infrastructure/besu/cli.cjs init

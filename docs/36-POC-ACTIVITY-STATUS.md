@@ -6,6 +6,37 @@
 
 Recorded 2026-11-23. **Owner-observed MOCK USDC wallet walkthrough completed through RECONCILED. Overall POC acceptance remains in progress.**
 
+## 29 November 2026 - Besu native-library startup repair (B09)
+
+- Owner supplied validator-3 logs showing Netty cannot execute extracted libraries under /tmp and fatal JNA UnsatisfiedLinkError: failed to map segment from shared object, followed by NoClassDefFoundError during Besu startup. This identifies the initiating native-library mount failure behind the observed restart loop; it does not establish healthy RPC or consensus.
+- Corrected only the isolated Besu shared Compose temporary mount to explicitly permit execution while retaining its 128 MiB bound, nosuid/nodev, read-only root, non-root identity, dropped capabilities and no-new-privileges. Existing node data, genesis, keys, contract artifacts and public application configuration are unchanged. No reinitialization is required.
+- Local Node suite executed 32 cases: 31 passed, zero failures/cancellations, one existing Linux-only permission case skipped on Windows. The new guard checks all five nodes inherit the executable bounded mount and retain container restrictions; the contract compilation case also passed. No Docker runtime test executed on this Windows host. Codespaces must recreate the containers using the corrected Compose file, inspect stable startup/logs and retry identity pinning. B09/B10 remain open.
+
+## 28 November 2026 - Besu startup restart loop blocks identity pinning (B09)
+
+- Owner's later observation shows containers created four minutes earlier with uptimes of only 2-30 seconds; validator 3 explicitly reports Restarting (1). Initial process startup did not establish stable node operation. The subsequent pin command returned BESU_RPC_UNAVAILABLE_OR_INVALID; no successful identity pin, token deployment or private payment is established.
+- Root cause is not yet known. Next: collect bounded validator-3 and RPC container logs before changing configuration. Preserve initialized genesis, node identities, data and wallets; do not repeat init, reset state or attempt deployment while nodes are restarting. B09 remains validation required and B10 remains open.
+
+## 28 November 2026 - Besu initialized and five containers started (B09/B12)
+
+- Owner confirmed Git ignore for both dedicated Codespaces keystores and the treasury password file, completing B12's remaining provisioning check after prior pair/password unlock verification and owner-only metadata checks. B12 closed on this owner-reported Codespaces evidence; all earlier wallet generations remain preserved.
+- Pinned Besu image pull succeeded for hyperledger/besu:26.9.0; owner reported digest sha256:fc1813d67d630d7660eea6ee555c01e73bfecda3e54d24f9484c1c4a52c6fcb0. Filesystem after pull has 7.3 GiB available, above the 6 GiB floor. Initialization returned BESU_INITIALIZED, transactionSubmitted false, chainStarted false.
+- Owner then started the isolated stablecoins-besu project. Compose reported its network created and all four validators plus the RPC node started; CLI returned BESU_START_REQUESTED. At the subsequent 14-second observation all five containers were Up with health: starting. This establishes process startup only, not healthy RPC, block progression or QBFT consensus. No contract deployment or private payment is reported.
+- Next: allow bootstrap time, inspect status and run the explicit pin operation to validate the generated genesis/validator identity before contract deployment. Keep host RPC private. Do not repeat init or remove chain/wallet state. B09/B10 remain open for remaining network/runtime acceptance, including durable identity, preflight, permissioning and quorum behavior.
+
+## 28 November 2026 - Codespaces treasury password and file readiness verified (B12/B09)
+
+- Owner ran PrepareBesuPassword against the saved Codespaces treasury keystore and received BESU_TREASURY_PASSWORD_VERIFIED_AND_SAVED. The helper verified the existing wallet before writing .local/secrets/besu-treasury-password; no password was shared. Subsequent credential-status reports BESU_CREDENTIAL_FILES_PRESENT with all three files present, regular and owner-only.
+- The status tool intentionally reports passwordVerified false because it checks file metadata without opening/unlocking keystores. The preceding Java helper success establishes password verification for that invocation; no failure is inferred from the status field. Application execution and transaction submission remain false; RPC reachability was not checked.
+- Next: confirm Git ignore for the three private files, pre-pull the pinned Besu image, recheck disk, initialize the private chain once, start and inspect containers. B12 retains only its final Git-ignore confirmation; B09/B10 private-chain/application acceptance remain open. Preserve existing files and any incomplete network state. No chain initialization, genesis pin, deployment or payment has been reported.
+
+## 28 November 2026 - Codespaces tooling and dedicated wallet pair verified (B09/B12/R08)
+
+- Owner repeated the isolated locked install and audit after pulling afd3fac: zero known vulnerabilities. Codespaces Node suite executed all 31 cases, 31 passed, zero failures/cancellations/skips, including the Linux permissions check skipped on Windows. Compilation printed BESU_DEMOUSD_COMPILED; no deployment or wallet operation was performed by compilation.
+- Attached standalone wallet-utility package log ends BUILD SUCCESS, duration 22.332 seconds, at 2026-11-28T17:32:03Z. The requested package command skips tests; no wallet-utility unit-test execution is inferred. Shade warnings include duplicate Netty classes and metadata/license resources; successful packaging and observed wallet operations do not establish all shaded networking paths. Retain a scoped dependency review under R08 without changing the working utility during setup.
+- Owner interactively generated the distinct Codespaces treasury/beneficiary pair and reopened both saved keystores, receiving BESU_PAIR_VERIFIED. Subsequent credential-status confirms both files are regular and owner-only, while .local/secrets/besu-treasury-password is absent. The status remains BESU_CREDENTIAL_SETUP_REQUIRED. Preserve these wallets and all earlier Windows/public generations. Public addresses are retained in the ignored handover. No chain initialization, pinning, deployment or private payment is claimed.
+- Next: use PrepareBesuPassword to verify/save the existing Codespaces treasury password and confirm file readiness/Git ignore; pre-pull the pinned Besu image and recheck disk, then initialize once, start and inspect the five-node network. Preserve any incomplete initialization rather than deleting/recreating it. B12 remains validation required for the missing password-file step; B09/B10 remain open.
+
 ## 28 November 2026 - Besu dependency remediation and memory prerequisite (R08/B09/B12)
 
 - Owner's audit identifies solc -> tmp (temporary-path advisories) and ethers -> ws (disclosure/memory exhaustion). Retained exact top-level Solidity 0.8.30, ethers 6.16.0 and OpenZeppelin 5.4.0; added scoped overrides for tmp 0.2.7 and ws 8.21.0 and regenerated the lockfile. The intermediate tmp 0.2.6 selection exposed its follow-up type-confusion advisory and was replaced before acceptance/publication. No forced top-level dependency or compiler upgrade was used.

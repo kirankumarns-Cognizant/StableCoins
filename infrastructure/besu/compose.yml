@@ -14,7 +14,9 @@ x-node: &node
   cap_drop: [ALL]
   read_only: true
   tmpfs:
-    - /tmp:size=128m,mode=1777
+    # Besu's JNA/Netty libraries must map extracted native code from this bounded tmpfs.
+    # Retain nosuid/nodev, dropped capabilities and the read-only container root.
+    - /tmp:rw,exec,nosuid,nodev,size=128m,mode=1777
   logging:
     options:
       max-size: "10m"

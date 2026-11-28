@@ -64,6 +64,22 @@ test('all nodes enforce permissions and positive gas; only RPC node exposes boun
   assert.match(compose,/internal: true/);
   assert.equal((compose.match(/ipv4_address:/g)||[]).length,5);
 });
+test('all Besu nodes inherit executable bounded native-library scratch space without privileged containers',()=>{
+  const compose=fs.readFileSync(path.join(__dirname,'../compose.yml'),'utf8');
+  const shared=compose.slice(compose.indexOf('x-node:'),compose.indexOf('\nservices:'));
+  const mount=/^\s+- \/tmp:([^\r\n]+)$/m.exec(shared);
+  assert.ok(mount,'native-library temporary mount must exist in the shared node definition');
+  const options=new Set(mount[1].split(','));
+  for(const required of ['rw','exec','nosuid','nodev','size=128m','mode=1777'])assert.ok(options.has(required),required);
+  assert.ok(!options.has('noexec'),'JNA must be able to map its extracted shared library');
+  assert.match(shared,/read_only: true/);
+  assert.match(shared,/cap_drop: \[ALL\]/);
+  assert.match(shared,/no-new-privileges:true/);
+  assert.doesNotMatch(compose,/privileged:\s*true/);
+  assert.equal((compose.match(/<<: \*node/g)||[]).length,5);
+  assert.equal((compose.match(/^\s+tmpfs:/gm)||[]).length,1,'nodes must not override the shared mount');
+});
+
 test('contract compiles for London and exposes no later mint, owner or upgrade capability',()=>{
   const artifact=compile();
   assert.equal(artifact.evmVersion,'london');
