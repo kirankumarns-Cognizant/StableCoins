@@ -80,6 +80,27 @@ test('all Besu nodes inherit executable bounded native-library scratch space wit
   assert.equal((compose.match(/^\s+tmpfs:/gm)||[]).length,1,'nodes must not override the shared mount');
 });
 
+test('operator publication reaches only the RPC node while validators retain internal peer addresses',()=>{
+  const compose=fs.readFileSync(path.join(__dirname,'../compose.yml'),'utf8').replaceAll('\r\n','\n');
+  const services=compose.split('\nservices:\n')[1].split('\nnetworks:\n')[0];
+  for(let i=1;i<=4;i++) {
+    const validator=services.split('  besu-validator-'+i+':\n')[1].split(/\n  besu-(?:validator|rpc)/)[0];
+    assert.match(validator,new RegExp('ipv4_address: 172\\.30\\.76\\.'+(10+i)+'\\b'));
+    assert.doesNotMatch(validator,/besu-operator|\bports:/);
+  }
+  const rpc=services.split('  besu-rpc:\n')[1];
+  assert.match(rpc,/127\.0\.0\.1:8547:8545/);
+  assert.match(rpc,/ipv4_address: 172\.30\.76\.15/);
+  assert.match(rpc,/besu-operator: \{\}/);
+  const networks=compose.split('\nnetworks:\n')[1];
+  assert.match(networks,/besu-private:\n    internal: true/);
+  assert.match(networks,/besu-operator:\n    driver: bridge\n    internal: false/);
+  assert.match(networks,/host_binding_ipv4: "127\.0\.0\.1"/);
+  assert.match(networks,/enable_icc: "false"/);
+  assert.equal((services.match(/besu-operator:/g)||[]).length,1);
+  assert.equal((services.match(/^    ports:/gm)||[]).length,1);
+});
+
 test('contract compiles for London and exposes no later mint, owner or upgrade capability',()=>{
   const artifact=compile();
   assert.equal(artifact.evmVersion,'london');

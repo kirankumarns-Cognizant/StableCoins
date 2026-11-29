@@ -1642,3 +1642,14 @@ commands (step 5). Step 3 code completion does not close those acceptance gates 
 authorize enabling customer Besu selection. Details: settlement bindings and the
 central backlog. Knowledge notes include owner reconciliation concepts and the
 build-sandbox explanation requested during this increment.
+
+## 29 November 2026 - Sustained Codespaces Besu block progression (B09)
+
+Owner on e0bd5bd supplied 36 passing tooling tests with zero failures/skips, successful stop, BESU_RPC_CONFIG_REPAIRED with backup and five-node startup. Later inventory reports all five nodes Up 7 minutes (healthy). RPC logs import blocks 153-192 at approximately two-second intervals with four peers. The observed restart loop is resolved for this observation; host RPC reachability and genesis/validator identity pinning remain to be verified. No deployment, transfer, settlement or reconciliation is inferred. Next: CLI pin and inspect its result before explicit token deployment. B09/B10 remain open.
+## 29 November 2026 - Host RPC pinning remains unavailable despite progressing chain (B09)
+
+Owner reports CLI pin still returns BESU_RPC_UNAVAILABLE_OR_INVALID after stable healthy nodes and continued imported blocks 1643-1682. Source uses fixed http://127.0.0.1:8547 and maps transport, HTTP-status and JSON-decoding failures to this code; it does not prove a chain-identity mismatch. Compose declares loopback 8547:8545, but supplied container inventory shows only exposed ports rather than the expected host mapping. Root cause remains unconfirmed. Next: inspect only runtime port bindings and make a bounded read-only eth_chainId HTTP request from Codespaces. Preserve the running chain and wallets; do not deploy or bypass identity checks. B09/B10 remain open.
+
+## 29 November 2026 - Repair host RPC publication while preserving validator isolation (B09)
+
+Owner confirms configured 127.0.0.1:8547 binding but null active mapping and refused curl connection while chain blocks advance. RPC was attached only to the internal bridge, matching Docker/Moby documented publication behavior. Added a non-internal operator bridge to RPC only, retaining validator-only internal attachments, loopback host publication, static peer addresses and permissioning. Operator bridge defaults to loopback binding and disables inter-container communication. RPC now has an operator route and is not air-gapped. Existing chain, wallets and public path are preserved, within ADR-016 operator mapping. Local Node tests executed 37 cases: 36 passed, one Linux-only permissions skip, zero failures/cancellations; contract compilation passed. Sandboxed test invocation did not return; outside-sandbox test execution passed. No local Docker runtime test executed. Next: pull, test, CLI start to recreate RPC, verify docker port and identity pinning; B09/B10 remain open.

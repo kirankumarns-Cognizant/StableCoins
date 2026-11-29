@@ -271,3 +271,6 @@ No other authored file named backlog or TODO was found by the initial filename
 scan outside dependencies, generated outputs and .local. Future discoveries must
 be merged into this file, preserving their source and recording uncertain status
 as VERIFY rather than inventing completion or reopening known completed work.
+
+
+29 November 2026 B09 operator publication correction: configured host binding is inactive on the internal-only RPC network. Add an operator bridge to RPC only; validators remain internal and host publication remains loopback. Local 37-case tooling suite: 36 passed, one Linux-only skip, zero failures. B09 remains VALIDATION REQUIRED for runtime mapping, identity pinning and remaining network acceptance; B10 remains open. Do not reset or bypass payment gates.

@@ -937,6 +937,13 @@ Configuration syntax also matters: an omitted setting, an empty string and an em
 
 Sources: [Besu CORS and host options](https://docs.besu-eth.org/public-networks/reference/options#rpc-http-cors-origins), [project node configuration](../infrastructure/besu/network.cjs), [guarded existing-config repair](../infrastructure/besu/repair-rpc-config.cjs).
 
+### Why does a private blockchain produce empty blocks when no payment is running?
+
+Date learned: 29 November 2026.
+
+QBFT consensus can advance the chain with zero transactions in each block. Increasing block numbers demonstrate chain progression, not successful token transfers or settlement. Peer count describes connected nodes, not verification of the expected validator set. A payment needs its own transaction hash, receipt and transfer-event checks, followed by application accounting and reconciliation. Container health, chain progression, pinned identity and an approved transfer each establish different facts.
+
+Project example: the generated Besu genesis uses a two-second QBFT block period. Sources: [genesis and identity checks](../infrastructure/besu/network.cjs), [operational evidence](36-POC-ACTIVITY-STATUS.md).
 ## K17: How can we patch an indirect dependency without changing a deployed token?
 
 Date learned: 28 November 2026.
@@ -958,3 +965,12 @@ The current working directory belongs to the command that started a program; it 
 Tests that create servers, watchers or child processes also need a defined setup and cleanup lifecycle. An exception during top-level module loading can leave resources open before the test runner can report an ordinary test failure. Setup hooks keep failures inside the test lifecycle; teardown hooks close resources that were successfully created, including when later setup fails. A periodic heartbeat proves only that a supervising process is alive, not that a test is advancing. A timeout is a failure boundary, not evidence that assertions passed.
 
 Project example: a Vite rendering fixture locates frontend from its own test file and closes its test-owned server after execution. This affects test infrastructure, not blockchain confirmation or payment settlement. Sources: [settlement rendering tests](../frontend/tests/settlement.test.mjs) and [verification runner](../scripts/local-workbench.cjs).
+
+
+### How can a Docker port be configured but still unreachable?
+
+Date learned: 29 November 2026.
+
+Image-exposed ports, requested host bindings and active published ports are different. Docker can record a requested binding without activating host publication for a container attached only to an internal bridge. Healthy peers and block progression do not prove host RPC reachability. One compatible topology keeps validators internal and attaches only RPC to a second operator bridge with a loopback host mapping. This gives RPC an operator route, so it is not air-gapped. Network isolation, node permissioning, host allowlisting and browser CORS remain separate controls. Recreating a container applies changed network attachments while its retained bind mounts preserve chain data and identity.
+
+Sources: [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/), [Moby internal-only publication discussion](https://github.com/moby/moby/discussions/53256), [project topology](../infrastructure/besu/compose.yml), [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).

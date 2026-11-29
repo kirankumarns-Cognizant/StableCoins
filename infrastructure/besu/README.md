@@ -269,3 +269,18 @@ unexecuted runtime boundaries are recorded in
 [activity status](../../docs/36-POC-ACTIVITY-STATUS.md); current acceptance and
 remaining work live only in B07-B10 of
 [the consolidated backlog](../../docs/40-IMPLEMENTATION-BACKLOG.md).
+
+
+## Recovery when host RPC has no active port mapping
+
+Docker can record 127.0.0.1:8547:8545 without activating publication for an internal-only network attachment. The topology retains all validators on besu-private and adds besu-operator only to RPC. The sole published port remains loopback; the operator bridge defaults to loopback and disables inter-container communication. RPC has an operator route and is not air-gapped. Keep forwarded RPC Private in Codespaces. This is the ADR-016 operator mapping, not a new rail or service.
+
+After pulling, run in Codespaces Bash:
+
+```bash
+npm --prefix infrastructure/besu test
+node infrastructure/besu/cli.cjs start
+docker port stablecoins-besu-besu-rpc-1 8545/tcp
+```
+
+Start recreates the changed RPC container using retained bind-mounted state. Expect 127.0.0.1:8547; allow RPC startup, then run the existing CLI pin command. Do not reinitialize, remove state or deploy before pinning. B09/B10 acceptance remains pending. Reference: https://github.com/moby/moby/discussions/53256.

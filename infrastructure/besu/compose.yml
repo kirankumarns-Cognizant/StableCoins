@@ -79,9 +79,18 @@ services:
     networks:
       besu-private:
         ipv4_address: 172.30.76.15
+      # Docker does not publish host ports for internal-only network attachments.
+      # Only the RPC node joins this operator bridge; validators remain internal.
+      besu-operator: {}
 networks:
   besu-private:
     internal: true
     ipam:
       config:
         - subnet: 172.30.76.0/24
+  besu-operator:
+    driver: bridge
+    internal: false
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.enable_icc: "false"
