@@ -974,3 +974,98 @@ Date learned: 29 November 2026.
 Image-exposed ports, requested host bindings and active published ports are different. Docker can record a requested binding without activating host publication for a container attached only to an internal bridge. Healthy peers and block progression do not prove host RPC reachability. One compatible topology keeps validators internal and attaches only RPC to a second operator bridge with a loopback host mapping. This gives RPC an operator route, so it is not air-gapped. Network isolation, node permissioning, host allowlisting and browser CORS remain separate controls. Recreating a container applies changed network attachments while its retained bind mounts preserve chain data and identity.
 
 Sources: [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/), [Moby internal-only publication discussion](https://github.com/moby/moby/discussions/53256), [project topology](../infrastructure/besu/compose.yml), [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
+## K18: How is our Besu network installed, initialized and brought into service?
+
+Date learned: 29 November 2026.
+
+### What are we installing?
+
+Hyperledger Besu is an Ethereum-compatible blockchain client: it maintains chain data, checks transactions and executes EVM smart contracts. Our setup runs a pinned Besu Docker image rather than manually installing a Besu executable into the laptop or Codespace operating system. An image is the reusable software package; a container is a running instance. The same image starts several nodes with different identities, configurations and persistent data. Docker Compose describes and launches that collection. Node setup tools prepare configuration and call RPC; the Java wallet utility creates/verifies encrypted wallets. These are separate from Besu itself and the Java payment services.
+
+Sources: [Docker images and containers](https://docs.docker.com/learn/content/what-is-a-container/), [project topology](../infrastructure/besu/compose.yml), [setup tools](../infrastructure/besu/network.cjs), [wallet setup](../infrastructure/besu/CREDENTIAL-SETUP.md).
+
+### Why four validators plus one RPC node?
+
+There are five Besu processes in this topology. The four configured validators participate in QBFT consensus. The fifth node verifies/imports the chain and serves application/operator JSON-RPC requests; it is not in the validator set. Sending a transaction to RPC does not authorize that node to commit a block alone.
+
+```mermaid
+flowchart LR
+  App[Application or setup client] --> RPC[RPC node: no validator vote]
+  subgraph Q[Internal validator network]
+    V1[Validator 1] <--> V2[Validator 2]
+    V2 <--> V3[Validator 3]
+    V3 <--> V4[Validator 4]
+    V4 <--> V1
+    V1 <--> V3
+    V2 <--> V4
+  end
+  RPC <--> V1
+  RPC <--> V2
+  RPC <--> V3
+  RPC <--> V4
+```
+
+The diagram shows logical peer relationships, not separate physical machines. All five containers share one Codespace host; a host failure can affect them together. Production resilience requires independently managed failure domains and key protection. Project sources: [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md), [peers and keys](../infrastructure/besu/network.cjs), [networking](../infrastructure/besu/compose.yml).
+
+### What is QBFT and how does four-node validation work?
+
+QBFT is a proof-of-authority consensus protocol using approved validators. They take turns proposing blocks and validate the transactions and proposed block before agreeing to commit it. In this four-validator configuration, three validators must participate. It tolerates one unavailable or faulty validator under the protocol assumptions; losing two prevents progress. The RPC node cannot provide a missing validator vote. This is Byzantine fault tolerance, not proof-of-work mining.
+
+| Available validators out of four | Meaning for this topology |
+|---|---|
+| Four | Sufficient for normal agreement. |
+| Three | Sufficient with one unavailable, subject to communication and protocol assumptions. |
+| Two or fewer | Insufficient quorum; new block commitment stalls. |
+
+Finality depends on the consensus trust assumptions. Three containers under one administrator are not three independent institutions. Source: [Besu QBFT](https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft).
+
+### What does each setup stage accomplish?
+
+This is the conceptual sequence. Executable commands remain in the linked setup guide.
+
+| Stage | What it establishes | What it does not establish |
+|---|---|---|
+| Prepare host and dependencies | Sufficient Docker-visible resources, tooling and pinned image. | A running chain or payment. |
+| Provision dedicated wallets | Treasury/beneficiary identities with encrypted keys and protected password handling. | Validator membership, token supply or real USD funding. |
+| Initialize once | Generate node keys, genesis, validator set, static peers, permissioning and per-node settings. | Running consensus or a deployed token. |
+| Start containers | Launch nodes against retained configuration/data. | Readiness merely because a process starts. |
+| Check readiness/connectivity | Observe stable processes, block progression and a usable RPC connection. | The expected chain identity or a successful payment. |
+| Pin identity | Check chain ID and generated validator identity, then retain the observed genesis hash. | A token deployment, transfer or customer authorization. |
+| Deploy explicitly | Sign contract creation and verify receipt, address and runtime code. | A regulated issuance workflow or completed transfer. |
+| Read-only preflight | Verify the retained chain/token, balances, gas and block progression. | Signing, submission or application settlement. |
+| Run governed payment | Apply intent, approvals, reservation, transfer evidence, accounting and reconciliation. | Real fiat/Visa operations where those steps are simulated. |
+
+Project sources: [ordered setup and commands](../infrastructure/besu/README.md), [application operations](../infrastructure/besu/APPLICATION.md), [central SOP](37-DEMO-OPERATIONS-SOP.md).
+
+### What is genesis, and why is initialization different from restart?
+
+Genesis defines starting rules: chain ID, EVM activation settings, initial validator information and native-account allocations. Nodes use the same genesis but have distinct node keys and data directories. Native BESU_GAS allocated to demonstration wallets is private-chain gas currency; it is not USD, public ETH or ERC-20 DEMOUSD.
+
+Bind mounts retain identity and chain data outside disposable containers. Restarting or recreating containers reuses those files. Reinitializing creates a new network definition/identity; it is not an ordinary startup repair. Recovery must preserve matching genesis, node keys, chain data and deployment records. Git source alone cannot reconstruct an existing private network history. Sources: [generator](../infrastructure/besu/network.cjs), [persistent mounts](../infrastructure/besu/compose.yml), [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/).
+
+### How do node keys differ from treasury and beneficiary wallets?
+
+| Identity | Purpose |
+|---|---|
+| Validator node key | Peer identity and consensus authority for a configured validator. |
+| RPC node key | Non-validator peer identity; no validator vote. |
+| Treasury wallet key | Signs permitted treasury deployment and payment transactions. |
+| Beneficiary wallet key | Controls the recipient account; receiving tokens does not require sharing it with the sender. |
+| Password file | Unlocks an encrypted keystore for the authorized signing process; not a Besu username/network login. |
+
+An address is public; private keys authorize signatures. Permissioning, transaction authorization and encryption at rest are separate controls. Protect the signer/password as well as keystores. Preserve intentional wallet generations: a newly generated key does not restore the previous address or balance. Project sources: [credentials](../infrastructure/besu/CREDENTIAL-SETUP.md), [identities](../infrastructure/besu/network.cjs), [deployment signing](../infrastructure/besu/deploy.cjs).
+
+### How do nodes communicate and why is RPC a separate boundary?
+
+Validators exchange blocks and consensus messages on the internal peer network. Application and setup clients use the RPC node. Only RPC has an additional operator-network attachment for the loopback host mapping; it has an operator route and is not air-gapped. Validators retain internal-only attachments. Loopback publication, CORS, host allowlisting and node/account permissioning solve different problems. None alone establishes production security or confidentiality from validators.
+
+Earlier topics explain native-library temporary mounts, empty CORS settings and requested-versus-active host ports. These runtime settings can prevent working connections despite passing mocked tests. Container health and peer count also do not verify payment settlement. Sources: [topology](../infrastructure/besu/compose.yml), [RPC policy](../infrastructure/besu/network.cjs), [Docker internal-only publication](https://github.com/moby/moby/discussions/53256).
+
+### What does pinning protect, and why is it not a transaction?
+
+A numeric chain ID can be reused after a reset. Retaining the genesis block hash and verifying expected validators provides a stronger network reference. This project compares the running chain with generated local expectations and saves the observed hash in protected identity/manifest files. Later operations require that identity. This explicit local trust bootstrap does not turn an arbitrary remote RPC into a trusted source.
+
+Pinning reads chain information and writes local metadata; it does not sign/broadcast a transaction, consume gas or transfer tokens. Empty blocks show consensus progression. Token deployment is different: the fixed-supply DEMOUSD constructor assigns the initial token units to treasury. This is separate from an ongoing deposit-to-mint issuer workflow, real fiat reserves and redemption. Sources: [identity checks](../infrastructure/besu/network.cjs), [durable deployment](../infrastructure/besu/deploy.cjs), [DEMOUSD](../infrastructure/besu/contracts/BesuDemoUSD.sol).
+
+Use [the setup guide](../infrastructure/besu/README.md) for execution/recovery commands. Current acceptance remains in [the single backlog](40-IMPLEMENTATION-BACKLOG.md); dated results belong in [activity history](36-POC-ACTIVITY-STATUS.md).

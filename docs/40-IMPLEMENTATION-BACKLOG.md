@@ -274,3 +274,6 @@ as VERIFY rather than inventing completion or reopening known completed work.
 
 
 29 November 2026 B09 operator publication correction: configured host binding is inactive on the internal-only RPC network. Add an operator bridge to RPC only; validators remain internal and host publication remains loopback. Local 37-case tooling suite: 36 passed, one Linux-only skip, zero failures. B09 remains VALIDATION REQUIRED for runtime mapping, identity pinning and remaining network acceptance; B10 remains open. Do not reset or bypass payment gates.
+
+
+29 November 2026 B09 owner evidence on 29e1bc6: Codespaces 37/37 tooling tests passed without skips; active loopback mapping confirmed; pin returned BESU_IDENTITY_PINNED without a transaction. B09 remains VALIDATION REQUIRED for token deployment, code/supply/balance/gas preflight, persistence and permission/quorum acceptance. B10 private payments and Base Sepolia regression remain open. K18 documents learning without creating a second task queue.
