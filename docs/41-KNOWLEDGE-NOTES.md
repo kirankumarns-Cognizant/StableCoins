@@ -927,6 +927,16 @@ Container hardening must accommodate these runtime needs explicitly. An executab
 
 Project example: Besu uses a bounded temporary mount for native libraries. Restart loops indicate repeated process exits; a container inventory and passing mocked tests alone do not prove successful native initialization or blockchain consensus. Sources: [Besu container configuration](../infrastructure/besu/compose.yml), [Docker tmpfs mounts](https://docs.docker.com/engine/storage/tmpfs/), [JNA native loading](https://github.com/java-native-access/jna/blob/master/src/com/sun/jna/Native.java).
 
+### Does a Codespace hostname belong in a blockchain node's CORS configuration?
+
+Date learned: 29 November 2026.
+
+CORS governs browser cross-origin access. A React frontend calling an application API and that Java backend calling a Besu node are separate connections. Backend-to-node calls do not need the browser's origin added to the node. Keep the node endpoint private and allow only the application's required access rather than expose node RPC to make a browser URL work. CORS is not authentication and does not prevent non-browser callers from sending requests.
+
+Configuration syntax also matters: an omitted setting, an empty string and an empty array can have different meanings to a command-line/TOML parser. Besu documents a default of no permitted browser origins when the origins option is omitted. The project's empty-origin parsing failure is addressed by using that default, not by permitting every domain. Host allowlisting, network binding and CORS serve different purposes and should not be treated as interchangeable access controls.
+
+Sources: [Besu CORS and host options](https://docs.besu-eth.org/public-networks/reference/options#rpc-http-cors-origins), [project node configuration](../infrastructure/besu/network.cjs), [guarded existing-config repair](../infrastructure/besu/repair-rpc-config.cjs).
+
 ## K17: How can we patch an indirect dependency without changing a deployed token?
 
 Date learned: 28 November 2026.

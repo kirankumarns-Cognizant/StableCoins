@@ -17,10 +17,18 @@ temporary mount. It permits native-library loading on a bounded 128 MiB tmpfs
 while retaining nosuid/nodev and the other container restrictions. This change
 does not require new wallets, genesis generation or deployment.
 
+The RPC node may separately reject the legacy generated `rpc-http-cors-origins=[]`
+with `Domain cannot be empty string or null string`. New initialization omits
+that setting, retaining Besu's default denial of browser origins. For existing
+state, the repair helper below backs up and replaces only the exact known legacy
+RPC configuration. It refuses customized configurations and conflicting backups.
+The Codespace browser hostname is not needed for backend-to-node RPC calls.
+
 After pulling the correction, in Codespaces Bash run:
 
 ```bash
 node infrastructure/besu/cli.cjs stop
+node infrastructure/besu/repair-rpc-config.cjs --apply
 node infrastructure/besu/cli.cjs start
 node infrastructure/besu/cli.cjs status
 ```

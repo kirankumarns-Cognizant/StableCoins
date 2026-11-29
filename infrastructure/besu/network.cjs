@@ -86,7 +86,8 @@ function nodeConfig(index) {
     'rpc-http-enabled='+(index===5), ...(index===5 ? [
       'rpc-http-host="0.0.0.0"', 'rpc-http-port=8545',
       'rpc-http-api=["ETH","NET","WEB3","QBFT"]',
-      'host-allowlist=["127.0.0.1","localhost","besu-rpc"]', 'rpc-http-cors-origins=[]'
+      // Omit CORS origins: Besu's default denies browser origins; [] parses as an invalid empty domain.
+      'host-allowlist=["127.0.0.1","localhost","besu-rpc"]'
     ] : []), 'rpc-ws-enabled=false', 'graphql-http-enabled=false', 'metrics-enabled=false', ''
   ].join('\n');
 }

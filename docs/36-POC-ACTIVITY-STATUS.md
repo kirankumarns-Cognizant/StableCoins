@@ -6,6 +6,13 @@
 
 Recorded 2026-11-23. **Owner-observed MOCK USDC wallet walkthrough completed through RECONCILED. Overall POC acceptance remains in progress.**
 
+## 29 November 2026 - Separate RPC empty-origin startup repair (B09)
+
+- Owner's RPC-node attachment shows repeated argument parsing failures: Domain cannot be empty string or null string. The generated RPC config contains rpc-http-cors-origins=[]; validator configs do not contain this option. This is a separate failure from the validator native-library mount issue.
+- Removed the empty origins option from new generated configs, preserving Besu's documented default denial of browser origins and the bounded host allowlist. Added an explicit repair helper for existing state: it validates the retained manifest, accepts only the exact known legacy RPC config, preserves an exclusive backup and atomically replaces that single file. Customized configs and conflicting backups fail closed. No genesis, key, wallet, validator config, chain data or application configuration is regenerated. The Codespace browser hostname does not need to be added for server-to-server RPC.
+- Native-library mount correction published as c0ab7318578183f9406e02b29660667f45345c22 after exact Git tree/commit and remote verification through the repository API. Initial Node API DNS failure, Git push HTTP 403 and a UTF-8 transport mismatch did not advance main; the corrected system transport verified the exact tree before publication. Live startup remains owner validation under B09/B10.
+- Combined local tooling suite executed 36 cases: 35 passed, zero failures/cancellations, one existing Linux-only permissions case skipped on Windows. New repair cases cover default-deny generation, read-only inspection, backup and idempotent repair, preservation of customized config/conflicting backups, and invalid-argument rejection. Contract compilation passed in the suite. Live Docker startup was not executed locally.
+
 ## 29 November 2026 - Besu native-library startup repair (B09)
 
 - Owner supplied validator-3 logs showing Netty cannot execute extracted libraries under /tmp and fatal JNA UnsatisfiedLinkError: failed to map segment from shared object, followed by NoClassDefFoundError during Besu startup. This identifies the initiating native-library mount failure behind the observed restart loop; it does not establish healthy RPC or consensus.

@@ -17,6 +17,8 @@ TODO/next-step statements are historical evidence, not competing work queues.
 
 29 November 2026 B09 update: owner container logs identify a fatal JNA native-library mapping failure under the temporary filesystem, with matching Netty noexec diagnostics. The isolated Compose mount now explicitly permits native code loading while preserving its size and other container restrictions. Local tooling suite: 32 cases, 31 passed, one Linux-only permission skip, zero failures. B09 remains VALIDATION REQUIRED: recreate existing containers without resetting chain/wallet state, verify sustained node operation, RPC, genesis pinning and subsequent network acceptance. B10 remains open; no live startup or payment acceptance is inferred from these tests.
 
+29 November 2026 B09 follow-up: the owner RPC-node log separately rejects an empty domain during configuration parsing. New configs omit the empty CORS-origin list and retain default-deny browser access. An explicit existing-state repair backs up and atomically replaces only the exact generated legacy RPC config; unknown customization is preserved for review. Apply after stopping nodes and before container recreation; B09/B10 remain pending live runtime acceptance. Do not add a public Codespace hostname or wildcard RPC exposure as a workaround.
+
 ## How to maintain this file
 
 - Record every new deferred decision here before ending an implementation turn.
