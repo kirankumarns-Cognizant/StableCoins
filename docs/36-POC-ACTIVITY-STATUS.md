@@ -1658,3 +1658,36 @@ Owner confirms configured 127.0.0.1:8547 binding but null active mapping and ref
 ## 29 November 2026 - Active host RPC and Besu identity pinned (B09)
 
 Owner pulled 29e1bc6 and executed 37/37 tooling cases in Codespaces, zero failures/cancellations/skips. Compose created the operator bridge, kept four validators running and started RPC; docker port returned 127.0.0.1:8547. The subsequent pin returned BESU_IDENTITY_PINNED with transactionSubmitted false; genesis hash retained in ignored handover. This establishes host RPC and expected genesis/validator identity for the observation, not token deployment or payment acceptance. Expanded K18 learning chapter covers installation, five-node topology, quorum, identities, persistence, networking and setup stages. Commands remain in the setup guide. Next: explicit one-time DEMOUSD deployment with the existing treasury/password; preserve any deployment record, then read-only preflight. B09/B10 remain open; AWS and public regression are not established.
+
+## 29 November 2026 - DEMOUSD deployment submitted, receipt not yet established (B09)
+
+Owner ran the explicit deploy command after successful identity pinning. It returned DEPLOYMENT_PENDING_OR_UNKNOWN with a retained transaction hash. Source review confirms this result follows a null receipt lookup; the first-submission path records/fsyncs signed state before broadcasting and validates the returned hash. No deployment success or revert is inferred. Existing-state recovery validates the retained signed transaction/chain identity, then observes its receipt without signing, choosing a nonce or resending. Next: rerun the same explicit deploy command to inspect the original hash, preserving deployment.json. B09/B10 remain open; token supply/balance/gas preflight and private payment acceptance remain unestablished.
+
+## 29 November 2026 - Owner confirms DEMOUSD deployment on pinned Besu chain (B09)
+
+Owner recovery reports DEMOUSD_DEPLOYED at block 3518 on besu-local PRIVATE_DEMO, using the original pending transaction hash. Recorded totalSupplyUnits 1000000000000 with six decimals equals 1000000 DEMOUSD. Deployment source checks receipt success, sender/contract, canonical block, runtime code and token identity/supply before this result. This is owner-reported execution, not an independent local RPC check. Application integration remains NOT_ENABLED. Next: read-only preflight 1 for identity, wallet balances, gas coverage and block progression. B09/B10 remain open; no customer payment, accounting/reconciliation acceptance or public regression is inferred.
+
+## 30 November 2026 - Owner suspects Codespaces quota exhaustion (B09/B10)
+
+Owner suspects the Codespaces allowance is exhausted until the next month's renewal. No account billing screen/error or renewal date is independently verified. Last confirmed private-chain milestone remains DEMOUSD_DEPLOYED at block 3518; read-only preflight 1 has not been reported. No spend/budget, infrastructure or Codespace changes were made. Preserve the existing Codespace, ignored wallet/chain state and configured retention. Resume live validation with existing-state startup as needed and preflight after access returns, rather than reinitializing. B09/B10 remain open. Added compute/storage/quota/retention distinctions under existing K10 learning topic.
+## 30 November 2026 - Codespaces execution window confirmed; local work options reviewed
+
+Owner confirms Codespaces commands can be executed only tomorrow IST, 1 December 2026. This limits remote execution, not local repository work. Last confirmed milestone is DEMOUSD_DEPLOYED; preflight remains unreported. Proposed local priorities within existing B07/B10, D06, R08 and D11: review the private acceptance/activation entry point and safety boundaries; fix only evidenced defects with focused tests; prepare the next per-step acceptance/evidence walkthrough; review backup configuration and restore readiness. These are recommendations, not completed review/test results or new acceptance claims. Local discovery finds Node, AWS CLI and a default Java 17 executable; dedicated JDK 21 exists under the operator tool directory. Docker is not found on the current command path. Select JDK 21 explicitly for Java checks; actual Docker-backed integration and chain acceptance require a suitable runtime. Owner raised S3 testing as an example; no AWS deployment decision, resource creation, upload or spend change was made. AWS A01-A03 remain after Codespaces acceptance; S3 backup work remains D11. Existing deferred enterprise/issuer/routing scope is unchanged.
+## 30 November 2026 - Local private payment-path review and receipt consistency fix (B09/B10)
+
+Priority 1 review traced immutable intent and approvals, treasury reservations,
+simulated funding, durable submission/recovery, receipts, accounting, authorized
+revert compensation and owner reconciliation closure. Found an evidenced gap:
+both canonical-block reads compared hash but omitted header height. Four new
+cases (wrong/missing height on either read) first failed against the old code,
+four failures and zero errors. Both reads now require matching height and hash.
+JDK 21 focused Maven run compiled selected modules and passed 522 tests in 28
+classes, with zero failures/errors/skips and all selected classes present in fresh
+XML reports. The red helper's initial XML filename-pattern error was corrected;
+its Maven log establishes the four expected failures independently. Ignored
+local evidence: besu-priority1-red.log and besu-priority1-green.json/.log under
+.local/validation. No Docker, PostgreSQL integration, live chain, UI acceptance
+or public Base Sepolia regression ran locally. Private activation remains gated;
+no AWS resources changed. See infrastructure/besu/PAYMENT-PATH-REVIEW.md.
+Next runtime observation when owner access resumes on 1 December IST: existing-state
+preflight, then reviewed staged acceptance under B10 and separate public regression.

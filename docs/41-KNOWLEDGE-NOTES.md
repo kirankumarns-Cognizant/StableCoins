@@ -163,6 +163,15 @@ replacement options. This is a time-sensitive service fact; recheck before
 making a deployment decision. Besu-on-EC2 does not depend on that managed service.
 [AWS end-of-support notice](https://docs.aws.amazon.com/managed-blockchain/latest/hyperledger-fabric-dev/managed-blockchain-end-of-support.html)
 
+### Can uploading the working application to S3 make the whole solution run there?
+
+Date learned: 30 November 2026.
+
+Amazon S3 is object storage. It can retain source archives, release files and protected backup objects, and can serve static website assets. A built React application can be served as files while its JavaScript executes in the browser. That does not start Java APIs, a PostgreSQL engine or Besu validators inside S3. Uploading a JAR, container package or Solidity source does not execute it.
+
+In this project's intended AWS architecture, application containers run through ECS Fargate, the application database uses Aurora PostgreSQL, and private Besu nodes are planned on EC2. Those are runtime/deployment responsibilities distinct from artifact storage. Moving execution to AWS requires its networking, identity, secrets and stateful recovery configuration; S3 alone is not an alternate integration-test environment. A local folder backup also cannot capture chain/database state that exists only in an inaccessible Codespace.
+
+Sources: [S3 static website hosting](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html), [AWS server-side limitation](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/RoutingToS3Bucket.html), [ECS Fargate container runtime](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html), [accepted Besu architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md), [backup and recovery](BACKUP-AND-RECOVERY.md).
 ## K04: How do ERC-20, ERC-721 and ERC-1155 differ?
 
 Captured: 26 November 2026. ERC means **Ethereum Request for Comments**.
@@ -394,6 +403,20 @@ Sources: [Besu proof-of-authority consensus](https://github.com/besu-eth/besu-do
 [durable submission owner](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuSubmissionService.java),
 [atomic receipt constraints](../services/blockchain-service/src/main/resources/db/migration/V11__besu_final_receipt.sql).
 
+
+Follow-up learned: 30 November 2026. A receipt identifies a block by both its
+number (height) and hash. For example, when a receipt says block 100, the header
+returned for block 100 must actually report number 100 and the same hash. Checking
+only a matching hash field misses an internally inconsistent RPC response.
+Repeating these checks after reading transaction, event and fee evidence helps
+detect changes during the observation. Missing or inconsistent evidence must not
+release a reservation or establish settlement. These checks rely on the configured
+node's trustworthiness; they do not independently prove consensus or eliminate
+all malicious-RPC risks.
+
+Project example: the private Besu adapter checks header height and hash before and
+after assembling receipt evidence. Source:
+[Besu receipt validation](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuBlockchainAdapter.java).
 
 ## K09: How do token transfers, gas fees and application accounting fit together?
 
@@ -765,6 +788,15 @@ Storage controls have different jobs: public-access blocking prevents public exp
 Sources: [AWS temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html), [STS identity API](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html), [CDK S3 bucket controls](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_s3.Bucket.html), [Restic repository preparation](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html).
 
 
+### Does exhausting Codespaces quota erase the application or reset Besu?
+
+Date learned: 30 November 2026.
+
+Quota exhaustion restricts access; it is different from deleting a Codespace. Included compute renews at the account billing-cycle boundary, which should be checked rather than inferred from local midnight. Compute and storage are separate allowances. A larger machine consumes compute allowance faster: a four-core instance uses twice the included compute of a two-core instance for the same running time. Reducing machine size must still respect the application's actual memory needs.
+
+Stopping a Codespace stops compute consumption while retained storage continues to count. Closing the browser or stopping only application containers does not necessarily stop the Codespace. Stopped workspaces remain subject to their retention/deletion policy; quota renewal is not a backup strategy. Preserve the existing workspace and independently protect ignored keystores, passwords, chain identity/data and database records. Restarting retained state differs from creating a fresh network.
+
+Sources: [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces), [lifecycle](https://docs.github.com/en/codespaces/about-codespaces/understanding-the-codespace-lifecycle), [retention](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces).
 ## K12: Why can Java tests report a missing class when its source exists?
 
 Date learned: 27 November 2026.
@@ -1069,3 +1101,11 @@ A numeric chain ID can be reused after a reset. Retaining the genesis block hash
 Pinning reads chain information and writes local metadata; it does not sign/broadcast a transaction, consume gas or transfer tokens. Empty blocks show consensus progression. Token deployment is different: the fixed-supply DEMOUSD constructor assigns the initial token units to treasury. This is separate from an ongoing deposit-to-mint issuer workflow, real fiat reserves and redemption. Sources: [identity checks](../infrastructure/besu/network.cjs), [durable deployment](../infrastructure/besu/deploy.cjs), [DEMOUSD](../infrastructure/besu/contracts/BesuDemoUSD.sol).
 
 Use [the setup guide](../infrastructure/besu/README.md) for execution/recovery commands. Current acceptance remains in [the single backlog](40-IMPLEMENTATION-BACKLOG.md); dated results belong in [activity history](36-POC-ACTIVITY-STATUS.md).
+
+### Why can deployment be pending immediately after a successful submission?
+
+Date learned: 29 November 2026.
+
+A transaction hash identifies signed transaction bytes; it is not a success receipt. A node can accept a deployment before validators include it in a committed block. An immediate receipt lookup can therefore return no receipt. A missing receipt can also leave an uncertain outcome after connection or process failure, so retain the transaction identity and investigate it rather than create a replacement deployment.
+
+Project example: the deployment helper saves signed state before broadcast. A later invocation validates that saved state and checks the same hash without signing or resending. Once a receipt exists, it checks success status, sender, created address, canonical block and runtime code, then verifies token identity/supply before recording deployment completion. Merely waiting does not prove success. Source: [durable deployment and receipt checks](../infrastructure/besu/deploy.cjs).

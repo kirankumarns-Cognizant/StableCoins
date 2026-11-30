@@ -291,6 +291,24 @@ class BesuBlockchainAdapterTest {
         var r=f.adapter().finalReceipt(t).orElseThrow();
         assertThat(r.status()).isEqualTo("REVERTED"); assertThat(r.totalFeeWei()).isEqualTo(BigInteger.valueOf(62500000));
     }
+    @ParameterizedTest @ValueSource(strings={"firstWrongHeight","secondWrongHeight","firstMissingHeight","secondMissingHeight"})
+    void receiptRequiresMatchingCanonicalBlockHeightOnBothReads(String problem) {
+        var f=new Fixture(); var t=savedTransfer(f); var reads=new java.util.concurrent.atomic.AtomicInteger();
+        int rejectedRead=problem.startsWith("first")?1:2;
+        BesuRpc inconsistent=(method,params)->{
+            if(method.equals("eth_getBlockByNumber") && params.getFirst().equals("0x64")
+                    && reads.incrementAndGet()==rejectedRead) {
+                var header=JSON.createObjectNode().put("hash",BLOCK);
+                if(problem.endsWith("WrongHeight"))header.put("number","0x65");
+                return header;
+            }
+            return f.call(method,params);
+        };
+        var adapter=new BesuBlockchainAdapter(settings(),inconsistent,f,CLOCK);
+        assertThatThrownBy(()->adapter.finalReceipt(t)).hasMessage("BESU_RECEIPT_NOT_CANONICAL");
+        assertThat(f.signatures).isZero();
+        assertThat(f.calls).doesNotContainKey("eth_sendRawTransaction");
+    }
     @Test void blockIdentityChangeDuringReceiptReadCannotResolveCapacity() {
         var f=new Fixture(); var t=savedTransfer(f); var reads=new java.util.concurrent.atomic.AtomicInteger();
         BesuRpc changing=(method,params)->{

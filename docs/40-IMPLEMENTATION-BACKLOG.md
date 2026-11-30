@@ -277,3 +277,21 @@ as VERIFY rather than inventing completion or reopening known completed work.
 
 
 29 November 2026 B09 owner evidence on 29e1bc6: Codespaces 37/37 tooling tests passed without skips; active loopback mapping confirmed; pin returned BESU_IDENTITY_PINNED without a transaction. B09 remains VALIDATION REQUIRED for token deployment, code/supply/balance/gas preflight, persistence and permission/quorum acceptance. B10 private payments and Base Sepolia regression remain open. K18 documents learning without creating a second task queue.
+
+
+29 November 2026 B09 deployment evidence: owner recovery reports DEMOUSD_DEPLOYED at block 3518 with the original pending hash and verified fixed supply/code identity. B09 remains VALIDATION REQUIRED for balance/gas/block preflight, persistence and permission/quorum acceptance. Application integration remains NOT_ENABLED and B10 remains open.
+
+30 November 2026 execution constraint for B09/B10: owner can run Codespaces commands on 1 December 2026 IST. Local review, targeted defect tests and D06 acceptance preparation can proceed using existing scope; remote preflight/live acceptance remains unexecuted. S3 upload alone is not an application runtime. A01-A03 remain deferred after Codespaces acceptance; no AWS environment switch or new resources were authorized by the illustrative S3 question. D11 backup readiness remains a separate existing item.
+## 30 November 2026 - Priority 1 payment-path review evidence
+
+B09/B10: local review and focused tests identified and corrected missing canonical
+header-height checks during receipt resolution. Four regression cases failed
+against the prior implementation; both reads now require matching number and hash.
+Selected JDK 21 reactor compilation and 522 unit tests across 28 classes passed
+with zero failures/errors/skips. Review record:
+[Besu payment-path review](../infrastructure/besu/PAYMENT-PATH-REVIEW.md).
+The specific receipt consistency defect is corrected and unit-verified; B09 remains
+VALIDATION REQUIRED and B10 remains OPEN. No database/live payment/restart/public
+regression acceptance is inferred. B07/D02/D06 retain the reviewed staged activation
+and complete UI/API walkthrough requirements; BESU_PAYMENT_ACCEPTANCE_PENDING
+remains enforced. AWS deployment and issuer lifecycle scope remain deferred.

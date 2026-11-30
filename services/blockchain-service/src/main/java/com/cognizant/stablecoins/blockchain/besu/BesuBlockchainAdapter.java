@@ -222,7 +222,7 @@ public final class BesuBlockchainAdapter implements BlockchainAdapter {
         long block = quantity(receipt.path("blockNumber")).longValueExact();
         String blockHash = hash(receipt.path("blockHash"));
         var canonical = rpc.call("eth_getBlockByNumber", List.of(Numeric.encodeQuantity(BigInteger.valueOf(block)), false));
-        if (block <= 0 || !blockHash.equals(hash(canonical.path("hash")))) fail("BESU_RECEIPT_NOT_CANONICAL");
+        requireCanonicalBlock(canonical, block, blockHash);
         var tx = rpc.call("eth_getTransactionByHash", List.of(expectedHash));
         if (!expectedHash.equals(hash(tx.path("hash"))) || !getFromAddress().equals(address(tx.path("from")))
                 || !context().token().contract().equals(address(tx.path("to")))
@@ -251,12 +251,18 @@ public final class BesuBlockchainAdapter implements BlockchainAdapter {
             fail("BESU_RECEIPT_SIGNED_FEE_MISMATCH");
         // Recheck canonical identity after the transaction/log/fee reads. QBFT commits are final.
         var checked=rpc.call("eth_getBlockByNumber",List.of(Numeric.encodeQuantity(BigInteger.valueOf(block)),false));
-        if (!blockHash.equals(hash(checked.path("hash")))) fail("BESU_RECEIPT_NOT_CANONICAL");
+        requireCanonicalBlock(checked, block, blockHash);
         capturedBlock[0]=blockHash;
         var result = new BlockchainReceiptResult(expectedHash, block, status.equals(BigInteger.ONE),
                 new BigDecimal(gas), price == null ? null : new BigDecimal(price));
         return Optional.of(result.fees(price == null ? null : BigInteger.ZERO, price != null,
                 price == null ? "EXECUTION_FEE_MISSING" : null));
+    }
+    private void requireCanonicalBlock(JsonNode header, long block, String blockHash) {
+        if (block <= 0 || header == null || !header.hasNonNull("hash") || !header.hasNonNull("number")
+                || !blockHash.equals(hash(header.path("hash")))
+                || !BigInteger.valueOf(block).equals(quantity(header.path("number"))))
+            fail("BESU_RECEIPT_NOT_CANONICAL");
     }
     private void verifyTransferLog(JsonNode receipt, String txHash, String blockHash, long block, Transfer transfer) {
         JsonNode logs = receipt.path("logs");
