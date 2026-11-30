@@ -172,6 +172,40 @@ Amazon S3 is object storage. It can retain source archives, release files and pr
 In this project's intended AWS architecture, application containers run through ECS Fargate, the application database uses Aurora PostgreSQL, and private Besu nodes are planned on EC2. Those are runtime/deployment responsibilities distinct from artifact storage. Moving execution to AWS requires its networking, identity, secrets and stateful recovery configuration; S3 alone is not an alternate integration-test environment. A local folder backup also cannot capture chain/database state that exists only in an inaccessible Codespace.
 
 Sources: [S3 static website hosting](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html), [AWS server-side limitation](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/RoutingToS3Bucket.html), [ECS Fargate container runtime](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html), [accepted Besu architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md), [backup and recovery](BACKUP-AND-RECOVERY.md).
+
+### How do source archives, container releases and state backups differ on AWS?
+
+Learned: 30 November 2026.
+
+A recoverable application has three distinct layers. Git history and a
+commit-labelled source archive preserve how it was built. A container registry
+such as Amazon ECR preserves the executable images; deploying by image digest
+identifies exact bytes rather than a movable tag. State backups preserve what
+happened while the application ran: database history, private-chain identity and
+data, wallet generations and separately protected secrets. Rebuilding containers
+does not recreate that history.
+
+A release manifest connects these layers using the Git commit, image digests,
+contract and network identity, configuration version and database schema version.
+It contains references and checksums, not passwords or private keys. Reverting an
+application image does not reverse a posted ledger entry, database migration or
+confirmed blockchain transfer; those require compatible recovery or compensating
+workflows.
+
+Use separate access boundaries for private source releases, public-facing frontend
+assets and encrypted recovery snapshots. S3 versioning helps recover overwritten
+objects but is not an independent restore test. CDK's deployment asset bucket is
+also distinct from a deliberately retained recovery repository. Moving an existing
+Besu network requires preserving its genesis, node identities, deployed contract
+and consistent state; creating another network creates a separate history even
+when its token uses the same symbol.
+
+Sources: [ECS image references and digests](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html),
+[S3 Versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html),
+[CDK bootstrap assets and roles](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html),
+[project recovery design](BACKUP-AND-RECOVERY.md),
+[accepted AWS API path](../adr/ADR-009-API-GATEWAY-ALB-FARGATE.md).
+
 ## K04: How do ERC-20, ERC-721 and ERC-1155 differ?
 
 Captured: 26 November 2026. ERC means **Ethereum Request for Comments**.
