@@ -1276,3 +1276,38 @@ Sources: [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md),
 [acceptance gate](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceGate.java),
 [payment owner](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/service/PaymentService.java),
 [network identity model](../services/platform-flow/src/main/java/com/cognizant/stablecoins/flow/SettlementNetwork.java).
+
+## Why must repeatable demo setup preserve spent balances?
+
+Date learned: 1 December 2026.
+
+Catalog provisioning creates the customer/account/beneficiary references needed
+to express a payment. It is separate from payment funding, token minting and
+ledger posting. A simulated USD opening balance is demonstration data; the Besu
+treasury's existing DEMOUSD and native gas balances are separate blockchain facts.
+
+An idempotent setup converges on the same intended records when repeated. Stable
+identifiers prevent duplicate catalog records, but a conflict must still be checked:
+an existing ID belonging to another customer or recipient cannot be accepted.
+Using an insert-only conflict rule preserves records; validating all resulting
+rows in the same transaction prevents partially creating a conflicting catalog.
+A scoped lock coordinates concurrent setup attempts.
+
+Resetting an existing balance on every startup would silently erase the effect
+of earlier payments and conceal accounting mistakes. A setup can assign a clearly
+simulated opening amount only when it creates a new account; subsequent runs must
+preserve the current balance. A read-only check should report disagreement rather
+than repair or fund it automatically.
+
+Project example: Besu catalog setup prepares a disabled configuration candidate
+and binds deterministic IDs to the private network/token/treasury and recipient.
+It adds the private outcome/provider to the supplied policy while retaining its
+public entries, fee cap and approval minimum. A policy snapshot is configuration
+input, not authorization: current authenticated membership and all later payment
+controls still apply. Live identity checks, database catalog checks and completed
+payment evidence answer different questions.
+
+Sources: [catalog helper](../infrastructure/besu/demo-catalog.cjs),
+[catalog transaction](../infrastructure/besu/demo-catalog.sql),
+[existing customer workbench](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/workbench/WorkbenchService.java),
+[ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).

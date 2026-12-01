@@ -1939,3 +1939,45 @@ Updated application guide, payment-path review, central backlog and conceptual
 knowledge notes. E02 retains the deferred application-wide inline error-message
 review; no dedicated panel is required. B10-A2 reproducible demo catalog and
 configuration is next; B10-A5 remains the runtime acceptance gate.
+
+## 1 December 2026 - Repeatable Besu demo catalog tooling implemented (B10-A2)
+
+Added demo-catalog prepare/apply/check and a shared PostgreSQL SQL template.
+Preparation reads retained public deployment metadata and a protected workbench
+snapshot for the intended customer. It writes a protected deterministic plan
+and disabled configuration candidate, retaining supplied public policy outcomes,
+providers, fee cap and approval count (minimum two). Equivalent policy set ordering
+does not change the plan. Existing outputs/configuration are preserved; changed
+plans fail for review. No membership, wallet or payment is seeded by preparation.
+
+Apply/check revalidate the saved plan and candidate, verify live retained chain/
+token identity before DB interaction, and use the existing PostgreSQL Compose
+service without starting it. Apply takes a customer advisory lock in one bounded
+transaction, inserts missing customer and dedicated simulated USD account/Besu
+beneficiary, validates all rows and rolls back conflicts. Insert-only replay
+preserves spent balances and existing public records; a duplicate recipient
+under another ID is rejected. Check is a read-only transaction. Output includes
+expected network/recipient and observed simulated balance, not secrets.
+The original application configuration and all acceptance/execution flags stay
+unchanged; the generated candidate is not installed. Activation must compare its
+base policy against current effective policy and preserve other configuration.
+
+Validation: full isolated Besu tooling run has 49 cases: 48 passed, zero failures,
+one existing Linux-only credential-permission case skipped on Windows. All eleven
+new catalog tooling cases passed. JDK21 compilation and 38 focused tests passed;
+after policy-order normalization the final generated-properties Java binding case
+was rerun and passed. Five disposable PostgreSQL cases (actual shared SQL) were
+added and compiled for repeat/spent/public-record preservation, conflict rollback,
+missing-record read-only check, duplicate recipient and concurrent apply. They
+were NOT executed: no local Docker/PostgreSQL/live-chain acceptance was attempted
+and the owner reports Codespaces stopped. No live catalog rows were created.
+An initial fixture-generator path error left the generated resource missing and
+failed one Node case; the helper path was corrected and the full Node suite rerun.
+A documentation helper line-splitting issue was corrected before publication.
+Ignored evidence: .local/validation/besu-catalog-node.json/.log,
+besu-catalog-green.json/.log and besu-catalog-binding-green.json/.log.
+
+Added the catalog procedure, generated-config Java contract fixture, updated the
+central backlog and application guide, and captured idempotent provisioning versus
+funding concepts in knowledge notes. B10-A2 remains validation required; B10-A3 UI
+is the next code increment, with actual PostgreSQL/Codespaces execution in B10-A5.

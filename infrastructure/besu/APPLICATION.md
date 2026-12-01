@@ -199,3 +199,7 @@ fresh live evidence, and all quote, approval, capacity and execution gates remai
 No database migration, token redeployment, chain reset or general UI activation is
 part of B10-A1. B10-A2 supplies reproducible catalog/configuration before activation;
 B10-A3 supplies the UI branch and B10-A4 verifies the connected workflow.
+
+For B10-A2's repeatable customer/account/beneficiary setup and disabled policy
+candidate, use [the demo catalog procedure](DEMO-CATALOG.md). It preserves this
+guide's original application configuration and never enables private workers.
