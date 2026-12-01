@@ -76,3 +76,21 @@ wallets and pending transaction records. The next runtime observation is the
 existing-state read-only preflight, followed by the backlog's staged acceptance
 work and a separate Base Sepolia regression. Do not reset or redeploy merely to
 resume validation. AWS deployment remains a later phase.
+
+## 1 December 2026 addendum: controlled creation entry point
+
+B10-A1 adds a separate local-only engineering acceptance route while retaining
+ordinary private creation rejection. It resolves only server-owned configuration,
+pins the exact customer/context/recipient, requires TOKEN_WALLET and a policy with
+at least two approvals, and reuses PaymentService owner writes and replay rules.
+The saved private intent identifies DEMOUSD rather than USDC.
+
+This is not an RPC probe or execution switch. It cannot replace the subsequent
+live observation, compliance, two independent approvals, reservations, signed
+submission, receipt, accounting or reconciliation evidence. No Compose flags
+were changed. Catalog/configuration, UI and end-to-end acceptance remain the
+existing B10-A2 through B10-A6 items in the central backlog.
+
+Sources: [acceptance gate](../../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceGate.java),
+[creation endpoint](../../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/api/BesuAcceptanceController.java),
+[application boundary](APPLICATION.md).

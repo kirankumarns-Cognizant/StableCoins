@@ -1905,3 +1905,37 @@ fixture corrected and all checks rerun successfully. Ignored evidence is under
 acceptance executed, no data migration, queue redrive, funding or old-request
 rewrites. Private creation and execution gates remain disabled. Besu-only closure
 increments B10-A1 through B10-A6 are authoritative in the central backlog.
+
+## 1 December 2026 - Controlled Besu instruction acceptance implemented (B10-A1)
+
+Added default-off local-profile POST /api/v1/besu-acceptance/payments. Verified JWT
+membership supplies operator/customer identity; server gates require app.flow,
+acceptance enablement, the named customer, network allowlist and enabled registry,
+exact retained context and designated recipient. Private TOKEN_WALLET intent must
+have no alternatives, six-decimal DEMOUSD and BESU_GAS. Policy must require at
+least two independent approvals. Ordinary customer creation retains its hard gate.
+
+The route reuses PaymentService transaction, payment/history/PaymentCreated outbox
+and instruction binding capture. It records DEMOUSD, simulated funding and no fiat
+payout; it does not reserve, debit, sign or broadcast. Key replay reuses owner
+writes and rejects changed requests or changed saved identity. No database
+migration, Compose switch change, chain connection, reset or deployment occurred.
+
+Validation: JDK21 reactor compilation and 106 focused tests across seven classes
+passed, zero failures/errors/skips. Covers activation, HTTP authentication and
+roles, actual creation with owner repositories, exact replay/no duplicate writes,
+customer/account/beneficiary scope, changed genesis/chain/token/code/treasury,
+recipient, token precision, public-context rejection, missing intent/selection,
+policy approval minimum, and existing public payment/intent/security guards.
+The first sandboxed offline run could not resolve the cached Spring Boot plugin;
+rerunning with approved access to the existing local Maven cache succeeded.
+An earlier 100-test run also passed; six boundary cases were then added and all
+106 rerun successfully. Ignored evidence: .local/validation/besu-acceptance-green.json
+and .log. No live PostgreSQL atomicity, Codespaces or blockchain acceptance was
+executed. The owner reported Codespaces is stopped. No frontend changes in this
+increment; UI completion remains B10-A3.
+
+Updated application guide, payment-path review, central backlog and conceptual
+knowledge notes. E02 retains the deferred application-wide inline error-message
+review; no dedicated panel is required. B10-A2 reproducible demo catalog and
+configuration is next; B10-A5 remains the runtime acceptance gate.

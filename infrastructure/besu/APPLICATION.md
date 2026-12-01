@@ -156,3 +156,46 @@ FAILED into RECONCILED. Customer new-payment selection stays unavailable pending
 The application helper never auto-enables switches. Reservation/funding, first submission,
 receipt polling, accounting, successful closure and reverted recovery remain separately controlled.
 This separation allows inspection of pinned work while new spending is disabled.
+
+## Controlled instruction-creation acceptance entry point (B10-A1)
+
+Added 1 December 2026. This is engineering acceptance support, not general customer
+activation or proof of a complete private payment. Current work is tracked in
+[B10-A1 through B10-A6](../../docs/40-IMPLEMENTATION-BACKLOG.md).
+
+The separate POST `/api/v1/besu-acceptance/payments` requires a verified JWT,
+server-owned PAYMENT_OPERATOR membership, an Idempotency-Key and the existing
+CreatePaymentRequest with confirmed TOKEN_WALLET intent and explicit settlement.
+Ordinary POST `/api/v1/payments` still rejects new private token instructions.
+
+The route is absent unless the local Spring profile, `app.flow.enabled=true`
+and `app.besu.acceptance.enabled=true` are all present. The service independently
+checks those runtime gates, even if invoked outside HTTP. Configuration is empty
+and disabled by default; the application helper does not set or enable it.
+
+Additional server-owned acceptance configuration is required:
+
+| Property under `app.besu.acceptance` | Required meaning |
+|---|---|
+| `customer-id` | One existing authorized demo customer; not a browser-selected customer. |
+| `expected-context` | Full typed SettlementNetwork.Context, independently pinned to the retained deployment; includes both chain identities, genesis, token contract/code hash/decimals, gas asset, treasury, fee model and policy version. Must exactly equal the enabled server registry context. |
+| `recipient` | Exact designated existing Besu beneficiary address; missing is not a wildcard. |
+
+The customer also needs the existing settlement-network allowlist and routing
+policy permitting TOKEN_WALLET with at least two independent approvals. The source
+account and beneficiary must be active and owned by that customer. Only private
+DEMOUSD with six decimals and BESU_GAS is supported in this entry point. A request
+cannot supply an RPC URL, genesis, signer, contract bytecode or signing secrets.
+
+Creation writes the payment, immutable instruction, status history and
+PaymentCreated outbox through the same owner transaction. A matching key reuses
+the existing payment without new writes; changed payload conflicts, and replay
+cannot reinterpret a saved instruction under a new pinned identity or recipient.
+The private snapshot identifies DEMOUSD, simulated funding and no fiat payout.
+
+These are configuration/authorization checks, not live RPC readiness. Creation
+does not reserve, debit funding, sign or broadcast. Later observation must obtain
+fresh live evidence, and all quote, approval, capacity and execution gates remain.
+No database migration, token redeployment, chain reset or general UI activation is
+part of B10-A1. B10-A2 supplies reproducible catalog/configuration before activation;
+B10-A3 supplies the UI branch and B10-A4 verifies the connected workflow.

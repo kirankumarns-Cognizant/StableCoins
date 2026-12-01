@@ -72,6 +72,21 @@ public class PaymentService {
     @Transactional
     public CreatePaymentResponse createPayment(String idempotencyKey, CreatePaymentRequest request,
             AuthorizedCustomer actor) {
+        return createPayment(idempotencyKey, request, actor, false);
+    }
+
+    /** Local acceptance uses the same owner transaction and idempotency boundary, never a seeded payment. */
+    @Transactional
+    public CreatePaymentResponse createBesuAcceptancePayment(String idempotencyKey, CreatePaymentRequest request,
+            AuthorizedCustomer actor) {
+        intentService.requireBesuAcceptance(request, actor);
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 255)
+            throw new PaymentValidationException("INVALID_IDEMPOTENCY_KEY", "A nonempty bounded idempotency key is required");
+        return createPayment(idempotencyKey, request, actor, true);
+    }
+
+    private CreatePaymentResponse createPayment(String idempotencyKey, CreatePaymentRequest request,
+            AuthorizedCustomer actor, boolean acceptance) {
         if (request.getIntent() != null) {
             intentService.requireContext(actor);
             intentService.validate(request);
@@ -83,6 +98,7 @@ public class PaymentService {
                 .map(existing -> {
                     authorizeIntentRead(existing, actor);
                     if (existing.getRequestFingerprint().equals(fingerprint)) {
+                        if (acceptance) intentService.requireBesuAcceptanceReplay(existing.getIntent(), request, actor);
                         log.info("service={} event=idempotent_return paymentId={} correlationId={} idempotencyKey={}",
                                 ACTOR, existing.getPaymentId(), existing.getCorrelationId(), idempotencyKey);
                         return new CreatePaymentResponse(existing.getPaymentId(),
@@ -90,11 +106,11 @@ public class PaymentService {
                     }
                     throw new IdempotencyConflictException(idempotencyKey);
                 })
-                .orElseGet(() -> doCreate(idempotencyKey, fingerprint, request, actor));
+                .orElseGet(() -> doCreate(idempotencyKey, fingerprint, request, actor, acceptance));
     }
 
     private CreatePaymentResponse doCreate(String idempotencyKey, String fingerprint,
-                                            CreatePaymentRequest request, AuthorizedCustomer actor) {
+                                            CreatePaymentRequest request, AuthorizedCustomer actor, boolean acceptance) {
         // Validate sender account
         Account account = accountRepository.findById(request.getSenderAccountId())
                 .orElseThrow(() -> new AccountNotFoundException(request.getSenderAccountId()));
@@ -129,7 +145,8 @@ public class PaymentService {
         payment.setAmount(request.getAmount().setScale(2, RoundingMode.HALF_UP));
         payment.setSourceCurrency(request.getCurrency().name());
         if (request.getIntent() != null) {
-            payment.setIntent(intentService.prepare(request, account, beneficiary, actor));
+            payment.setIntent(acceptance ? intentService.prepareBesuAcceptance(request, account, beneficiary, actor)
+                    : intentService.prepare(request, account, beneficiary, actor));
             // Null for wallet-only settlement: USDC is an asset, not a fiat currency.
             payment.setDestinationCurrency(request.getIntent().requiredOutcome().payoutCurrency());
         } else {

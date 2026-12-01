@@ -1245,3 +1245,34 @@ Date learned: 29 November 2026.
 A transaction hash identifies signed transaction bytes; it is not a success receipt. A node can accept a deployment before validators include it in a committed block. An immediate receipt lookup can therefore return no receipt. A missing receipt can also leave an uncertain outcome after connection or process failure, so retain the transaction identity and investigate it rather than create a replacement deployment.
 
 Project example: the deployment helper saves signed state before broadcast. A later invocation validates that saved state and checks the same hash without signing or resending. Once a receipt exists, it checks success status, sender, created address, canonical block and runtime code, then verifies token identity/supply before recording deployment completion. Merely waiting does not prove success. Source: [durable deployment and receipt checks](../infrastructure/besu/deploy.cjs).
+## Why separate engineering acceptance from ordinary customer activation?
+
+Date learned: 1 December 2026.
+
+A staged integration can offer a narrowly authorized way to exercise the real
+application path before making that path generally available. The restriction
+belongs on the server: hiding a browser option alone cannot prevent direct API
+requests. Authentication identifies the actor; server-managed membership grants
+a role and customer scope; a separate acceptance gate limits the network, asset
+and recipient available for that exercise.
+
+For a private chain, an address or numeric chain ID alone is insufficient
+identity. A retained genesis hash distinguishes a reset chain; contract address,
+runtime code hash and decimals identify the token; the treasury and native gas
+asset complete the execution context. Comparing configuration with a retained pin
+checks consistency. It does not prove that a running chain is reachable or has
+current spendable balances. Fresh RPC observations must establish those facts
+later, before financial execution.
+
+Project example: the Besu engineering creation endpoint uses the ordinary payment
+owner transaction and idempotency rules, but requires an explicitly configured
+customer and full DEMOUSD/BESU_GAS context. The instruction records DEMOUSD and
+simulated funding; creating it does not transfer tokens or settle fiat. Subsequent
+independent approvals, capacity checks, blockchain receipts, journals and
+reconciliation provide different evidence and cannot be inferred from creation.
+Keeping the normal customer gate in place makes these boundaries explicit.
+
+Sources: [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md),
+[acceptance gate](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceGate.java),
+[payment owner](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/service/PaymentService.java),
+[network identity model](../services/platform-flow/src/main/java/com/cognizant/stablecoins/flow/SettlementNetwork.java).

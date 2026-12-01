@@ -66,6 +66,30 @@ public class PaymentIntentService {
 
     public PaymentIntentSnapshot prepare(CreatePaymentRequest request, Account account,
             Beneficiary beneficiary, AuthorizedCustomer actor) {
+        return prepare(request, account, beneficiary, actor, false);
+    }
+
+    public void requireBesuAcceptance(CreatePaymentRequest request, AuthorizedCustomer actor) {
+        requireContext(actor);
+        if (request == null) throw invalid("BESU_ACCEPTANCE_INSTRUCTION_REQUIRED", "A confirmed private instruction is required");
+        validate(request);
+        if (settlements == null) throw invalid("BESU_PAYMENT_ACCEPTANCE_PENDING", "Private token payment acceptance is pending");
+        settlements.requireBesuAcceptance(request, actor);
+    }
+
+    public void requireBesuAcceptanceReplay(PaymentIntentSnapshot snapshot, CreatePaymentRequest request, AuthorizedCustomer actor) {
+        requireBesuAcceptance(request, actor);
+        settlements.requireBesuAcceptanceReplay(snapshot, request, actor);
+    }
+
+    public PaymentIntentSnapshot prepareBesuAcceptance(CreatePaymentRequest request, Account account,
+            Beneficiary beneficiary, AuthorizedCustomer actor) {
+        requireBesuAcceptance(request, actor);
+        return prepare(request, account, beneficiary, actor, true);
+    }
+
+    private PaymentIntentSnapshot prepare(CreatePaymentRequest request, Account account,
+            Beneficiary beneficiary, AuthorizedCustomer actor, boolean acceptance) {
         requireContext(actor);
         validate(request);
         if (!actor.customerId().equals(account.getCustomerId())
@@ -86,23 +110,27 @@ public class PaymentIntentService {
         Set<BeneficiaryOutcome> outcomes = new HashSet<>(intent.allowedAlternatives());
         outcomes.add(intent.requiredOutcome());
         policy.requireAllowed(outcomes,intent.maximumFee());
-        // Typed history/reviews are supported, but creation stays closed until full private acceptance.
-        if (outcomes.contains(BeneficiaryOutcome.TOKEN_WALLET))
+        // Ordinary creation stays closed; only the separately guarded engineering entry point permits private instructions.
+        if (outcomes.contains(BeneficiaryOutcome.TOKEN_WALLET) && !acceptance)
             throw invalid("BESU_PAYMENT_ACCEPTANCE_PENDING", "Private token payment acceptance is pending");
         if (intent.allowedAlternatives().contains(intent.requiredOutcome())) {
             throw invalid("REDUNDANT_ALTERNATIVE", "An alternative must differ from the required outcome");
         }
+        if (acceptance && policy.requiredApprovals() < 2)
+            throw invalid("BESU_ACCEPTANCE_TWO_APPROVALS_REQUIRED", "Private acceptance requires at least two independent approvals");
+        boolean wallet = intent.requiredOutcome() == BeneficiaryOutcome.USDC_WALLET
+                || acceptance && intent.requiredOutcome() == BeneficiaryOutcome.TOKEN_WALLET;
         PaymentRail rail = request.getRequestedRail();
         if (rail == PaymentRail.VISA
-                || rail == PaymentRail.STABLECOIN && intent.requiredOutcome() != BeneficiaryOutcome.USDC_WALLET
-                || rail == PaymentRail.STABLECOIN_PLUS_VISA && intent.requiredOutcome() == BeneficiaryOutcome.USDC_WALLET) {
+                || rail == PaymentRail.STABLECOIN && !wallet
+                || rail == PaymentRail.STABLECOIN_PLUS_VISA && wallet) {
             throw invalid("RAIL_OUTCOME_MISMATCH", "Requested rail cannot deliver the required beneficiary outcome");
         }
         if (rail != PaymentRail.AUTO && !intent.allowedAlternatives().isEmpty()) {
             throw invalid("ALTERNATIVES_REQUIRE_AUTO", "Alternative outcomes require AUTO routing");
         }
         for (BeneficiaryOutcome outcome : outcomes) {
-            if (outcome == BeneficiaryOutcome.USDC_WALLET) {
+            if (outcome == BeneficiaryOutcome.USDC_WALLET || outcome == BeneficiaryOutcome.TOKEN_WALLET) {
                 if (beneficiary.getWalletAddress() == null
                         || !beneficiary.getWalletAddress().matches("0x[0-9a-fA-F]{40}")) {
                     throw invalid("BENEFICIARY_WALLET_REQUIRED", "Wallet delivery requires a configured EVM wallet address");
@@ -111,10 +139,12 @@ public class PaymentIntentService {
                 throw invalid("PAYOUT_CURRENCY_MISMATCH", "Beneficiary must support the requested simulated payout currency");
             }
         }
-        var selected = intent.settlement() == null ? null : confirmSettlement(request, actor, beneficiary);
+        var selected = acceptance
+                ? settlements.confirmBesuAcceptance(request, actor, beneficiary.getWalletAddress())
+                : intent.settlement() == null ? null : confirmSettlement(request, actor, beneficiary);
         return new PaymentIntentSnapshot(UUID.randomUUID(), 1, actor.customerId(), actor.actorId(),
-                clock.instant(), SettlementAsset.USDC, true,
-                outcomes.stream().anyMatch(o -> o != BeneficiaryOutcome.USDC_WALLET), intent, policy, selected);
+                clock.instant(), acceptance ? SettlementAsset.DEMOUSD : SettlementAsset.USDC, true,
+                outcomes.stream().anyMatch(o -> o.payoutCurrency() != null), intent, policy, selected);
     }
 
     private com.cognizant.stablecoins.payment.settlement.ConfirmedSettlement confirmSettlement(

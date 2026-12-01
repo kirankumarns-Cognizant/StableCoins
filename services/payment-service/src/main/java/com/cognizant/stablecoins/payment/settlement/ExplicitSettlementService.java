@@ -16,13 +16,33 @@ import java.util.UUID;
 public final class ExplicitSettlementService {
     private final SettlementSelectionProperties properties;
     private final SettlementBindingStore store;
+    private final BesuAcceptanceGate acceptance;
     @Autowired
-    public ExplicitSettlementService(SettlementSelectionProperties properties, JdbcTemplate jdbc) {
-        this(properties, new SettlementBindingStore(jdbc));
+    public ExplicitSettlementService(SettlementSelectionProperties properties, JdbcTemplate jdbc,
+            BesuAcceptanceGate acceptance) {
+        this(properties, new SettlementBindingStore(jdbc), acceptance);
     }
     ExplicitSettlementService(SettlementSelectionProperties properties, SettlementBindingStore store) {
+        this(properties, store, null);
+    }
+    ExplicitSettlementService(SettlementSelectionProperties properties, SettlementBindingStore store,
+            BesuAcceptanceGate acceptance) {
         this.properties = properties;
         this.store = store;
+        this.acceptance = acceptance;
+    }
+    public void requireBesuAcceptance(CreatePaymentRequest request, AuthorizedCustomer actor) {
+        acceptance().require(request, actor);
+    }
+    public ConfirmedSettlement confirmBesuAcceptance(CreatePaymentRequest request, AuthorizedCustomer actor, String recipient) {
+        return acceptance().confirm(request, actor, recipient);
+    }
+    public void requireBesuAcceptanceReplay(PaymentIntentSnapshot snapshot, CreatePaymentRequest request, AuthorizedCustomer actor) {
+        acceptance().requireReplay(snapshot, request, actor);
+    }
+    private BesuAcceptanceGate acceptance() {
+        if (acceptance == null) throw invalid("BESU_PAYMENT_ACCEPTANCE_PENDING");
+        return acceptance;
     }
 
     public ConfirmedSettlement confirm(CreatePaymentRequest request, UUID customer, String recipient) {
