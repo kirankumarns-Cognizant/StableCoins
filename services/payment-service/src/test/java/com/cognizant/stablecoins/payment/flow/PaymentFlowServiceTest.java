@@ -58,4 +58,22 @@ class PaymentFlowServiceTest {
  void markExplicit(){var old=p.getIntent();var i=old.instruction();var selected=new com.cognizant.stablecoins.payment.api.dto.PaymentIntentRequest(i.requiredOutcome(),i.deliverBy(),i.maximumFee(),i.feeCurrency(),i.priority(),i.allowedAlternatives(),i.confirmed(),new com.cognizant.stablecoins.payment.settlement.SettlementSelection("base-sepolia","0x"+"a".repeat(40),p.getAmount()));p.setIntent(new PaymentIntentSnapshot(old.intentId(),old.intentVersion(),old.customerId(),old.confirmedBy(),old.confirmedAt(),old.settlementAsset(),old.fundingSimulated(),old.fiatPayoutSimulated(),selected,old.policy()));}
  @Test void explicitSelectionCannotEnterLegacyPreparationOrExecution(){markExplicit();assertThatThrownBy(()->service.prepare(p.getPaymentId(),UUID.randomUUID(),IntentFixtures.ACTOR)).extracting("errorCode").isEqualTo("SETTLEMENT_WORKFLOW_ACCEPTANCE_PENDING");assertThatThrownBy(()->service.execute(p.getPaymentId(),recId,id,1,quote.quoteId(),1,IntentFixtures.ACTOR)).extracting("errorCode").isEqualTo("SETTLEMENT_WORKFLOW_ACCEPTANCE_PENDING");verifyNoInteractions(accounts,outbox,approvals);verify(jdbc,never()).update(anyString(),any(Object[].class));}
  @Test void explicitSelectionCannotDebitUsdThroughLegacyWorker(){markExplicit();assertThatThrownBy(()->service.advance(id)).extracting("errorCode").isEqualTo("SETTLEMENT_WORKFLOW_ACCEPTANCE_PENDING");verifyNoInteractions(accounts,outbox,approvals);assertThat(account.getBalance()).isEqualByComparingTo("20000");}
+
+ @Test void preparationReportsKnownCapacityFailureBeforeTimeoutOrMissingQuotes() {
+  var r=new Request(request.requestId(),request.paymentId(),request.correlationId(),request.customerId(),
+      request.sourceUsd(),request.transferUsdc(),request.recipientWallet(),request.outcome(),
+      request.requestedRail(),request.corridor(),Instant.now().plusSeconds(300),request.providerIds());
+  doReturn(List.of(Map.entry(r,IntentFixtures.ACTOR.actorId()))).when(jdbc).query(
+      contains("select request_document::text,actor_id"),any(org.springframework.jdbc.core.RowMapper.class),eq(r.requestId()));
+  when(jdbc.queryForObject(contains("select status from payment_flow_preparation"),eq(String.class),eq(r.requestId()))).thenReturn("PENDING");
+  when(jdbc.queryForObject(contains("select created_at"),eq(Boolean.class),anyInt(),eq(r.requestId()))).thenReturn(true);
+  var t=new Treasury("LIVE","base-sepolia",84532L,"0x"+"2".repeat(40),"0x"+"3".repeat(40),
+      new BigDecimal("19"),BigDecimal.ZERO,new BigDecimal("19"),BigDecimal.ONE,BigDecimal.ZERO,BigDecimal.ONE,
+      null,null,null,null,Instant.now(),Instant.now().plusSeconds(60),List.of("INSUFFICIENT_USDC"));
+  when(reads.treasury(r.requestId())).thenReturn(Optional.of(new Stored<>("READY",t,null)));
+  assertThatThrownBy(()->service.finishPreparation(r.requestId())).extracting("errorCode").isEqualTo("INSUFFICIENT_USDC");
+  verifyNoInteractions(approvals,outbox);
+  verify(accounts,never()).save(any());
+ }
+
 }

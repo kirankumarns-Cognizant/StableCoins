@@ -56,9 +56,13 @@ public class PaymentFlowService {
   // Serialize competing workers using the payment lock and recheck after acquisition.
   if(!"PENDING".equals(jdbc.queryForObject("select status from payment_flow_preparation where request_id=?",String.class,id)))return;
   if(!request.deadline().isAfter(Instant.now()))throw conflict("PREPARATION_DEADLINE_EXPIRED");
+  var treasury=reads.treasury(id);
+  if(treasury.isPresent() && treasury.get().document()!=null
+      && treasury.get().document().reasons().contains("INSUFFICIENT_USDC"))
+   throw conflict("INSUFFICIENT_USDC");
   Boolean expired=jdbc.queryForObject("select created_at < now() - (? * interval '1 second') from payment_flow_preparation where request_id=?",Boolean.class,env.getProperty("app.flow.preparation-timeout-seconds",Integer.class,120),id);
   if(Boolean.TRUE.equals(expired))throw conflict("PREPARATION_TIMEOUT");
-  var quotes=reads.quotes(id);var treasury=reads.treasury(id);if(quotes.isEmpty()||treasury.isEmpty())return;
+  var quotes=reads.quotes(id);if(quotes.isEmpty()||treasury.isEmpty())return;
   if(quotes.stream().anyMatch(q->!"READY".equals(q.status()))||!"READY".equals(treasury.get().status()))throw conflict("OWNER_EVIDENCE_REJECTED");
   reads.requireRequested(request);var prepared=assembler.assemble(request,quotes.stream().map(Stored::document).toList(),treasury.get().document());
   var view=recommendations.proposeCaptured(id,actor,prepared.context(),prepared.evidence(),prepared.quotes());

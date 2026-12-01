@@ -1797,3 +1797,111 @@ besu-config-owner-green.log/.json. Next: pull, run Linux tooling tests/config,
 rerun application start to recreate the changed payment container, then status.
 No image rebuild or host permission broadening is required. Private capabilities
 remain off. B07/B09/B10 remain pending their runtime acceptance criteria.
+
+## 1 December 2026 - Codespaces protected-mount fix confirmed; application 9/9 ready (B07/D02)
+
+Owner pulled 5b69402 and ran all 38 Besu tooling tests with 38 passed, zero failures,
+cancellations or skips, including the protected configuration reader regression and
+Linux permission case. Compose config passed. Application start retained the five
+existing Besu nodes and reported all eight backend/dependency containers healthy;
+payment-service was recreated and healthy. Application status reports frontend READY,
+privateNewPaymentsEnabled false and firstSubmissionEnabled false. Workbench status
+report .local/validation/1796100419343-293653-status/report.json returns PASSED:
+9/9 components ready, each Java health endpoint HTTP 200, anonymous/forged-token
+requests HTTP 401, React APPLICATION_AND_PROXY_READY. This runtime observation
+resolves the protected properties mount startup fault; it is not authenticated
+customer/payment acceptance or a complete security test. Next: open private 5173,
+sign in with the existing operator, verify customer/overview/catalog and review
+B10 staged private instruction entry-point work. Private creation remains gated.
+No new payment, Besu transfer/reconciliation or fresh public regression is reported.
+
+## 1 December 2026 - Authenticated public-path preparation and subsequent sign-in timeout (B10/D02)
+
+Owner screenshots show authenticated operator created a 1000 USD USDC_WALLET
+instruction, COMPLIANCE_APPROVED, followed by preparation REVIEW_REQUIRED with
+PREPARATION_TIMEOUT. A later screenshot shows the unauthenticated workspace at
+/auth/callback with signal timed out. These are distinct observed symptoms; root
+cause and any common dependency are unconfirmed. No execution, transfer, receipt
+or reconciliation evidence is supplied for this instruction. Private TOKEN_WALLET
+remains disabled pending Besu acceptance; the screenshot path is public USDC.
+Next: current read-only workbench status and container resource snapshot, then
+inspect saved preparation evidence. Do not repeatedly create payment instructions
+or change authentication configuration based solely on these screenshots. Prior
+9/9 readiness remains historical, not current health. B10/D02 stay open.
+
+## 1 December 2026 - Timeout isolated to missing public treasury observation (B10/D02)
+
+Owner current workbench status PASSED 9/9 with expected health/auth-denial probes.
+Container CPU and memory snapshot shows no obvious saturation at observation;
+this does not exclude earlier or external latency. Saved preparation report for
+the existing 1000 USD USDC_WALLET payment shows three REVIEW_REQUIRED /
+PREPARATION_TIMEOUT requests, six provider quotes READY (two per request), no
+routing recommendation and zero blockchain_flow_observation rows. Root cause is
+unconfirmed. Source public BlockchainFlowConsumer writes an observation only after
+chain.getReadiness completes; that path validates the transfer/network and calls
+gas estimation before balance collection. Thus missing observation alone cannot
+distinguish failed queue delivery, validation, RPC or estimation failure. Low
+balance may affect estimation, but actual public balances are not established by
+the Besu token balance. Next: bounded blockchain consumer errors and customer
+catalog/recipient check. No further prepare/execute/funding/restart instructed.
+
+## 1 December 2026 - Public catalog confirmed; consumer errors truncated (B10)
+
+Owner catalog shows simulated USD account 98999.00; current 1000 USD instruction
+is COMPLIANCE_APPROVED with no execution/transaction ID. Two active beneficiaries
+exist with distinct wallet addresses, generic fictional and Base Sepolia test.
+Catalog alone does not establish public token balance or recipient rejection.
+Attachment includes nine blockchain SQS processing-error JSON lines, each exactly
+1600 characters; no Caused by lines or structured RPC/validation codes survive.
+The prior diagnostic cut command truncated stack causes. Correct next diagnostic
+parses complete JSON logs first and prints bounded deepest causes, without queue
+receive/delete/redrive, restart, new payment or policy changes. Root cause remains
+unconfirmed; do not label low balance or beneficiary selection as the proven cause.
+
+## 1 December 2026 - Public preparation timeout cause confirmed by RPC estimate error (B10)
+
+Owner Node log extractor successfully prints nested causes for repeated public
+treasury SQS processing failures. Deepest cause: BlockchainRpcException,
+estimateGas error: execution reverted: ERC20: transfer amount exceeds balance.
+Reported log times align with the existing 1000 USD USDC_WALLET preparation attempts.
+This establishes token-capacity failure at transfer gas simulation for those
+observations, not the exact current token balance or a recipient policy failure.
+Source observes gas before token balances and writes treasury evidence only after
+readiness returns; the thrown estimation error therefore leaves no observation,
+and the payment coordinator later reports PREPARATION_TIMEOUT. No submission or
+paid transaction follows from this estimation failure. Generic timeouts obscure
+the business reason and repeat a non-transient capacity failure. Record the
+structured readiness/observation failure-classification gap under existing B10;
+do not fund, redrive queues, alter old instructions or enable Besu automatically.
+The Python diagnostic import failure is separate; Node extraction worked.
+
+## 1 December 2026 - Actionable capacity and API errors implemented locally (B10-E1)
+
+Owner requested clear errors and Besu-only demo closure increments. Public treasury
+readiness now collects actual balances/reservations before estimating gas. If USDC
+capacity is insufficient, it returns the known capacity/reasons with all four fee
+quantities null, without simulating or signing a transfer. Existing observation
+schema remains unchanged: READY describes captured observation, not authorization
+or sufficient funds. Public consumer records that document and acknowledges the
+request. Payment preparation recognizes INSUFFICIENT_USDC before quote waiting or
+generic timeout; existing worker persists REVIEW_REQUIRED with that precise code.
+Adequate-capacity gas and reservation checks remain, and unknown RPC failures
+are not relabelled as insufficient balance.
+
+Frontend provides actionable text plus codes for capacity, preparation deadlines,
+quotes, disabled Besu scope and API failures. Preparation views include an alert;
+API timeouts/connectivity errors are normalized without raw transport details,
+automatic retries or caller-cancellation changes. Nullable fee types represent
+unknown estimates explicitly. New request/UI tests cover no retry and real public
+preparation rendering; private screen regressions remain passing.
+
+Validation: new capacity regression was observed failing on prior code with the
+simulated estimate exception (one test error, no assertion failures). Focused JDK21
+reactor compilation and 92 cases passed across six selected classes, zero errors/
+failures/skips. Frontend 44 cases passed, production build and lint passed. First
+new rendering run exposed a missing test-owned Vite public-settings definition;
+fixture corrected and all checks rerun successfully. Ignored evidence is under
+.local/validation/actionable-errors-*. No local Docker/database/live transaction
+acceptance executed, no data migration, queue redrive, funding or old-request
+rewrites. Private creation and execution gates remain disabled. Besu-only closure
+increments B10-A1 through B10-A6 are authoritative in the central backlog.

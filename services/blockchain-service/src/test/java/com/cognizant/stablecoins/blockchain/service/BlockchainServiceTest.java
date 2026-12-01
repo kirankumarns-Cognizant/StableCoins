@@ -901,4 +901,20 @@ class BlockchainServiceTest {
     @Test void receiptRefreshRejectsChangedKnownGasPrice(){var tx=minedFeeIncomplete();tx.setEffectiveGasPrice(BigDecimal.ONE);when(mockAdapter.getReceipt(tx.getTxHash())).thenReturn(Optional.of(new BlockchainReceiptResult(tx.getTxHash(),123L,true,new BigDecimal("21000"),new BigDecimal("2")).fees(java.math.BigInteger.ZERO,true,null)));assertThatThrownBy(()->service.refreshReceiptEvidence(tx.getTransactionId())).hasMessage("RECEIPT_EVIDENCE_MISMATCH");verifyNoInteractions(outboxRepository);verify(signingService,never()).signTransaction(any(),anyLong());}
     @Test void incompleteFeeRefreshDoesNotPublishActualFeeEvent(){var tx=minedFeeIncomplete();when(mockAdapter.getReceipt(tx.getTxHash())).thenReturn(Optional.of(new BlockchainReceiptResult(tx.getTxHash(),123L,true,new BigDecimal("21000"),new BigDecimal("2")).fees(null,false,"L1_FEE_MISSING")));service.refreshReceiptEvidence(tx.getTransactionId());assertThat(tx.isFeeComponentsComplete()).isFalse();assertThat(tx.getFeeEvidenceReason()).isEqualTo("L1_FEE_MISSING");verifyNoInteractions(outboxRepository);verify(signingService,never()).signTransaction(any(),anyLong());}
 
+
+    @Test void insufficientCapacitySkipsGasSimulationAndKeepsUnknownFeesNull() {
+        when(mockAdapter.getTokenBalance(any(),any(),anyInt())).thenReturn(new BigDecimal("19"));
+        when(mockAdapter.estimateTransferGas(any(),any(),any(),any(),anyInt()))
+            .thenThrow(new BlockchainRpcException("estimateGas: transfer amount exceeds balance"));
+        var r=service.getReadiness(TO_ADDRESS,new BigDecimal("1000"));
+        assertThat(r.ready()).isFalse();
+        assertThat(r.reasons()).contains("INSUFFICIENT_USDC");
+        assertThat(r.availableUsdc()).isEqualByComparingTo("19");
+        assertThat(r.estimatedGas()).isNull();assertThat(r.gasLimit()).isNull();
+        assertThat(r.gasPriceWei()).isNull();assertThat(r.requiredGasEth()).isNull();
+        verify(mockAdapter,never()).estimateTransferGas(any(),any(),any(),any(),anyInt());
+        verify(signingService,never()).signTransaction(any(),anyLong());
+        verify(txRepository,never()).save(any());
+    }
+
 }

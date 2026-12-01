@@ -195,10 +195,6 @@ public class BlockchainTransactionService {
 
     private TreasuryReadiness observe(String from,String to,BigDecimal amount,UUID exclude) {
         validateNetwork();
-        BigDecimal estimated=positiveInteger(adapter.estimateTransferGas(from,to,props.getTokenContract(),amount,props.getTokenDecimals()));
-        BigDecimal gasLimit=estimated.multiply(props.getGasLimitMultiplier()).setScale(0,RoundingMode.CEILING);
-        BigDecimal price=positiveInteger(adapter.getGasPriceWei()).multiply(props.getGasPriceMultiplier()).setScale(0,RoundingMode.CEILING);
-        BigDecimal gasEth=gasLimit.multiply(price).movePointLeft(18).add(props.getAdditionalGasReserveEth());
         BigDecimal tokens=nonnegative(adapter.getTokenBalance(from,props.getTokenContract(),props.getTokenDecimals()));
         BigDecimal eth=nonnegative(adapter.getNativeBalance(from));
         BigDecimal reservedTokens=BigDecimal.ZERO,reservedEth=BigDecimal.ZERO;
@@ -221,7 +217,18 @@ public class BlockchainTransactionService {
         }
         BigDecimal availableTokens=tokens.subtract(reservedTokens).max(BigDecimal.ZERO);
         BigDecimal availableEth=eth.subtract(reservedEth).max(BigDecimal.ZERO);
-        if(availableTokens.compareTo(amount)<0) reasons.add("INSUFFICIENT_USDC");
+        if(availableTokens.compareTo(amount)<0) {
+            reasons.add("INSUFFICIENT_USDC");
+            // Capacity failure is conclusive; do not simulate a transfer that cannot be funded.
+            // Unknown fee quantities remain null, never an invented zero estimate.
+            return new TreasuryReadiness(adapter.getEvidenceMode(),props.getNetwork(),props.getChainId(),props.getTokenContract(),
+                    from,tokens,reservedTokens,availableTokens,eth,reservedEth,availableEth,null,null,null,null,
+                    now,now.plus(props.getReadinessTtl()),reasons.stream().distinct().toList());
+        }
+        BigDecimal estimated=positiveInteger(adapter.estimateTransferGas(from,to,props.getTokenContract(),amount,props.getTokenDecimals()));
+        BigDecimal gasLimit=estimated.multiply(props.getGasLimitMultiplier()).setScale(0,RoundingMode.CEILING);
+        BigDecimal price=positiveInteger(adapter.getGasPriceWei()).multiply(props.getGasPriceMultiplier()).setScale(0,RoundingMode.CEILING);
+        BigDecimal gasEth=gasLimit.multiply(price).movePointLeft(18).add(props.getAdditionalGasReserveEth());
         if(availableEth.compareTo(gasEth)<0) reasons.add("INSUFFICIENT_GAS_ETH");
         return new TreasuryReadiness(adapter.getEvidenceMode(),props.getNetwork(),props.getChainId(),props.getTokenContract(),
                 from,tokens,reservedTokens,availableTokens,eth,reservedEth,availableEth,estimated,gasLimit,price,gasEth,

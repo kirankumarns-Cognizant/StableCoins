@@ -40,4 +40,30 @@ class BlockchainFlowConsumerTest {
   String command=body(SettlementPreparation.EVENT);consumer.observe(command);
   verify(observer).observe(command);verifyNoInteractions(chain);
  }
+
+ @Test void insufficientCapacityIsPersistedWithUnknownFeesAndAcknowledgedWithoutRetry() throws Exception {
+  var r=new com.cognizant.stablecoins.blockchain.service.TreasuryReadiness(
+      "LIVE","base-sepolia",84532L,"0x"+"2".repeat(40),"0x"+"3".repeat(40),
+      new BigDecimal("19"),BigDecimal.ZERO,new BigDecimal("19"),BigDecimal.ONE,BigDecimal.ZERO,BigDecimal.ONE,
+      null,null,null,null,Instant.now(),Instant.now().plusSeconds(60),List.of("INSUFFICIENT_USDC"));
+  when(chain.getReadiness(request.recipientWallet(),request.transferUsdc())).thenReturn(r);
+  String command=FlowJson.json(mapper,new FlowJson.Envelope(UUID.randomUUID().toString(),
+      "RoutingEvidenceRequested","1.0",request.paymentId(),request.correlationId(),Instant.now(),mapper.valueToTree(request)));
+  consumer.observe(command);
+  var document=org.mockito.ArgumentCaptor.forClass(String.class);
+  verify(jdbc).update(contains("insert into blockchain_flow_observation"),eq(request.requestId()),anyString(),document.capture());
+  var saved=FlowJson.value(mapper,document.getValue(),Treasury.class);
+  assertThat(saved.reasons()).containsExactly("INSUFFICIENT_USDC");
+  assertThat(saved.availableUsdc()).isEqualByComparingTo("19");
+  assertThat(saved.requiredGasEth()).isNull();assertThat(saved.estimatedGas()).isNull();
+  verify(chain,never()).submitTransaction(any());verify(chain,never()).prepareTransfer(any(),any(),any(),any());
+ }
+ @Test void uncertainRpcFailureIsNotInventedAsInsufficientCapacity() {
+  when(chain.getReadiness(any(),any())).thenThrow(new com.cognizant.stablecoins.blockchain.service.BlockchainRpcException("RPC_UNAVAILABLE"));
+  String command=FlowJson.json(mapper,new FlowJson.Envelope(UUID.randomUUID().toString(),
+      "RoutingEvidenceRequested","1.0",request.paymentId(),request.correlationId(),Instant.now(),mapper.valueToTree(request)));
+  assertThatThrownBy(()->consumer.observe(command)).hasMessage("RPC_UNAVAILABLE");
+  verify(jdbc,never()).update(anyString(),any(Object[].class));
+ }
+
 }

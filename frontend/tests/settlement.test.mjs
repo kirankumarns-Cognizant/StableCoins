@@ -24,7 +24,7 @@ test('private token and gas arithmetic remains separate and exact to one wei',()
 })
 let server,PrivatePaymentViews
 before(async()=>{
- server=await createServer({configFile:false,root:fileURLToPath(new URL('../',import.meta.url)),plugins:[react()],server:{middlewareMode:true,watch:null},appType:'custom'})
+ server=await createServer({configFile:false,define:{__APP_CONNECTIONS__:JSON.stringify({apiBaseUrl:'/api/v1',blockchain:{chainId:84532,explorerBaseUrl:'https://sepolia.basescan.org'},identity:{}})},root:fileURLToPath(new URL('../',import.meta.url)),plugins:[react()],server:{middlewareMode:true,watch:null},appType:'custom'})
  ;({PrivatePaymentViews}=await server.ssrLoadModule('/src/components/PrivatePaymentViews.tsx'))
 })
 after(()=>server?.close())
@@ -43,4 +43,16 @@ test('submitted claim prevents a second execution even with approved review',()=
 })
 test('reverted recovery explains control accounting and stays disabled without current authorization evidence',()=>{
  const html=render('ledger');assert(html.includes('does not refund USD'));assert(html.includes('BESU_GAS'));assert.match(html,/<button disabled="">Authorize control release/)
+})
+
+test('public preparation screen renders actionable insufficient-capacity evidence',async()=>{
+ const {PaymentViews}=await server.ssrLoadModule('/src/components/PaymentViews.tsx')
+ const html=renderToStaticMarkup(React.createElement(PaymentViews,{
+  payment:{...payment,intent:{instruction:{requiredOutcome:'USDC_WALLET'}}},
+  evidence:{...evidence,execution:[],preparations:[{request_id:'prep',status:'REVIEW_REQUIRED',failure_code:'INSUFFICIENT_USDC'}]},
+  privateEvidence:null,review:null,agent:null,journey:{steps:[]},tab:'routing',
+  customerId:'customer',enabled:true,approver:false,act:()=>{}
+ }))
+ assert(html.includes('role="alert"'));assert(html.includes('available USDC'));assert(html.includes('INSUFFICIENT_USDC'))
+ assert(!html.includes('Execution status'))
 })

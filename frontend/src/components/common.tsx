@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react'
+import {failureMessage} from '../lib/failures'
 import type {Section} from '../lib/model'
 import {text,time,timeParts} from '../lib/format'
 export function Badge({children}:{children:ReactNode}){return <span className="badge">{children}</span>}
@@ -11,3 +12,5 @@ export function Timestamp({value}:{value:unknown}){
  const parts=timeParts(value)
  return parts?<time className="timestamp" dateTime={parts.iso}><span className="timestamp-date">{parts.dateTime}</span><small className="timestamp-zone">{parts.timeZone}</small></time>:<span>{time(value)}</span>
 }
+
+export function FailureNotice({code}:{code:unknown}){return typeof code==='string'&&code?<p role="alert" className="alert">{failureMessage(code)}</p>:null}

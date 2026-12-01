@@ -312,3 +312,43 @@ tooling 38 tests: 37 passed, one existing Linux-only skip, zero failures. Codesp
 must run all tests and confirm payment/frontend health after container recreation.
 B07 remains IN PROGRESS and B10 OPEN; runtime closure is not claimed. Base/public
 Compose, Java code, images, wallet/password files and chain state were not changed.
+
+1 December 2026 B07/D02 runtime evidence on 5b69402: owner ran 38/38 tooling
+tests with no skips, configuration/start passed, payment-service and five peers
+healthy, React ready, workbench PASSED 9/9 with expected 200 health and 401
+anonymous/forged-token probes. The specific protected-mount startup defect is
+resolved by observed container recreation/health. B07 remains IN PROGRESS and
+D02 VALIDATION REQUIRED for authenticated operation; B09/B10 retain private-chain,
+complete governed payment/recovery and public regression acceptance. No private
+flags or instruction gate were enabled by startup. See dated activity record.
+
+1 December 2026 B10 confirmed public-path error-handling gap: insufficient token
+capacity can make gas estimation throw before treasury evidence is persisted,
+leading to repeated SQS failures and generic PREPARATION_TIMEOUT instead of a
+clear insufficient-USDC result. Implement typed, non-authorizing insufficient
+capacity/failed-observation evidence and correct retry classification, preserving
+unknown gas as unknown and retaining quote/approval/freshness gates. Do not invent
+gas values, weaken transfer validation, fund automatically or rewrite historical
+requests. Close against an insufficient-balance regression and adequate-balance/
+RPC-failure checks, then affected public-path runtime acceptance. This is an
+existing B10 regression finding, not a new rail or architecture authorization.
+
+## Besu-only demo closure increments - owner priority, 1 December 2026
+
+The owner requires a Besu demonstration and actionable application errors. Do not
+substitute a public USDC demo for private acceptance. These are scoped children of
+B07/B09/B10/D02/D06, not additional rails, issuer features or enterprise refactoring.
+
+| ID | Status | Exact increment and closure criterion |
+|---|---|---|
+| B10-E1 | VALIDATION REQUIRED | Actionable capacity and request errors: capacity-first readiness records actual token/native balances and unknown gas as null when funds are insufficient; preparation records INSUFFICIENT_USDC before quote waiting or timeout; UI explains corrective action and retains code. Local Java compilation/92 tests and frontend 44 tests/build/lint passed. Runtime confirmation after deploying these sources remains; historic failed preparations are not rewritten. |
+| B10-A1 | OPEN | Implement a reviewed, default-off local/Codespaces acceptance entry point for the named customer and pinned Besu identity. Use the real authorized instruction path, server-side scope and readiness checks. Preserve ordinary public defaults and general customer hard gate. No SQL-seeded instruction, client-only switch, blanket gate removal or unsigned network substitution. Close with allowed/denied customer, wrong genesis/token, disabled-mode and idempotent replay tests. |
+| B10-A2 | OPEN | Provision the isolated Besu demo catalog/configuration reproducibly: the dedicated existing treasury and beneficiary, DEMOUSD contract/decimals and BESU_GAS identity, customer network permission and applicable account/policy. Preserve public beneficiaries and wallet generations. Close with an idempotent setup/check reporting exact expected network/recipient without secrets or duplicate records. |
+| B10-A3 | OPEN | Complete the customer creation/navigation branch: clear Besu / DEMOUSD wallet labels, server-authorized network/token selection, positive precise token amount, confirmed intent, and private preparation/quote views. Remove the ambiguous disabled internal-label presentation only for the controlled accepted scope. Close with creation, authorization, malformed amount/network and rendered UI tests; public USDC remains distinct. |
+| B10-A4 | OPEN | Connect and verify controlled preparation -> captured readiness -> private quote -> two independent approvals -> claim/reservation -> simulated funding -> submission/receipt -> DEMOUSD/BESU_GAS journals -> reconciliation. Reuse existing owners/workers; enable only reviewed private gates in the acceptance environment. Close with exact version/quote binding, sufficient/insufficient capacity, no first submission on resume and no chain change after signing. |
+| B10-A5 | OPEN | Execute Codespaces acceptance: fresh required PostgreSQL suites, authenticated operator and two approvers, a one-DEMOUSD payment, exact before/after balances, hash/receipt, balanced journals and RECONCILED. Exercise duplicate/restart/unknown/revert authorization cases and remaining B09 permission/quorum checks. Preserve a separate Base Sepolia regression requirement as a safety check, not the owner's Besu demo. Local unit tests do not close this row. |
+| B10-A6 | OPEN | Publish and rehearse the Besu-only copy/paste SOP and bullet UI walkthrough using the actual accepted labels and commands. Include build/start/stop/resume, per-stage SQL, expected token/native/ledger changes, receipt evidence and actionable failure/recovery steps. Close only with a recorded rehearsal of that published revision. |
+
+The demo milestone is the existing fixed-supply private DEMOUSD transfer lifecycle.
+Mint/burn/issuer lifecycle, automatic rail selection and AWS deployment retain their
+existing separate backlog scope; this list does not declare them completed.

@@ -452,6 +452,64 @@ Project example: the private Besu adapter checks header height and hash before a
 after assembling receipt evidence. Source:
 [Besu receipt validation](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuBlockchainAdapter.java).
 
+### Why can all services be healthy while a payment recommendation times out?
+
+Learned: 1 December 2026.
+
+Health endpoints establish that configured health checks respond; they do not
+prove that every external dependency or asynchronous business operation completes.
+A recommendation can require both provider quotes and treasury observations.
+Receiving quotes alone is insufficient: the coordinator must wait for the
+required independent evidence or reject the incomplete preparation.
+
+Inspect each evidence owner's saved result, not only the final timeout. No saved
+result can mean delivery never occurred or processing failed before persistence;
+it does not by itself identify an RPC, authentication or balance problem.
+A resource snapshot taken later also cannot prove the absence of earlier pressure.
+Public test-USDC funds and a private demonstration token balance belong to
+different networks and cannot fund one another.
+
+Project example: public treasury observation follows transfer validation and RPC
+gas/balance checks before its owner stores the result. Sources:
+[public observation consumer](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/flow/BlockchainFlowConsumer.java),
+[treasury readiness](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/service/BlockchainTransactionService.java),
+[preparation coordinator](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/flow/PaymentFlowService.java).
+
+### Why can gas estimation fail when the treasury lacks tokens?
+
+Learned: 1 December 2026.
+
+An ERC-20 transfer gas estimate simulates executing the contract call against a
+chain state. If the sender lacks the requested token amount, the contract can
+revert during that simulation instead of returning a gas estimate. The caller
+cannot assume estimation always succeeds just because it is a read-only step.
+Token capacity and native-gas capacity are separate requirements.
+
+A failed estimate is not a submitted transfer and does not itself spend on-chain
+gas. A simulator's insufficient-balance result describes that observation; it is
+not an exact current balance or proof of an attempted payment on-chain. Read
+balances explicitly and require fresh readiness again before signing.
+
+In an asynchronous application, throwing before saving an observation can leave
+the coordinator waiting for evidence that never arrives. Distinguish a known
+business constraint such as insufficient funds from an uncertain external-service
+failure. Preserve an explicit unknown fee when no valid estimate exists; a zero
+or fabricated fee would misrepresent readiness.
+
+Follow-up learned: 1 December 2026. A completed observation can truthfully say
+that a wallet is not ready to pay. Observation status and execution authority are
+different concepts. When token capacity is insufficient, record the actual
+balance and a precise reason while leaving unmeasured gas fields unknown. Do not
+supply zero gas merely to make a quote calculation possible.
+
+Project example: public treasury readiness reads balances/reservations before
+simulating the transfer and returns insufficient-capacity evidence with null fees.
+Its consumer can therefore store a complete negative capacity observation; payment
+preparation rejects it with the specific reason before constructing a quote.
+Sources: [public treasury readiness](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/service/BlockchainTransactionService.java),
+[observation consumer](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/flow/BlockchainFlowConsumer.java),
+[separate network and asset identities](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
 ## K09: How do token transfers, gas fees and application accounting fit together?
 
 Captured: 26 November 2026.
