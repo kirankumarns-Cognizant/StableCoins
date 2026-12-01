@@ -927,6 +927,50 @@ The suggested EnableDynamicAgentLoading flag explicitly permits dynamic attachme
 
 Sources: [Mockito instrumentation guidance for Java 21+](https://javadoc.io/static/org.mockito/mockito-core/5.14.1/org/mockito/Mockito.html), [OpenJDK JEP 451](https://openjdk.org/jeps/451). Future test-tool compatibility review is tracked under D01 in the central backlog; no JVM flag or dependency change is implied by this explanation.
 
+### How does Docker build cache differ from images and application data?
+
+Learned: 1 December 2026.
+
+Build cache stores reusable intermediate build results, which can make later
+container builds faster. Container images are the packaged software used to
+create containers; volumes and explicit host-mounted directories can hold
+persistent database or chain state. These categories serve different purposes.
+
+Removing unused builder cache sacrifices reuse and can require downloading or
+recompiling dependencies later. It is not a database backup, a chain reset or a
+way to add RAM. A cache-only prune targets build-cache records; broad system or
+volume cleanup has different scope and must not be substituted. Reported
+reclaimable cache is an estimate: recheck actual filesystem free space afterward.
+
+Sources: [Docker builder cache pruning](https://docs.docker.com/reference/cli/docker/builder/prune/),
+[project persistent-state boundaries](../infrastructure/besu/APPLICATION.md).
+
+
+### Why can a container report permission denied for an existing bind-mounted file?
+
+Learned: 1 December 2026.
+
+On a Linux host, ordinary file access checks compare numeric user/group IDs and
+permission bits. A file with mode 600 is readable and writable by its owner only.
+A read-only bind mount prevents container writes; it does not grant a different
+container user permission to read the host file. Identical-looking user names
+inside and outside an image do not establish matching numeric IDs.
+
+For an owner-only local configuration mount, running the intended container
+reader under the host owner's non-root UID/GID can preserve access restrictions.
+This grants that process the owner's access to files actually mounted into it;
+mount only the required files. It is not a substitute for runtime IAM, managed
+secret delivery or production identity design. Making the file world-readable
+or using root unnecessarily broadens access.
+
+Project example: the separate Besu application overlay maps payment-service's
+configuration reader and blockchain-service's protected-file reader to the
+Codespaces owner. The properties mount remains read-only. Sources:
+[isolated overlay](../infrastructure/besu/application.compose.yml),
+[identity calculation](../infrastructure/besu/application.cjs),
+[protected file creation](../infrastructure/besu/network.cjs).
+
+
 ## K15: How can another coding-agent session understand this project and inspect large logs?
 
 Date learned: 28 November 2026.

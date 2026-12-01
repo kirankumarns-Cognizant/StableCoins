@@ -65,3 +65,18 @@ test('unrecognized frontend is preserved while backend workers are still stopped
 test('build is explicit and does not start chain, containers or frontend',async()=>{
  const {calls,deps}=harness();await app.main(['build'],deps);assert.equal(calls.length,1);assert(calls[0].args.includes('build'));assert(!calls[0].args.includes('up'));
 });
+
+test('protected payment configuration uses the Codespaces owner in the Besu overlay',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const overlay=fs.readFileSync(path.join(__dirname,'../application.compose.yml'),'utf8');
+ const payment=overlay.match(/^  payment-service:\r?\n([\s\S]*?)(?=^  [a-z][a-z-]*:|^secrets:)/m)?.[1];
+ assert(payment,'payment service must exist in the isolated overlay');
+ const user=payment.match(/^    user: "([^"]+)"$/m)?.[1];
+ assert(user,'the owner-only configuration reader needs an explicit non-root user');
+ for(const mode of ['mock','testnet']){
+  const env=app.runtimeEnvironment({...values(),BESU_APP_PUBLIC_MODE:mode},{},'start',{getuid:()=>1001,getgid:()=>1002});
+  const resolved=user.replace(/\$\{([A-Z_]+)(?::\?[^}]*)?\}/g,(_,key)=>{assert(env[key],key);return env[key];});
+  assert.equal(resolved,'1001:1002');
+ }
+ assert.match(payment,/BESU_APPLICATION_PROPERTIES[^\n]*:\/app\/config\/besu\.properties:ro/);
+});

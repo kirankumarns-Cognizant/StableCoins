@@ -1691,3 +1691,109 @@ or public Base Sepolia regression ran locally. Private activation remains gated;
 no AWS resources changed. See infrastructure/besu/PAYMENT-PATH-REVIEW.md.
 Next runtime observation when owner access resumes on 1 December IST: existing-state
 preflight, then reviewed staged acceptance under B10 and separate public regression.
+
+## 1 December 2026 - Codespaces existing-chain preflight passed (B09)
+
+Owner fast-forwarded Codespaces from 29e1bc6 to b85b854 and supplied
+PRIVATE_CHAIN_PREFLIGHT_READY for besu-local, chainId 20261125, PRIVATE_DEMO.
+Reported genesis and DEMOUSD contract match the prior pinned/deployed identity.
+At observed block 3985, treasuryTokenUnits 1000000000000 at six decimals equals
+1000000 DEMOUSD; beneficiary is zero. Requested 1000000 units equals one DEMOUSD.
+Native balance covers the quoted gas limit 62373 at 1000 wei/unit (62373000 wei).
+No transaction was submitted. Application integration remains NOT_ENABLED;
+permissioning reports CONFIGURED with NEGATIVE_RUNTIME_TEST_PENDING. Earlier same-day
+inventory showed all five containers healthy, active loopback RPC, Docker 15.6 GiB
+and 6.7 GiB free workspace disk. These are owner-reported observations, not local RPC
+verification. B09 remains VALIDATION REQUIRED for negative permission/quorum and
+remaining persistence checks; B10 authenticated payment/recovery/public regression
+acceptance remains OPEN. Next: prepare the isolated application variable files in
+explicit testnet public mode and validate Compose; inspect image/disk usage before
+any six-service build. Preserve all chain/deployment/wallet state and default-off
+private capabilities. No AWS deployment occurred.
+
+## 1 December 2026 - Staged application configuration validated; build-cache capacity review (B07/B09/B10)
+
+Owner reports BESU_APPLICATION_CONFIG_PREPARED in explicit testnet public mode,
+privateCapabilitiesEnabled false and newPaymentsEnabled false. Compose validation
+returns BESU_APPLICATION_CONFIG, privateNewPaymentsEnabled false and
+firstSubmissionEnabled false. The obsolete Compose version warning is nonfatal;
+no configuration behavior change is inferred. Docker system df reports 13.64 GB
+build cache, 12.57 GB reclaimable, versus 4.461 GB images and 68.86 MB local volumes.
+Recommend cache-only Docker builder prune with a retained cache budget, followed
+by workspace free-disk and Docker usage checks before six-service image build.
+No cleanup, build, application start or payment is reported yet. Preserve existing
+containers/images/volumes, chain identities, wallet generations and deployment state.
+B07/B09/B10 acceptance statuses remain unchanged.
+
+## 1 December 2026 - Codespaces builder-cache cleanup completed (B09/D06)
+
+Owner attachment reports cache-only prune reclaimed 8.384 GB. Subsequent workspace
+filesystem reports 15 GB free (52% used); Docker build cache is 5.252 GB with
+4.63 GB reclaimable. Reported image count (10), container count (13) and volume
+count (2) are unchanged from the preceding inventory. This establishes reclaimed
+disk capacity, not application health or data integrity acceptance. Next: execute
+the documented six-service application image build using prepared testnet public
+mode. No image build/start, private transfer or acceptance result has been supplied.
+B07/B09/B10 remain open at their existing statuses; retain the private creation gate.
+
+## 1 December 2026 - Six staged application images built (B07/B10)
+
+Owner attachment reports all six stablecoins service images Built and final
+BESU_APPLICATION_BUILD with privateNewPaymentsEnabled false and
+firstSubmissionEnabled false. Inspected Dockerfiles package with -DskipTests;
+this is build evidence, not fresh test execution or runtime acceptance. No updated
+application startup/health, customer payment or reconciliation evidence has been
+provided. Next: central walkthrough pending-work and queue-count inspection, then
+staged application start/status if existing authorized work is understood. Retain
+prepared explicit testnet public mode and default-off private flags. B07/B09/B10
+remain at their existing acceptance statuses. Disk should be rechecked after build.
+
+## 1 December 2026 - Pending-work inspection blocked by stopped dependencies (B07/B10)
+
+Owner pending query returned service postgres is not running; queue inventory
+returned service localstack is not running. Neither query executed, so no empty
+queue or absent pending-work conclusion is justified. Workspace reports 12 GB
+free after six-image build. Correct next step follows walkthrough section 3.1:
+start only postgres and localstack with --no-deps --wait, then repeat read-only
+payment and queue inspection before application consumers start. Previous command
+handoff omitted this documented dependency-start step. No application startup,
+private activation, payment or acceptance result is established by these outputs.
+
+## 1 December 2026 - Dependencies healthy; pending database categories empty (B07/B10)
+
+Owner started only postgres/localstack with --no-deps --wait; both reported Healthy.
+The read-only pending helper completed BEGIN/SET/COMMIT with zero rows for each
+of its four categories: selected unfinished payment executions, unconfirmed
+blockchain transactions, incomplete payment closures and unpublished payment-owner
+outbox aggregates. This is the helper's scoped observation, not a general proof of
+no pending work; direct queue/DLQ counts remain to be inspected after LocalStack
+startup. Next: queue-count inspection, then staged application start/status with
+prepared testnet public mode and private capabilities disabled if results require
+no further review. No new payment, live private acceptance or public regression is
+established. B07/B09/B10 remain at existing statuses.
+
+## 1 December 2026 - Startup permission failure and isolated mount-reader fix (B07/B10)
+
+Owner queue attachment lists 32 queues/DLQs with 96 approximate visible/in-flight/delayed
+counts, all zero at observation. Startup kept five Besu nodes running and reported
+postgres/localstack and five Java services healthy, but payment-service restarted.
+Workbench status was FAILED, 7/9 components ready; payment unreachable and React
+unreachable. Redacted diagnostics identify FileNotFoundException Permission denied
+for /app/config/besu.properties. Source overlay mounted an owner-only file without
+mapping payment-service's image user to its Codespaces owner. Frontend startup
+occurs after successful backend startup, so it was not reached.
+
+The isolated Besu application overlay now maps payment-service to the existing
+non-root BESU_LOCAL_UID/GID, matching the helper-computed host identity. The mount
+remains read-only and host mode 600 is preserved; base/public Compose and image
+Dockerfiles are unchanged. One regression verifies actual overlay identity
+resolution in both selected public modes and read-only mount. After correcting
+an initial test-fixture regex escaping error, it failed on the old overlay for
+missing user mapping, then passed with the fix. Full local Node tooling run:
+38 tests, 37 passed, zero failures, one existing Linux-only permission skip on
+Windows (Node v26.4.0). No local Docker runtime validation executed.
+Ignored evidence: .local/validation/besu-config-owner-red.log and
+besu-config-owner-green.log/.json. Next: pull, run Linux tooling tests/config,
+rerun application start to recreate the changed payment container, then status.
+No image rebuild or host permission broadening is required. Private capabilities
+remain off. B07/B09/B10 remain pending their runtime acceptance criteria.

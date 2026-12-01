@@ -91,6 +91,21 @@ Open port **5173** using the Codespaces Ports tab. `status` reports containers p
 readiness; the existing workbench status checks application/proxy health. Neither proves a private
 payment or migration rollback/concurrency acceptance. No new Besu selection should be available yet.
 
+## Protected configuration and container identity
+
+The prepared properties file stays owner-only on the host and read-only inside
+payment-service. This overlay runs its reader using the non-root Codespaces
+UID/GID computed by application.cjs, as the blockchain signer already does for
+protected mounts. A user name inside an image does not imply the same numeric
+identity as the host file owner.
+
+If startup reports permission denied for /app/config/besu.properties, retain the
+file and inspect this overlay/user mapping. Do not make secret/configuration
+directories world-readable or run the container as root. After pulling the
+mapping fix, run config and start again: Compose recreates the changed payment
+container using existing state. No image rebuild, wallet generation, deployment
+or chain reset is required. Frontend startup follows successful backend readiness.
+
 ## Stop and resume without resetting
 
 ```bash

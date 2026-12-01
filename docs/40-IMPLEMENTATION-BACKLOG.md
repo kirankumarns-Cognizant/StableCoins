@@ -295,3 +295,20 @@ VALIDATION REQUIRED and B10 remains OPEN. No database/live payment/restart/publi
 regression acceptance is inferred. B07/D02/D06 retain the reviewed staged activation
 and complete UI/API walkthrough requirements; BESU_PAYMENT_ACCEPTANCE_PENDING
 remains enforced. AWS deployment and issuer lifecycle scope remain deferred.
+
+1 December 2026 B09 preflight evidence: owner on b85b854 reports PRIVATE_CHAIN_PREFLIGHT_READY
+against the existing genesis and DEMOUSD deployment, adequate one-token transfer
+and gas capacity, and no submission. Five-node health and host RPC are observed.
+B09 remains VALIDATION REQUIRED: negative permissioning/quorum and remaining
+persistence acceptance are not established by preflight. B07/B10 private application
+activation, complete payment/recovery acceptance and public regression remain open;
+do not remove BESU_PAYMENT_ACCEPTANCE_PENDING. See dated activity evidence.
+
+1 December 2026 B07/B10 startup defect: owner runtime identified permission denied
+on payment-service's read-only protected Besu configuration mount. The isolated
+overlay now maps its reader to the host non-root UID/GID, preserving mode 600 and
+all private gates. New overlay regression fails before/fixes after; full local
+tooling 38 tests: 37 passed, one existing Linux-only skip, zero failures. Codespaces
+must run all tests and confirm payment/frontend health after container recreation.
+B07 remains IN PROGRESS and B10 OPEN; runtime closure is not claimed. Base/public
+Compose, Java code, images, wallet/password files and chain state were not changed.
