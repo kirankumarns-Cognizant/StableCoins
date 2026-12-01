@@ -1981,3 +1981,25 @@ Added the catalog procedure, generated-config Java contract fixture, updated the
 central backlog and application guide, and captured idempotent provisioning versus
 funding concepts in knowledge notes. B10-A2 remains validation required; B10-A3 UI
 is the next code increment, with actual PostgreSQL/Codespaces execution in B10-A5.
+
+## 1 December 2026 - Full issuer-lifecycle plan consolidated
+
+Owner requested one plan covering mint/burn/transfer, balances/treasury, compliance,
+monitoring, custody and enterprise integration. Expanded existing I01/I03-I07/I09/
+I10 closure criteria and added a nine-phase sequence to the central backlog,
+reusing existing IDs rather than a competing queue. The sequence completes Besu
+payment acceptance, obtains issuer/accounting design acceptance, builds contract/
+controls and API/accounting foundations, delivers issuance and redemption, then
+completes treasury/monitoring/reconciliation, UI/security/docs and the separate
+external-provider/AWS milestone. Institutional custody and real external providers
+remain access-dependent and cannot be claimed from interfaces or simulators.
+
+Preserved the fixed-supply DEMOUSD decision, public USDC/history, six services,
+default-off operations and deferred enterprise-review order. The new issuer
+contract/reserve books remain proposed I01 decisions, not accepted architecture.
+Recorded the pending strict-suite classification of the new catalog PostgreSQL
+test under B10-A2 before full B10-A5 verification. Added K01 learning about
+burned-but-unpaid redemption liabilities and distributed operation recovery.
+Documentation-only planning: no code, configuration, deployment or chain/DB action;
+no tests were rerun to imply implementation of this future scope. Next code
+increment remains B10-A3.

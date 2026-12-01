@@ -72,6 +72,37 @@ A permissioned blockchain controls participation; a token allowlist controls con
 
 Sources checked 27 November 2026: [ERC-20](https://eips.ethereum.org/EIPS/eip-20), [OpenZeppelin ERC-20 extensions](https://docs.openzeppelin.com/contracts/5.x/api/token/erc20), [Besu permissioning](https://docs.besu-eth.org/private-networks/concepts/permissioning). Project example: [fixed-supply DEMOUSD](../infrastructure/besu/contracts/BesuDemoUSD.sol), distinct from a future issuer-lifecycle design.
 
+
+### Why can reserve cash differ from token supply during redemption?
+
+Date learned: 1 December 2026.
+
+Burning tokens and settling fiat are different operations. Confirmed burning
+removes the redeemed units from supply; the issuer can still owe fiat to the
+customer until the payout is confirmed. That outstanding amount is a redemption
+payable. A failed payout does not undo the burn or erase the payable.
+
+Proposed PoC example, assuming one simulated USD per issuer token and no fees:
+a qualified deposit of 1,000 USD followed by minting leaves 1,000 tokens and
+1,000 simulated reserve USD. Burning 100 tokens leaves 900 tokens, a 100 USD
+redemption payable and still 1,000 reserve USD until settlement. Paying the
+100 USD reduces reserves to 900 USD and clears the payable. Before the payout,
+comparing reserves only with token supply would miss a real workflow obligation.
+Pending deposits and refunds introduce other positions that an agreed accounting
+policy must handle explicitly. This is a design example, not an existing reserve
+book, actual fiat backing or completed issuer implementation.
+
+A database transaction cannot atomically commit a remote blockchain operation
+and an external bank payout. Persisted operation identity, durable events,
+idempotent owner actions, confirmed receipts/provider references and explicit
+pending/failure states allow recovery without guessing that an uncertain operation
+failed. Retrying a payout must not burn the same redemption again, and a failed
+payout must not automatically trigger an unapproved remint.
+
+Project sources: [full lifecycle design scope I01/I04/I05/I07](40-IMPLEMENTATION-BACKLOG.md),
+[current payment CONTROL-book boundary](../adr/ADR-015-PER-ASSET-POC-ACCOUNTING.md),
+[fixed-supply versus issuer boundary](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
 ## K02: What is EVM?
 
 Captured: 26 November 2026.

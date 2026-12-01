@@ -1,6 +1,6 @@
 # Consolidated implementation and deferred-work backlog
 
-Updated: 27 November 2026. This is the single authoritative register of unfinished
+Updated: 1 December 2026. This is the single authoritative register of unfinished
 implementation, deferred product scope, validation gates and final deliverables.
 README, activity status, delivery plans and runbooks link here. Their older dated
 TODO/next-step statements are historical evidence, not competing work queues.
@@ -146,16 +146,16 @@ simulation/integration-point labels until actually integrated and evidenced.
 
 | ID | Status | Remaining work and closure criteria |
 |---|---|---|
-| I01 | OPEN | Propose an issuer-lifecycle ADR and obtain acceptance before changing the fixed-supply contract decision. Define a separately identified issuer token, mint/burn authority, reserve/backing assumptions, redemption, custody, chain targets and security model; preserve existing DEMOUSD and public USDC history. No real fiat backing or regulated status is implied by this brief. |
+| I01 | OPEN | Propose and accept the issuer-lifecycle and reserve-accounting ADR before code conflicts with ADR-016 fixed supply or ADR-015 payment CONTROL books. Define a separate issuer token and proposed zero opening supply, denomination/decimals, mint/burn authority, source-of-funds finality, redemption custody/burn/payout ordering, reserve and liability books, wallet/key ownership, limits, role/approval and emergency policies, deployment/upgrade/key-recovery choices and provider boundaries. Preserve existing DEMOUSD, all wallets and public USDC history; specify opening positions rather than relabel historical control entries as reserves. No real fiat backing or regulated status implied. Delivery sequence is in the full-lifecycle plan below. |
 | I02 | OPEN | Implement the agreed Solidity ERC-20 issuer contract: controlled later mint, burn/redemption semantics, pause/unpause, wallet allowlist/blocklist and emergency freeze. Specify role separation, supply invariants, zero-address handling, privileged-operation events and exact behavior of transfers/approvals/mint/burn under each restriction. Depends I01. Existing constructor supply allocation is not an issuer mint workflow. |
-| I03 | OPEN | Implement issuer/treasury Java Spring APIs and appropriate ethers.js tooling/SDK components for authorized token operations and balance/supply queries. Specify authentication, role checks, idempotency, exact decimals, errors, approvals, limits and durable operation ownership/recovery. Reuse existing services where justified; do not create a new microservice by default. Depends I01/I02. |
-| I04 | OPEN | Fiat deposit to screening to approved mint to customer wallet workflow, with deposit reference, duplicate prevention, simulated reserve/deposit records, exact token issuance and balanced immutable accounting/reconciliation. External bank funding and reserves stay simulated unless explicitly integrated. Depends I01-I03. |
-| I05 | OPEN | Customer redemption to controlled token custody/lock or burn to fiat settlement workflow. Define ordering, authorization, rejection/cancellation, uncertain chain/bank outcomes, burn evidence and replay-safe settlement/accounting. Fiat payout stays simulated unless explicitly integrated. Depends I01-I03. |
-| I06 | OPEN | Issuer compliance policy: KYC status and AML/sanctions provider integration points, wallet eligibility lifecycle, per-operation/customer transaction limits, screening expiry, authorized emergency pause/freeze and auditable decisions. Prove simulated results remain labelled; application/network permissioning alone does not establish token-enforced restrictions. Depends I01/I02. |
-| I07 | OPEN | Extend durable chain monitoring, audit and reconciliation to issuer mint/burn/pause/role/wallet-control events and supply/reserve/redemption records, including restart, duplicate delivery, confirmation/finality and reorganization handling for agreed chain targets. Existing transfer/receipt monitoring is a foundation, not issuer-lifecycle acceptance. |
+| I03 | OPEN | Implement issuer/treasury Java Spring APIs and appropriate ethers.js tooling/SDK components inside the existing service boundaries. Cover issuance/redemption/admin operations, wallet onboarding and scoped token/gas/held/available balances, supply and operation status. Require verified customer/role scope, request fingerprints, exact units, approvals, limits, structured errors, durable operation IDs, signed transaction/nonce ownership and restart recovery. Define bank, custody, enterprise and screening adapters with labelled simulators/contract tests for the PoC; live provider integration remains I10. No new microservice by default. Depends I01/I02; accounting foundation I07 and screening I06 must precede live issuance. |
+| I04 | OPEN | Implement fiat deposit -> screening -> independent issuer authorization -> controlled mint -> customer delivery -> receipt/accounting/reconciliation. Consume a qualified deposit reference once; record simulated reserve cash and pending-deposit liability before issuance. Rejected/stale screening or an unqualified/duplicate deposit cannot mint. Bind amount, wallet, contract and approvals; resolve mint only from exact confirmed chain evidence. Rejection/refund handling, concurrent/replayed calls, signed/unknown transaction recovery and gas costs must not create duplicate supply or reserve credit. Do not copy the legacy DEMOUSD opening allocation into issuer backing. Depends I01-I03/I06 and I07 accounting foundation; fiat/reserves remain SIMULATED absent evidenced live integration. |
+| I05 | OPEN | Implement customer redemption -> screening/approval -> controlled token custody/lock -> confirmed burn -> simulated fiat settlement -> final accounting/reconciliation under I01 ordering. Define user authorization/allowance and supported custody model; an issuer role alone cannot seize arbitrary customer tokens. Reject invalid/insufficient/restricted/duplicate requests. Before burn, cancellation must safely release custody/holds; after confirmed burn, retain a redemption payable until settlement succeeds. Failed/unknown payout must not trigger another burn, premature completion, automatic remint or unapproved refund. Persist exact burn and bank/simulator references, bounded payout retry/status inquiry, gas fees and compensations. Depends I01-I03/I06 and I07 accounting foundation. |
+| I06 | OPEN | Implement KYC/KYB status, AML/sanctions provider boundaries, expiry/re-screening and explicit pending/rejected/unavailable outcomes. Bind customer and network/token-qualified wallet onboarding to controlled allowlist/blocklist/freeze lifecycle. Enforce per-operation/customer amount and cumulative limits, authority separation, auditable privileged approvals and an explicit emergency pause/freeze and recovery policy. Evaluate direct contract calls and transferFrom as well as application transfer/mint/burn; decide which limits are on-chain versus application-only and disclose bypass boundaries. Screening and fiat stay labelled simulated unless actual provider evidence exists. Depends I01/I02; required controls precede issuance/redemption, rather than a final UI-only review. |
+| I07 | OPEN | Establish issuer-specific immutable per-asset reserve, pending-deposit, issued-token/control and redemption-payable accounting under accepted I01 policy, with exact token/native-gas separation. Reconcile qualified fiat/simulator movements, supply, wallet/treasury balances, pending operations and paid/unpaid redemption obligations at coherent chain checkpoints; do not equate reserve cash with token supply during pending deposit/redemption. Extend durable chain monitoring/audit to mint/burn/pause/roles/allowlist/blocklist/freeze, correlated operation/event/transaction IDs, canonical log deduplication, restart/backfill and agreed finality/reorg handling. Exceptions require investigation and authorized correction, not mutation of journals or automatic creation of funds. Build the accounting/monitoring foundation before I04/I05 and complete their closure checks afterward. |
 | I08 | OPEN | Establish Foundry or Hardhat contract unit/integration tests and basic security checks for agreed issuer contracts: access/authorization, privileged role changes, supply/amount invariants, business logic, pause/list bypass, relevant reentrancy/callback paths and integer/boundary conditions. Exercise negative cases and report tool versions/results/limitations; library reuse and compilation are not a security audit. Depends I01/I02. |
-| I09 | OPEN | Deploy the agreed issuer contract to selected local Besu and/or Ethereum-compatible test environment, verify deployment identity, execute complete deposit/mint/transfer/redemption/burn scenarios and document architecture, APIs, contracts, deployment, tests and PoC limitations. Deployment target and any public testnet spend must be explicit. Extend D06/D07 rather than create competing documentation queues. |
-| I10 | DEFERRED | Institutional custody/wallet and enterprise integrations beyond encrypted local keystores: define provider/API boundary, signing policies, approval controls, key lifecycle and enterprise deposit/redemption event contracts; verify integrations when access exists. Coordinate Secrets Manager/KMS and later MPC/HSM scope with A03, without claiming encrypted files are institutional custody. |
+| I09 | OPEN | Deploy the separately identified issuer contract explicitly to retained local Besu without resetting legacy state. Verify roles, genesis, code hash, decimals and supply; execute authenticated UI/API deposit/mint/transfer/redemption/burn, admin/compliance, failed/unknown and recovery scenarios with exact database/chain/accounting evidence. Include customer balance views, treasury dashboard, issuer operations and exception visibility with role/customer isolation. Rehearse an end-to-end lifecycle from fresh documented prerequisites and an isolated restore. Extend architecture/OpenAPI/contracts/deployment/test-results/limitations and D06/D07; public testnet deployment/spend is separate and explicit, and Base Sepolia regression retains its own evidence. |
+| I10 | DEFERRED | Planned connected-integration phase after functional issuer acceptance: select institutional custody/MPC/HSM, bank/settlement, screening and enterprise providers; establish access, supported jurisdictions/currencies, API/version/identity contracts and sandbox acceptance. Exercise signing-policy approvals, key/role rotation and recovery, authenticated deposit callbacks and payout inquiry, screening outages and correlated enterprise events, least privilege and reconciled failure recovery. PoC adapter interfaces and labelled simulators are delivered under I03/I06; live/sandbox provider connections close only with executed evidence, not interface stubs. Coordinate A03/E06 and AWS A01/A02/D11. Keep unavailable provider work explicitly open; encrypted files are not institutional custody. |
 
 ERC-721/ERC-1155 remain the separate scope decision P02. Quorum framework
 requirements are P03 below. Their appearance in the skills/framework list does
@@ -343,7 +343,7 @@ B07/B09/B10/D02/D06, not additional rails, issuer features or enterprise refacto
 |---|---|---|
 | B10-E1 | VALIDATION REQUIRED | Actionable capacity and request errors: capacity-first readiness records actual token/native balances and unknown gas as null when funds are insufficient; preparation records INSUFFICIENT_USDC before quote waiting or timeout; UI explains corrective action and retains code. Local Java compilation/92 tests and frontend 44 tests/build/lint passed. Runtime confirmation after deploying these sources remains; historic failed preparations are not rewritten. |
 | B10-A1 | IMPLEMENTED; VALIDATION REQUIRED | Default-off, local-profile engineering POST /api/v1/besu-acceptance/payments now reuses authorized transactional payment creation, idempotency, history, outbox and immutable binding capture. Server gates require the named customer, configured enabled network, exact pinned context/recipient and TOKEN_WALLET; private intent records DEMOUSD, simulated funding and no fiat payout. Policy requires at least two approvals. Ordinary creation retains its hard gate; no runtime/Compose switches enabled. Local focused validation is recorded in activity history. Live PostgreSQL atomicity and Codespaces acceptance remain under B10-A5; reproducible catalog/configuration B10-A2 is next. |
-| B10-A2 | IMPLEMENTED; VALIDATION REQUIRED | Added explicit demo-catalog prepare/apply/check tooling. A protected customer-policy snapshot produces stable customer/chain/token/treasury account and recipient-bound beneficiary IDs plus a disabled configuration candidate; public policy outcomes/providers are retained. Apply verifies live retained identity before a single locked PostgreSQL insert-and-validate transaction, preserves existing records/spent balances and rejects conflicts; check is read-only. No configuration is installed or workers enabled. Node and Java binding tests are recorded in activity history; five actual PostgreSQL cases are added for Docker/Codespaces execution under B10-A5. B10-A3 UI is next. |
+| B10-A2 | IMPLEMENTED; VALIDATION REQUIRED | Added explicit demo-catalog prepare/apply/check tooling. A protected customer-policy snapshot produces stable customer/chain/token/treasury account and recipient-bound beneficiary IDs plus a disabled configuration candidate; public policy outcomes/providers are retained. Apply verifies live retained identity before a single locked PostgreSQL insert-and-validate transaction, preserves existing records/spent balances and rejects conflicts; check is read-only. No configuration is installed or workers enabled. Node and Java binding tests are recorded in activity history; five actual PostgreSQL cases are added for Docker/Codespaces execution under B10-A5. Classify the new PostgreSQL suite in the strict verification inventory before full B10-A5 verification; do not treat its compilation as execution. B10-A3 UI is next. |
 | B10-A3 | OPEN | Complete the customer creation/navigation branch: clear Besu / DEMOUSD wallet labels, server-authorized network/token selection, positive precise token amount, confirmed intent, and private preparation/quote views. Remove the ambiguous disabled internal-label presentation only for the controlled accepted scope. Close with creation, authorization, malformed amount/network and rendered UI tests; public USDC remains distinct. |
 | B10-A4 | OPEN | Connect and verify controlled preparation -> captured readiness -> private quote -> two independent approvals -> claim/reservation -> simulated funding -> submission/receipt -> DEMOUSD/BESU_GAS journals -> reconciliation. Reuse existing owners/workers; enable only reviewed private gates in the acceptance environment. Close with exact version/quote binding, sufficient/insufficient capacity, no first submission on resume and no chain change after signing. |
 | B10-A5 | OPEN | Execute Codespaces acceptance: fresh required PostgreSQL suites, authenticated operator and two approvers, a one-DEMOUSD payment, exact before/after balances, hash/receipt, balanced journals and RECONCILED. Exercise duplicate/restart/unknown/revert authorization cases and remaining B09 permission/quorum checks. Preserve a separate Base Sepolia regression requirement as a safety check, not the owner's Besu demo. Local unit tests do not close this row. |
@@ -352,3 +352,94 @@ B07/B09/B10/D02/D06, not additional rails, issuer features or enterprise refacto
 The demo milestone is the existing fixed-supply private DEMOUSD transfer lifecycle.
 Mint/burn/issuer lifecycle, automatic rail selection and AWS deployment retain their
 existing separate backlog scope; this list does not declare them completed.
+
+## Full stablecoin issuer-lifecycle delivery plan - 1 December 2026
+
+Owner request: cover controlled minting, redemption/burning, transfers, balance
+management, treasury, compliance, chain monitoring, custody/wallets and enterprise
+integration as one end-to-end stablecoin PoC. The current B10 payment milestone
+alone is insufficient. This sequence references the existing IDs; their rows
+remain the sole statuses and closure register, not a second task queue.
+
+### Scope and preserved foundations
+
+Retain React/TypeScript, Java 21/Spring Boot, Solidity/ethers.js, the six existing
+services and Besu as the issuer demonstration network. Preserve Base Sepolia test
+USDC and the existing fixed-supply DEMOUSD deployment, wallets, historical payments
+and journals. A newly identified issuer contract is a proposed I01 design, not
+permission to mutate/redeploy the existing token or mint Circle USDC.
+
+For the functional PoC, blockchain operations, APIs, persistence, approvals,
+accounting and reconciliation are real application behavior; fiat cash/reserves,
+KYC/AML/sanctions decisions and bank payout remain explicitly simulated. Local
+encrypted wallets are the initial custody implementation. Institutional custody,
+live bank/screening and enterprise connections have their own connected milestone.
+A demonstrated lifecycle is not a declaration of regulatory authorization.
+
+### Delivery sequence and exit evidence
+
+| Phase | Existing IDs | Implementation and dependency | Exit evidence |
+|---|---|---|---|
+| 1. Finish private payment acceptance | B10-A3-A6; B10-E1; B07/B09/B10; D02/D06 | Complete Besu creation/navigation and reviewed configuration activation, typed readiness/quote, two approvals, reservations, simulated funding, transfer, receipt, per-asset journals and reconciliation. Include pending catalog PostgreSQL/strict-suite classification, recovery and separate Base Sepolia regression. A1/A2 tooling is implemented, not live acceptance. | One authenticated 1-DEMOUSD journey reaches RECONCILED with exact balances/hash/log/fees/journals, replay/restart/unknown/revert cases and rehearsed UI/SOP. |
+| 2. Agree issuer and accounting design | I01; ADR-015/016 | Propose issuer ADR, separate token identity and opening supply, backing model, deposit finality, mint/burn/payout ordering, custody/allowance model, role/approval/emergency rules, fees/limits/precision/dust, accounting books and provider boundaries. Select one Foundry/Hardhat toolchain and compatible pinned compiler/EVM targets. | Accepted decisions, operation/state/event/API and accounting matrices, threat assumptions and measurable scenarios before conflicting code changes. |
+| 3. Build contract and privileged controls | I02/I06/I08 | Implement authorized mint/burn, ERC-20 transfer/transferFrom/balance/supply, pause/unpause, wallet allowlist/blocklist/freeze and role lifecycle. Enforce the agreed rules across every applicable operation, including direct contract calls. Preserve explicit emergency behavior and safe administration. | Contract positive/negative and invariant tests; unauthorized/duplicate/restricted operations cannot alter supply or bypass controls. Basic access, arithmetic, business-logic and applicable reentrancy checks begin here. |
+| 4. Build issuer API, wallet and accounting foundation | I03/I06/I07; I10 adapter boundaries | Add issuance/redemption/admin APIs and ethers tooling; network-qualified customer wallet registry, customer/treasury transfers under the agreed custody/signer model, distinct signer/role permissions, scoped total/held/available/frozen token and gas balances, fresh policy/screening checks and operation/cumulative limits. Add durable operation/outbox/recovery, mint/burn/admin event collection and issuer accounting templates BEFORE financial lifecycle execution. Define custody, bank, screening and enterprise adapters with labelled simulators and contract tests. | Authenticated/denied customer and role tests, exact-precision/idempotency/concurrency tests, expired screening/provider failures, operation/event contracts and balanced accounting templates. No simulated provider result is presented as live. |
+| 5. Deliver deposit-to-mint | I04 with I03/I06/I07 | Record a qualified simulated deposit, reserve/pending-deposit obligation, screen customer/wallet, obtain independent authorization, mint once, confirm the exact recipient/supply increase and post/reconcile issuance. Support agreed direct-customer or treasury-distribution model; internal distribution is not a second mint. | One deposit reference produces exactly one authorized issuance; replay/concurrency, duplicate bank event, rejection/expiry, revert and unknown transaction cases preserve cash/supply/liability consistency. |
+| 6. Deliver redemption-to-fiat | I05 with I03/I06/I07 | Authorize and screen redemption, prove customer custody/allowance/lock, burn once, retain the resulting payable and complete simulated fiat settlement. Define cancellation before burn and explicit settlement-failure/status-inquiry recovery after burn. | Exact token/supply decrease and one payout; insufficient/frozen funds, duplicate request, burn revert, payout failure/unknown/retry and restart do not double-burn/pay or erase obligations. |
+| 7. Complete treasury, monitoring and reconciliation | I07; I04/I05 closure | Complete treasury liquidity and issuance/redemption positions, controlled distribution/collections and gas budgets; correlate chain events with deposits, burns, cash/payout records and immutable journals. Add pending/aged/restricted states, checkpointed backfill, finality/reorg handling, discrepancies and authorized correction paths. | A single lifecycle report explains supply, issuer/customer wallets, reserves, pending deposits, redemption payables and gas at compatible observation points. Injected mismatches are detected and remain unresolved until evidenced correction. |
+| 8. Complete product UI and issuer acceptance | I08/I09; D02/D06/D07/D08; E01-E06 review | Add role-appropriate customer balance/transfer/redemption and issuer deposit/mint/burn/treasury/compliance/admin views using server-owned authority. Test complete local Besu deployment/lifecycle and PostgreSQL rollback/concurrency, security, duplicate/outage/restart recovery and preservation of public behavior. Perform the deferred enterprise final-tightening review and implement justified agreed fixes. Publish API/contract/architecture/deployment/test/limitations docs and rehearsed runbooks. | Fresh revision-specific tests with no skipped required gates; signed/chain/accounting/audit evidence for happy and failure journeys; working UI, explicit simulation labels, access isolation and repeatable demo/recovery instructions. |
+| 9. Connect external providers and deploy on AWS | I10/E06; A01-A03/D11; R08 | Once provider access and design are established, replace selected simulators with tested custody, bank, screening and enterprise sandbox/live adapters. Then validate application ECS Fargate/API Gateway/Aurora/EventBridge/SQS/CDK, separately designed Besu hosting, protected credential delivery, alarms, backups and isolated restore. Retain simulation labels for any unconnected provider. | Provider/version-specific contract and sandbox/live evidence, authentication/permissions, signed callback/deduplication/payout inquiry, custody policy/recovery and full deployed acceptance/restore. No provider, cloud or production readiness claim from IaC or adapters alone. |
+
+Phases 3-8 are vertical increments: security, monitoring, durable recovery and
+accounting are built with each operation, not deferred until a final test phase.
+Phase 7 completes cross-workflow visibility; its minimum posting/reconciliation
+foundation must already exist before deposit/mint or redemption/burn execution.
+Phase 8's enterprise review does not defer essential earlier audit/security/error
+behavior. It addresses reusable logging/audit/error consistency, justified
+analytics/token-usage display, caching, notification and integration refinements
+under existing E01-E06, preserving current working functionality.
+
+### End-to-end acceptance scenarios
+
+- Qualified deposit -> eligible screened wallet -> independent approval -> one
+  exact mint -> supply/reserve/journal reconciliation.
+- Customer/treasury transfer -> fresh token/gas capacity -> agreed approvals ->
+  exact receipt/event -> balanced journals -> reconciliation.
+- Redemption -> customer custody/authorization -> one burn -> redemption payable
+  -> one simulated fiat settlement -> reserve/liability/supply closure.
+- Denied/expired/unavailable KYC or AML/sanctions screening, unlisted/blocked/frozen
+  wallet, paused contract, exceeded individual/cumulative limits, wrong issuer/
+  customer/role and altered intent are rejected and audited at the proper boundary.
+- Duplicate/concurrent requests, provider callbacks and queue deliveries; RPC/
+  quorum loss; restart before/after signing; unknown mint/burn/payout; reverted
+  operations and event backfill cannot produce duplicate economic effects.
+- Reserve/supply/payout/journal mismatches, missing events and expired evidence
+  remain visible as exceptions; correction is evidenced and authorized.
+- Key/role changes, emergency pause/freeze and recovery use the approved authority
+  model and cannot silently grant minting or customer-wallet seizure.
+- Existing public Base Sepolia defaults, wallet history, receipt accounting and
+  completed payments survive current-version regression.
+- Exported evidence and isolated restore retain chain/token identity, financial
+  history and unresolved transaction protection without publishing secrets.
+
+### Completion boundaries and scope decisions
+
+Functional PoC completion means phases 1-8 plus the adapter interfaces/simulators
+in phase 4, with real Besu mint/burn/transfer evidence and explicitly simulated fiat
+and screening. The connected enterprise milestone additionally requires phase 9;
+if a named live provider is mandatory, its missing evidence remains an open scope
+gap and must not be called completed. AWS is later deployment acceptance, not a
+prerequisite for building the local issuer lifecycle.
+
+The I01 proposal should consider a new issuer token starting at zero supply,
+then create its opening position through an authorized, evidenced deposit/mint
+rather than treating the old unbacked demonstration allocation as reserves.
+Supply equality with reserve cash is not a universal intermediate-state invariant:
+pending deposits/refunds and burned-but-unpaid redemption liabilities must be
+accounted for explicitly. Never net token, USD and BESU_GAS journals together.
+
+ERC-721/ERC-1155 and Quorum remain explicit business-scope decisions P02/P03,
+not prerequisites for a fungible ERC-20 issuer PoC. Automatic multi-network
+selection B11, additional payment rails P01 and Visa API fidelity V03-V05 remain
+separate planned product capabilities; none substitutes for issuer acceptance.
+No schedule or provider-access assumption is committed by this draft.
