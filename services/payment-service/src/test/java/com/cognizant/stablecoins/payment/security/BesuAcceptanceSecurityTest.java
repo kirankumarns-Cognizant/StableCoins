@@ -17,7 +17,7 @@ import static com.cognizant.stablecoins.platform.security.CustomerMembershipProp
 import static com.cognizant.stablecoins.payment.support.IntentFixtures.CUSTOMER;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ActiveProfiles("local")
@@ -27,6 +27,7 @@ class BesuAcceptanceSecurityTest {
     @Autowired MockMvc mvc;
     @Autowired CustomerAccessProperties memberships;
     @MockBean PaymentService payments;
+    @MockBean com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions options;
     @MockBean JwtDecoder decoder;
     final String path="/api/v1/besu-acceptance/payments";
     final String body="""
@@ -65,6 +66,17 @@ class BesuAcceptanceSecurityTest {
                 .header("Idempotency-Key","key").contentType("application/json").content(body))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.paymentId").value("PAY-ACCEPTANCE"));
         verify(payments).createBesuAcceptancePayment(eq("key"),any(),eq(new AuthorizedCustomer(CUSTOMER,"operator")));
+    }
+    @Test void optionsRequireAnOperatorAndUseVerifiedCustomer() throws Exception {
+        mvc.perform(get(path+"/options").with(jwt().jwt(j->j.subject("operator").claim("customerId",UUID.randomUUID().toString()))))
+                .andExpect(status().isOk());
+        verify(options).current(new AuthorizedCustomer(CUSTOMER,"operator"));
+        verifyNoInteractions(payments);
+    }
+    @Test void approverCannotReadCreationConfigurationByClaimingOperatorRole() throws Exception {
+        mvc.perform(get(path+"/options").with(jwt().jwt(j->j.subject("approver").claim("roles",List.of("PAYMENT_OPERATOR")))))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(options,payments);
     }
     @Test void missingIdempotencyKeyCannotCreate() throws Exception {
         mvc.perform(post(path).with(jwt().jwt(j->j.subject("operator"))).contentType("application/json").content(body))

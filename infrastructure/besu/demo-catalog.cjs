@@ -40,7 +40,8 @@ function configuration(manifest,p){
  const root='app.routing.policies['+p.customerId+']',v=p.privatePolicy;
  return base+'\n# Prepared candidate only; original application.properties is preserved.\n'+
   'app.besu.acceptance.enabled=false\napp.besu.acceptance.customer-id='+p.customerId+'\n'+
-  'app.besu.acceptance.recipient='+p.recipient+'\n'+pinned+'\n'+
+  'app.besu.acceptance.recipient='+p.recipient+'\n'+
+  'app.besu.acceptance.source-account-id='+p.accountId+'\napp.besu.acceptance.beneficiary-id='+p.beneficiaryId+'\n'+pinned+'\n'+
   root+'.version='+v.version+'\n'+
   v.allowedOutcomes.map((o,i)=>root+'.allowed-outcomes['+i+']='+o+'\n').join('')+
   v.allowedProviderIds.map((o,i)=>root+'.allowed-provider-ids['+i+']='+o+'\n').join('')+

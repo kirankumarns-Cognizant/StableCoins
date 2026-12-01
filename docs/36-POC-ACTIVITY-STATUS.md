@@ -2003,3 +2003,20 @@ burned-but-unpaid redemption liabilities and distributed operation recovery.
 Documentation-only planning: no code, configuration, deployment or chain/DB action;
 no tests were rerun to imply implementation of this future scope. Next code
 increment remains B10-A3.
+
+## B10-A3 local UI validation checkpoint - 1 December 2026
+
+The owner executed the checks in the local Windows checkout and supplied their output in the implementation session.
+
+- Frontend production build passed.
+- Complete frontend run: 58 passed, zero failed or skipped; this includes nine new Besu creation safeguard tests and five new rendered-form tests.
+- Frontend lint: zero errors or warnings.
+- Focused backend acceptance/configuration run: 49 passed, zero failures/errors/skips.
+- New BesuAcceptanceOptionsTest run: 16 passed, zero failures/errors/skips.
+- Isolated Besu tooling: 49 discovered, 48 passed, zero failed, one skipped. The Linux group-readable password permission test intentionally skips on Windows; Linux execution remains outstanding.
+- The initial stale variable reference in BesuAcceptanceGate was corrected to use the networkId parameter. New test-fixture issues were corrected before the passing runs.
+- Scoped publication review identified 11 modified implementation files and six new files, including the rendered UI tests. The initial 16-file staged diff passed git diff --check; the rendered test and documentation require inclusion in the final staged check.
+
+The creation endpoint remains local-profile and feature-flag gated, requires verified PAYMENT_OPERATOR membership, and validates configured catalog identity. Options report executionEnabled=false and liveReadinessChecked=false. No live Besu/AWS/Codespaces operation or execution activation was performed during this local validation.
+
+GitHub publication is not established by these test results; record its verified commit after publication. Controlled configuration activation is B10-A4. Live PostgreSQL/browser/payment/recovery acceptance, Linux permission validation and separate Base Sepolia regression remain in B10-A5/A6 and their referenced backlog items.

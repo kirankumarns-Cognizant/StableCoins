@@ -20,14 +20,23 @@ import static com.cognizant.stablecoins.platform.security.CustomerMembershipProp
 public class BesuAcceptanceController {
     private final PaymentService payments;
     private final CustomerAccess access;
-    public BesuAcceptanceController(PaymentService payments, CustomerAccess access) {
+    private final com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions options;
+    public BesuAcceptanceController(PaymentService payments, CustomerAccess access,
+            com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions options) {
         this.payments = payments;
         this.access = access;
+        this.options = options;
+    }
+    @GetMapping("/options")
+    public com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions.View options(Authentication authentication) {
+        return options.current(access.require(authentication, PAYMENT_OPERATOR));
     }
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CreatePaymentResponse create(@RequestHeader("Idempotency-Key") String key,
             @Valid @RequestBody CreatePaymentRequest request, Authentication authentication) {
-        return payments.createBesuAcceptancePayment(key, request, access.require(authentication, PAYMENT_OPERATOR));
+        var actor = access.require(authentication, PAYMENT_OPERATOR);
+        options.requireRequest(request, actor);
+        return payments.createBesuAcceptancePayment(key, request, actor);
     }
 }

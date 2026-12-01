@@ -22,7 +22,7 @@ public final class BesuAcceptanceGate {
         this.selections = selections;
         this.environment = environment;
     }
-    public SettlementNetwork.Context require(CreatePaymentRequest request, AuthorizedCustomer actor) {
+    private void requireScope(AuthorizedCustomer actor) {
         if (!acceptance.isEnabled() || !environment.acceptsProfiles(Profiles.of("local"))
                 || !environment.getProperty("app.flow.enabled", Boolean.class, false))
             throw invalid("BESU_PAYMENT_ACCEPTANCE_PENDING");
@@ -30,17 +30,18 @@ public final class BesuAcceptanceGate {
                 || !acceptance.getCustomerId().equals(actor.customerId()))
             throw new PaymentAccessException("BESU_ACCEPTANCE_CUSTOMER_NOT_ALLOWED",
                     "Besu engineering acceptance is outside the authorized customer scope");
-        var intent = request == null ? null : request.getIntent();
-        if (intent == null || intent.requiredOutcome() != BeneficiaryOutcome.TOKEN_WALLET
-                || !intent.allowedAlternatives().isEmpty() || intent.settlement() == null)
-            throw invalid("BESU_ACCEPTANCE_INSTRUCTION_REQUIRED");
-        var selected = intent.settlement();
+    }
+    private void requireCatalog() {
+        if (acceptance.getSourceAccountId() == null || acceptance.getBeneficiaryId() == null)
+            throw invalid("BESU_ACCEPTANCE_CATALOG_REQUIRED");
+    }
+    private SettlementNetwork.Context context(String networkId, AuthorizedCustomer actor) {
         if (!selections.getAllowedNetworks().getOrDefault(actor.customerId(), java.util.Set.of())
-                .contains(selected.networkId()))
+                .contains(networkId))
             throw invalid("SETTLEMENT_NETWORK_NOT_ALLOWED");
         SettlementNetwork.Context configured;
         try {
-            configured = new SettlementNetworkRegistry(selections.getNetworks()).forNewWork(selected.networkId());
+            configured = new SettlementNetworkRegistry(selections.getNetworks()).forNewWork(networkId);
         } catch (IllegalArgumentException | IllegalStateException error) {
             throw invalid("SETTLEMENT_NETWORK_UNAVAILABLE");
         }
@@ -51,9 +52,30 @@ public final class BesuAcceptanceGate {
                 || !"DEMOUSD".equals(token.symbol()) || token.decimals() != 6
                 || !"BESU_GAS".equals(configured.nativeAsset().symbol()))
             throw invalid("BESU_ACCEPTANCE_IDENTITY_MISMATCH");
-        if (!token.contract().equals(selected.tokenContract()))
+        recipient();
+        return configured;
+    }
+    public SettlementNetwork.Context configuration(AuthorizedCustomer actor) {
+        requireScope(actor);
+        if (acceptance.getExpectedContext() == null) throw invalid("BESU_ACCEPTANCE_IDENTITY_MISMATCH");
+        var configured = context(acceptance.getExpectedContext().token().chain().networkId(), actor);
+        requireCatalog();
+        return configured;
+    }
+    public SettlementNetwork.Context require(CreatePaymentRequest request, AuthorizedCustomer actor) {
+        requireScope(actor);
+        var intent = request == null ? null : request.getIntent();
+        if (intent == null || intent.requiredOutcome() != BeneficiaryOutcome.TOKEN_WALLET
+                || !intent.allowedAlternatives().isEmpty() || intent.settlement() == null)
+            throw invalid("BESU_ACCEPTANCE_INSTRUCTION_REQUIRED");
+        var selected = intent.settlement();
+        var configured = context(selected.networkId(), actor);
+        if (!configured.token().contract().equals(selected.tokenContract()))
             throw invalid("SETTLEMENT_TOKEN_NOT_ALLOWED");
-        recipient(); // Missing or invalid server recipient is never a wildcard.
+        requireCatalog();
+        if (!acceptance.getSourceAccountId().equals(request.getSenderAccountId())
+                || !acceptance.getBeneficiaryId().equals(request.getBeneficiaryId()))
+            throw invalid("BESU_ACCEPTANCE_CATALOG_MISMATCH");
         return configured;
     }
     public ConfirmedSettlement confirm(CreatePaymentRequest request, AuthorizedCustomer actor, String recipient) {

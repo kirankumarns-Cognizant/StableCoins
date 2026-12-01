@@ -11,6 +11,8 @@ class BesuAcceptanceActivationTest {
     final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withBean(PaymentService.class, () -> mock(PaymentService.class))
             .withBean(CustomerAccess.class, () -> mock(CustomerAccess.class))
+            .withBean(com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions.class,
+                    () -> mock(com.cognizant.stablecoins.payment.settlement.BesuAcceptanceOptions.class))
             .withUserConfiguration(BesuAcceptanceController.class);
     @Test void routeIsAbsentByDefault() {
         runner.withPropertyValues("spring.profiles.active=local","app.flow.enabled=true")

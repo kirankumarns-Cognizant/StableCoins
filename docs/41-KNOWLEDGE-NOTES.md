@@ -1342,3 +1342,17 @@ Sources: [catalog helper](../infrastructure/besu/demo-catalog.cjs),
 [catalog transaction](../infrastructure/besu/demo-catalog.sql),
 [existing customer workbench](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/workbench/WorkbenchService.java),
 [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
+## Why can a Besu payment creation form be available while execution stays disabled?
+
+Date learned: 1 December 2026.
+
+Creating a payment intent records a customer's instruction. It does not itself reserve treasury funds, sign a blockchain transaction or move tokens. A server may therefore authorize a specifically configured customer to create a private-network instruction while later execution remains disabled.
+
+Configuration availability and live readiness answer different questions. Configuration availability checks customer membership, designated account and beneficiary, policy and pinned token/network identity. Live readiness additionally requires fresh observations of the actual chain, balances and gas, followed by the required approval and execution controls. Showing a form is not evidence that those later conditions are satisfied.
+
+An uncertain creation response also differs from a rejected instruction. If the connection fails after the server accepts a request, a new request identifier could create another payment. Retaining the original idempotency key and exact body lets the client resolve the original request. The backend must enforce idempotency and authorization independently of the UI.
+
+Project example: the separate Besu creation branch labels DEMOUSD and BESU_GAS explicitly. USD funding remains simulated; DEMOUSD is a private demonstration token, not Circle USDC or evidence of real fiat backing.
+
+Sources: [creation controller](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/api/BesuAcceptanceController.java), [creation availability](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceOptions.java), [Besu creation helper](../frontend/src/lib/besu-creation.ts), and [idempotency helper](../frontend/src/lib/safety.ts).

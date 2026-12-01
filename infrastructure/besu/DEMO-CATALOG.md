@@ -113,3 +113,15 @@ bash services/mvnw -f services/pom.xml -pl payment-service -am \
 ```
 
 A skipped Docker suite is not a pass. Retain fresh test reports as B10-A5 evidence.
+
+## B10-A3 customer creation UI boundary
+
+The customer UI has a separate New Besu payment route at `#/payments/new-besu`. It reads authenticated creation options from `GET /api/v1/besu-acceptance/payments/options` and creates the confirmed instruction through `POST /api/v1/besu-acceptance/payments`.
+
+The endpoint requires the local Spring profile, both existing flow/acceptance feature flags, verified PAYMENT_OPERATOR membership, configured account and beneficiary IDs, and the exact authorized customer and network/token identity. The generated configuration candidate now includes `app.besu.acceptance.source-account-id` and `app.besu.acceptance.beneficiary-id`.
+
+Saved candidates produced by older tooling may lack these fields. Review and refresh them through the controlled B10-A4 configuration procedure before use; do not silently enable flags or overwrite retained private state.
+
+Options availability is a configuration/catalog check, not an RPC or balance observation. Execution remains disabled. Missing configuration presents an unavailable state rather than substituting a public USDC instruction. DEMOUSD and native BESU_GAS amounts remain separate; USD funding is simulated.
+
+The UI preserves uncertain creation requests for retry with their original body and idempotency key. Live end-to-end acceptance, browser rehearsal and operational activation remain B10-A4-A6 in the central backlog.

@@ -60,6 +60,7 @@ class BesuAcceptanceCreationTest {
         request.setIntent(new PaymentIntentRequest(old.requiredOutcome(), old.deliverBy(), old.maximumFee(),
                 old.feeCurrency(), old.priority(), Set.of(), true,
                 new SettlementSelection("besu-local", context.token().contract(), BigDecimal.ONE)));
+        acceptance.setSourceAccountId(request.getSenderAccountId()); acceptance.setBeneficiaryId(request.getBeneficiaryId());
         account = account(); account.setAccountId(request.getSenderAccountId());
         beneficiary = beneficiary(); beneficiary.setBeneficiaryId(request.getBeneficiaryId()); beneficiary.setWalletAddress(recipient);
         when(repository.findByIdempotencyKey(anyString())).thenAnswer(i -> Optional.ofNullable(saved.get()));
