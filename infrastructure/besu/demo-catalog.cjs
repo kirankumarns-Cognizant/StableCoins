@@ -88,12 +88,7 @@ async function main(args,deps={}){
   let snapshot;try{snapshot=JSON.parse(fs.readFileSync(file,'utf8'));}catch{fail('BESU_CATALOG_SNAPSHOT_INVALID');}
   p=plan(m,customer,snapshot);writePrepared(directory,m,p);
  }else{
-  const file=path.join(directory,'plan.json');(deps.secureFile||n.secureFile)(file);
-  let saved;try{saved=JSON.parse(fs.readFileSync(file,'utf8'));}catch{fail('BESU_CATALOG_PLAN_INVALID');}
-  p=plan(m,saved.customerId,{customerId:saved.customerId,policy:saved.basePolicy});
-  if(JSON.stringify(p)!==JSON.stringify(saved))fail('BESU_CATALOG_PINNED_PLAN_CHANGED');
-  const config=path.join(directory,'application.properties');(deps.secureFile||n.secureFile)(config);
-  if(fs.readFileSync(config,'utf8')!==configuration(m,p))fail('BESU_CATALOG_CONFIG_CHANGED');
+  p=prepared(m,directory,deps.secureFile||n.secureFile);
   // Live check precedes every DB interaction; no wallet/password or submission operation.
   await (deps.verify||n.tokenIdentity)(m,n.rpcClient());
   const observed=(deps.database||database)(sql(p,action==='apply'));
@@ -102,6 +97,15 @@ async function main(args,deps={}){
   return {...summary(p,action),database:observed,liveIdentityVerified:true};
  }
  return summary(p,action);
+}
+function prepared(m,directory=DIRECTORY,secureFile=n.secureFile){
+ const file=path.join(directory,'plan.json');secureFile(file);
+ let saved;try{saved=JSON.parse(fs.readFileSync(file,'utf8'));}catch{fail('BESU_CATALOG_PLAN_INVALID');}
+ const p=plan(m,saved.customerId,{customerId:saved.customerId,policy:saved.basePolicy});
+ if(JSON.stringify(p)!==JSON.stringify(saved))fail('BESU_CATALOG_PINNED_PLAN_CHANGED');
+ const config=path.join(directory,'application.properties');secureFile(config);
+ if(fs.readFileSync(config,'utf8')!==configuration(m,p))fail('BESU_CATALOG_CONFIG_CHANGED');
+ return p;
 }
 function summary(p,action){
  return {status:'BESU_CATALOG_'+(action==='prepare'?'PREPARED':action==='apply'?'APPLIED':'CHECKED'),
@@ -114,4 +118,4 @@ if(require.main===module)main(process.argv.slice(2)).then(r=>console.log(n.json(
  const code=/^[A-Z][A-Z0-9_]{1,120}$/.test(String(error.message))?error.message:'BESU_CATALOG_OPERATION_FAILED';
  console.error(n.json({status:'FAILED',code,next:'Preserve existing configuration, catalog and wallets; no reset or automatic top-up.'}));process.exitCode=1;
 });
-module.exports={plan,policy,configuration,sql,writePrepared,main};
+module.exports={DIRECTORY,plan,policy,configuration,sql,writePrepared,prepared,main};

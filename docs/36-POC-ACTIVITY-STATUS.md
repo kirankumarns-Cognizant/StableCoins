@@ -2020,3 +2020,22 @@ The owner executed the checks in the local Windows checkout and supplied their o
 The creation endpoint remains local-profile and feature-flag gated, requires verified PAYMENT_OPERATOR membership, and validates configured catalog identity. Options report executionEnabled=false and liveReadinessChecked=false. No live Besu/AWS/Codespaces operation or execution activation was performed during this local validation.
 
 GitHub publication is not established by these test results; record its verified commit after publication. Controlled configuration activation is B10-A4. Live PostgreSQL/browser/payment/recovery acceptance, Linux permission validation and separate Base Sepolia regression remain in B10-A5/A6 and their referenced backlog items.
+
+## B10-A4 disabled configuration and startup safeguards - 2 December 2026
+
+The owner confirmed B10-A3 publication at e43375b806b801659f38fb4a02301c2a3d6e6294. For the next increment, the owner requested local review/implementation/tests/publication while keeping execution disabled and scheduling live activation separately.
+
+Reviewed the existing preparation, quote, independent approval, execution-claim, reservation/funding, signed submission, receipt, accounting, closure and reconciliation owners. The missing catalog-to-mounted-configuration handoff now has a separate explicit installer. It only installs recognized disabled configuration, verifies retained identity and the read-only catalog first, preserves the original backup, serializes installers and checks for changed inputs before replacement. Customized configuration or conflicting backup is preserved. No enable command was added.
+
+The application helper validates all retained identity exports, including recipient and validators, before startup. Acceptance creation requires the staged catalog configuration. Dependency checks prevent first-submission/funding workers from starting without their required owners and accounting/reconciliation/closure support. Resume also forces the acceptance-creation switch off; it still suppresses new reservation/funding and first submission without rewriting the saved gates. Independent read-only observation remains supported. Stop is not blocked by dependency inconsistency.
+
+Validation executed locally:
+- Isolated Besu tooling: 68 discovered, 67 passed, zero failures, one intentional Windows skip of the Linux group-readable-password permission test. Includes 13 new disabled-installation/binding/race/negative tests and six startup/resume/dependency tests.
+- Strict database inventory: 16 tests passed, zero failures/errors/skips. The existing BesuDemoCatalogPersistenceIT is now mandatory, bringing the required suite inventory to 20; these inventory checks do not execute PostgreSQL.
+- Focused Java 21 regression across shared workflow contracts, payment, blockchain, ledger and reconciliation: 588 tests in 33 classes passed, zero failures/errors/skips, with fresh XML reports for every requested class. Maven compiled the affected test sources; the new fictional staged properties fixture bound correctly with the acceptance switch absent, false and true.
+- Initial Java execution inside the sandbox failed during Mockito/Byte Buddy local agent attachment. The failed report/log were retained separately; the same offline suite passed when rerun outside the sandbox. This was not counted as a passing sandbox run.
+- The first Node run exposed an over-strict new observation/workflow API dependency. It was corrected to retain existing independent observation behavior, then the complete isolated suite passed.
+
+Ignored local evidence: .local/validation/besu-a4-node.log, besu-a4-database-inventory.log, besu-a4-java-green.json/.log and the separate besu-a4-java-sandbox-failure.json/.log.
+
+No real installation, chain/RPC/database request, migration, Docker/application start, wallet/password read, signing, transaction, AWS operation or Codespaces execution was performed. Test installers used temporary directories and mocked live-check dependencies. B10-A4 remains IN PROGRESS until the controlled acceptance environment is exercised with B10-A5/A6. The operator boundary is documented in infrastructure/besu/CONFIGURATION.md. Next: publish the reviewed source, then use the existing retained-state preflight and strict database gate when Codespaces is available; no reset or redeployment.

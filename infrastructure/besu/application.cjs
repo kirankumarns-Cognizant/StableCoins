@@ -9,7 +9,7 @@ const {environment}=require('./runtime-context.cjs');
 const ENV=path.join(n.STATE,'application.env');
 const PROPERTIES=path.join(n.STATE,'application.properties');
 const SERVICES=['payment-service','compliance-quote-service','blockchain-service','settlement-ledger-service','reconciliation-service','visa-simulator'];
-const FLAGS=['BESU_PRIVATE_DEMO_ENABLED','BESU_APPLICATION_API_ENABLED','BESU_OBSERVATION_API_ENABLED',
+const FLAGS=['BESU_ACCEPTANCE_ENABLED','BESU_PRIVATE_DEMO_ENABLED','BESU_APPLICATION_API_ENABLED','BESU_OBSERVATION_API_ENABLED',
  'BESU_FUNDING_ENABLED','BESU_FUNDING_WORKERS_ENABLED','BESU_WORKERS_ENABLED','BESU_WORKER_SUBMISSION_ENABLED',
  'BESU_ACCOUNTING_ENABLED','BESU_FUNDING_EVENTS_ENABLED','BESU_ACCOUNTING_WORKERS_ENABLED',
  'BESU_CLOSURE_ENABLED','BESU_CLOSURE_WORKERS_ENABLED','BESU_RECONCILIATION_ENABLED','BESU_RECOVERY_ENABLED','BESU_RECOVERY_WORKERS_ENABLED'];
@@ -74,11 +74,36 @@ async function prepare(mode,customer){
  return {status:'BESU_APPLICATION_CONFIG_PREPARED',file:ENV,privateCapabilitiesEnabled:false,newPaymentsEnabled:false};
 }
 function load(){n.secureFile(ENV);n.secureFile(PROPERTIES);return parseEnv(fs.readFileSync(ENV,'utf8'));}
+function validateCapabilities(values){
+ const needs=(flag,required)=>{
+  if(values[flag]==='true'&&required.some(key=>values[key]!=='true'))n.fail('BESU_CAPABILITY_DEPENDENCY_MISSING');
+ };
+ needs('BESU_ACCEPTANCE_ENABLED',['BESU_APPLICATION_API_ENABLED','BESU_OBSERVATION_API_ENABLED','BESU_PRIVATE_DEMO_ENABLED']);
+ // The existing observation API can be used independently of the private workflow API.
+ needs('BESU_OBSERVATION_API_ENABLED',['BESU_PRIVATE_DEMO_ENABLED']);
+ needs('BESU_WORKERS_ENABLED',['BESU_PRIVATE_DEMO_ENABLED']);
+ needs('BESU_FUNDING_EVENTS_ENABLED',['BESU_ACCOUNTING_ENABLED']);
+ needs('BESU_FUNDING_WORKERS_ENABLED',['BESU_PRIVATE_DEMO_ENABLED','BESU_FUNDING_ENABLED',
+  'BESU_FUNDING_EVENTS_ENABLED','BESU_ACCOUNTING_ENABLED','BESU_RECONCILIATION_ENABLED','BESU_CLOSURE_ENABLED']);
+ needs('BESU_WORKER_SUBMISSION_ENABLED',['BESU_PRIVATE_DEMO_ENABLED','BESU_WORKERS_ENABLED',
+  'BESU_FUNDING_ENABLED','BESU_FUNDING_EVENTS_ENABLED','BESU_ACCOUNTING_ENABLED',
+  'BESU_ACCOUNTING_WORKERS_ENABLED','BESU_RECONCILIATION_ENABLED','BESU_CLOSURE_ENABLED','BESU_CLOSURE_WORKERS_ENABLED']);
+ needs('BESU_ACCOUNTING_WORKERS_ENABLED',['BESU_ACCOUNTING_ENABLED']);
+ needs('BESU_CLOSURE_WORKERS_ENABLED',['BESU_CLOSURE_ENABLED','BESU_ACCOUNTING_ENABLED','BESU_RECONCILIATION_ENABLED']);
+ needs('BESU_RECOVERY_WORKERS_ENABLED',['BESU_RECOVERY_ENABLED','BESU_ACCOUNTING_ENABLED']);
+}
+function requireIdentity(values,m){
+ for(const [key,value] of Object.entries(environment(m)))
+  if(values[key]!==value)n.fail('BESU_APPLICATION_IDENTITY_CHANGED');
+}
 function runtimeEnvironment(values,parent,action,identity=process){
  const v={...parent,...values};
+ // Old operator files predate this switch. Ambient shell variables cannot turn it on.
+ v.BESU_ACCEPTANCE_ENABLED=values.BESU_ACCEPTANCE_ENABLED??'false';
  for(const flag of FLAGS)if(!['true','false'].includes(v[flag]))n.fail('EXPLICIT_BESU_BOOLEAN_REQUIRED');
  // Resume observes saved work only. It never acquires new holds or first-broadcasts.
- if(action==='resume'){v.BESU_WORKER_SUBMISSION_ENABLED='false';v.BESU_FUNDING_WORKERS_ENABLED='false';}
+ if(action==='resume')for(const flag of ['BESU_ACCEPTANCE_ENABLED','BESU_WORKER_SUBMISSION_ENABLED','BESU_FUNDING_WORKERS_ENABLED'])v[flag]='false';
+ if(['config','build','start','resume'].includes(action))validateCapabilities(v);
  // UID/GID are recalculated, not copied between Windows and Codespaces.
  if(typeof identity.getuid!=='function'||identity.getuid()===0)n.fail('BESU_APPLICATION_REQUIRES_NONROOT_LINUX');
  v.BESU_LOCAL_UID=v.TESTNET_LOCAL_UID=String(identity.getuid());v.BESU_LOCAL_GID=v.TESTNET_LOCAL_GID=String(identity.getgid());
@@ -93,9 +118,9 @@ async function main(args,deps={}){
  if(action==='stop')try{await (deps.stopFrontend||require('../../scripts/local-stop.cjs').stopFrontend)({root:n.ROOT});}catch(error){frontendFailure=error;}
  if(action==='start'||action==='resume'){
   const m=(deps.manifest||n.manifest)();
-  const expected=environment(m);
-  for(const key of ['BESU_GENESIS_HASH','BESU_TOKEN_CONTRACT','BESU_TOKEN_CODE_HASH','BESU_TREASURY_ADDRESS'])
-   if(values[key]!==expected[key])n.fail('BESU_APPLICATION_IDENTITY_CHANGED');
+  requireIdentity(values,m);
+  const configuration=(deps.configuration||require('./configuration.cjs').installed)(m,values);
+  if(env.BESU_ACCEPTANCE_ENABLED==='true'&&configuration.kind!=='STAGED_CATALOG')n.fail('BESU_STAGED_CATALOG_REQUIRED');
   (deps.chain||n.compose)('start'); // Existing chain only: no init, pin, deploy or reset.
   await (deps.verify||n.tokenIdentity)(m,n.rpcClient());
   run(composeArgs('config',values),env);
@@ -109,10 +134,11 @@ async function main(args,deps={}){
  let frontend;
  if(action==='status')frontend=await (deps.frontendState||require('../../scripts/local-frontend.cjs').frontendState)();
  return {status:'BESU_APPLICATION_'+action.toUpperCase(),privateNewPaymentsEnabled:false,...(frontend?{frontend}:{}),
+  acceptanceCreationEnabled:env.BESU_ACCEPTANCE_ENABLED==='true',
   firstSubmissionEnabled:action==='resume'?false:env.BESU_WORKER_SUBMISSION_ENABLED==='true'};
 }
 if(require.main===module)main(process.argv.slice(2)).then(v=>console.log(n.json(v))).catch(error=>{
  const code=/^[A-Z][A-Z0-9_]{1,120}$/.test(String(error.message))?error.message:'BESU_APPLICATION_OPERATION_FAILED';
  console.error(n.json({status:'FAILED',code,next:'Preserve state and inspect prerequisites/configuration. No automatic reset or deployment is performed.'}));process.exitCode=1;
 });
-module.exports={ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,main};
+module.exports={ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,validateCapabilities,requireIdentity,load,main};

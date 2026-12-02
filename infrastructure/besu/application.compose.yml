@@ -6,6 +6,7 @@ services:
     user: "${BESU_LOCAL_UID:?Use application.cjs}:${BESU_LOCAL_GID:?Use application.cjs}"
     environment:
       CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties
+      BESU_ACCEPTANCE_ENABLED: "${BESU_ACCEPTANCE_ENABLED:-false}"
       BESU_APPLICATION_API_ENABLED: "${BESU_APPLICATION_API_ENABLED:-false}"
       BESU_OBSERVATION_API_ENABLED: "${BESU_OBSERVATION_API_ENABLED:-false}"
       BESU_FUNDING_ENABLED: "${BESU_FUNDING_ENABLED:-false}"

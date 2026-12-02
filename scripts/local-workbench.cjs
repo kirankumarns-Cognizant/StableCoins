@@ -85,6 +85,7 @@ const requiredDatabaseSuites = [
   'com.cognizant.stablecoins.payment.approval.RecommendationPersistenceIT',
   'com.cognizant.stablecoins.payment.flow.PaymentFlowPersistenceIT',
   'com.cognizant.stablecoins.payment.integration.PaymentIntentPersistenceIT',
+  'com.cognizant.stablecoins.payment.integration.BesuDemoCatalogPersistenceIT',
   'com.cognizant.stablecoins.blockchain.integration.TreasuryReservationPersistenceIT',
   'com.cognizant.stablecoins.ledger.integration.LedgerServiceIT',
   'com.cognizant.stablecoins.reconciliation.flow.ReconciliationPersistenceIT',

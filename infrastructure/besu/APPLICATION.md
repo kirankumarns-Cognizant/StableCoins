@@ -1,7 +1,8 @@
 # Besu application integration and operating commands
 
 The application API and private screens are staged behind default-off switches.
-The immutable private instruction-creation lock remains in place: **BESU_PAYMENT_ACCEPTANCE_PENDING**.
+Ordinary private instruction creation retains **BESU_PAYMENT_ACCEPTANCE_PENDING**.
+The separate B10-A3 acceptance form remains controlled and disabled by default.
 This guide does not establish acceptance. Current closure criteria remain only in
 [B07-B10](../../docs/40-IMPLEMENTATION-BACKLOG.md). Base Sepolia remains the public default.
 
@@ -37,10 +38,11 @@ A failing check is a reason to inspect preserved setup state, not to initialize 
 ## Database evidence before private activation
 
 Run the strict database verification in [the Codespaces validation order](../../docs/42-NETWORK-COMPARISON-AND-ISSUER-SCOPE.md#github---codespaces-validation-order)
-after installing its prerequisites. The gate requires fresh integration reports for all nine
+after installing its prerequisites. The gate requires fresh integration reports for all ten
 Besu persistence suites alongside the existing application/public suites and Visa wallet
 persistence. The report identifies missing or incomplete suites; a unit-only success is
 insufficient. Ordinary Maven verify includes the private liquidity persistence suite.
+The ten include the catalog PostgreSQL suite, which is now explicitly mandatory.
 These are disposable PostgreSQL tests, separate from live private/public chain acceptance.
 The private instruction lock remains in place after a database pass.
 
@@ -127,6 +129,7 @@ node --env-file=.env scripts/local-workbench.cjs status --show-failures
 
 Resume verifies the same deployed identity and suppresses **private first-submission** and
 **new private reservation/funding** workers for that invocation, regardless of saved true values.
+It also suppresses the scoped acceptance-creation switch for that invocation.
 Other private monitoring/accounting/closure workers run only if explicitly configured; generated
 files leave all of them false. Saved SIGNED transactions are not automatically broadcast by recovery.
 Public workers retain their existing configuration: inspect public queues before resuming.
@@ -171,7 +174,9 @@ Ordinary POST `/api/v1/payments` still rejects new private token instructions.
 The route is absent unless the local Spring profile, `app.flow.enabled=true`
 and `app.besu.acceptance.enabled=true` are all present. The service independently
 checks those runtime gates, even if invoked outside HTTP. Configuration is empty
-and disabled by default; the application helper does not set or enable it.
+and disabled by default; the application helper does not enable it. The reviewed
+[disabled configuration handoff](CONFIGURATION.md) installs the candidate separately
+and retains a false-by-default acceptance switch. It never activates execution.
 
 Additional server-owned acceptance configuration is required:
 
@@ -180,6 +185,7 @@ Additional server-owned acceptance configuration is required:
 | `customer-id` | One existing authorized demo customer; not a browser-selected customer. |
 | `expected-context` | Full typed SettlementNetwork.Context, independently pinned to the retained deployment; includes both chain identities, genesis, token contract/code hash/decimals, gas asset, treasury, fee model and policy version. Must exactly equal the enabled server registry context. |
 | `recipient` | Exact designated existing Besu beneficiary address; missing is not a wildcard. |
+| `source-account-id`, `beneficiary-id` | Exact dedicated catalog IDs; another active customer-owned record is not a substitute. |
 
 The customer also needs the existing settlement-network allowlist and routing
 policy permitting TOKEN_WALLET with at least two independent approvals. The source

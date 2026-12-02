@@ -5,10 +5,31 @@ import com.cognizant.stablecoins.payment.intent.BeneficiaryOutcome;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.bind.*;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
+import org.springframework.core.env.PropertiesPropertySource;
+import org.springframework.mock.env.MockEnvironment;
 import java.util.*;
 import static org.assertj.core.api.Assertions.*;
 
 class BesuCatalogConfigurationTest {
+    @Test void stagedNodeConfigurationResolvesOnlyTheExplicitAcceptanceSwitch() throws Exception {
+        var properties=new Properties();
+        try(var stream=getClass().getResourceAsStream("/besu-staged.properties")) { properties.load(stream); }
+        assertThat(properties.getProperty("app.besu.acceptance.enabled"))
+                .isEqualTo("${BESU_ACCEPTANCE_ENABLED:false}");
+        for(String flag:new String[]{null,"false","true"}) {
+            var environment=new MockEnvironment();
+            if(flag!=null)environment.setProperty("BESU_ACCEPTANCE_ENABLED",flag);
+            environment.getPropertySources().addLast(new PropertiesPropertySource("staged",properties));
+            var binder=Binder.get(environment);
+            var acceptance=binder.bind("app.besu.acceptance",Bindable.of(BesuAcceptanceProperties.class)).get();
+            var selections=binder.bind("app.settlement",Bindable.of(SettlementSelectionProperties.class)).get();
+            assertThat(acceptance.isEnabled()).isEqualTo("true".equals(flag));
+            assertThat(acceptance.getSourceAccountId()).isNotNull();
+            assertThat(acceptance.getBeneficiaryId()).isNotNull().isNotEqualTo(acceptance.getSourceAccountId());
+            assertThat(acceptance.getExpectedContext()).isEqualTo(selections.getNetworks().getFirst().context());
+            assertThat(acceptance.getCustomerId()).isEqualTo(UUID.fromString("11111111-1111-1111-1111-111111111111"));
+        }
+    }
     @Test void generatedNodeCandidateBindsCompleteJavaContextAndPreservesPublicPolicy() throws Exception {
         var properties=new Properties();
         try(var stream=getClass().getResourceAsStream("/besu-catalog.properties")) { properties.load(stream); }

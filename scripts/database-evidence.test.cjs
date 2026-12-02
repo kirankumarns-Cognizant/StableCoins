@@ -7,7 +7,7 @@ const {requiredDatabaseSuites,databaseGate,databaseEvidence,freshJavaResults,par
 const root=path.resolve(__dirname,'..');
 const modules=['platform-flow','platform-security','payment-service','compliance-quote-service','blockchain-service','settlement-ledger-service','reconciliation-service','visa-simulator'];
 const besuSuites=[
- 'SettlementBindingPersistenceIT','SettlementPreparationPersistenceIT','SettlementExecutionClaimPersistenceIT',
+ 'BesuDemoCatalogPersistenceIT','SettlementBindingPersistenceIT','SettlementPreparationPersistenceIT','SettlementExecutionClaimPersistenceIT',
  'SettlementFundingPersistenceIT','SettlementApprovalClaimPersistenceIT','BesuLiquidityPersistenceIT',
  'BesuAccountingPersistenceIT','BesuAccountingWorkReadsIT','BesuReconciliationPersistenceIT'
 ];

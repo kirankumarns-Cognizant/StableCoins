@@ -116,6 +116,10 @@ A skipped Docker suite is not a pass. Retain fresh test reports as B10-A5 eviden
 
 ## B10-A3 customer creation UI boundary
 
+For the subsequent checked handoff from this candidate to mounted application
+configuration, see [disabled configuration installation](CONFIGURATION.md). It
+requires all private gates off, preserves the original and enables no execution.
+
 The customer UI has a separate New Besu payment route at `#/payments/new-besu`. It reads authenticated creation options from `GET /api/v1/besu-acceptance/payments/options` and creates the confirmed instruction through `POST /api/v1/besu-acceptance/payments`.
 
 The endpoint requires the local Spring profile, both existing flow/acceptance feature flags, verified PAYMENT_OPERATOR membership, configured account and beneficiary IDs, and the exact authorized customer and network/token identity. The generated configuration candidate now includes `app.besu.acceptance.source-account-id` and `app.besu.acceptance.beneficiary-id`.

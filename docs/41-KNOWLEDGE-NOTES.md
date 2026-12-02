@@ -1355,4 +1355,20 @@ An uncertain creation response also differs from a rejected instruction. If the 
 
 Project example: the separate Besu creation branch labels DEMOUSD and BESU_GAS explicitly. USD funding remains simulated; DEMOUSD is a private demonstration token, not Circle USDC or evidence of real fiat backing.
 
-Sources: [creation controller](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/api/BesuAcceptanceController.java), [creation availability](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceOptions.java), [Besu creation helper](../frontend/src/lib/besu-creation.ts), and [idempotency helper](../frontend/src/lib/safety.ts).
+Follow-up learned: 2 December 2026. Preparing a configuration candidate, installing it and enabling its capabilities are separate operations. A controlled handoff can verify the retained deployment and catalog, preserve the original configuration, and install a false-by-default switch without starting workers. This makes the configuration reviewable before activation. A backup of configuration does not replace a database or chain-state backup.
+
+Worker switches also have dependencies. For example, first submission needs the accounting and reconciliation path as well as the signer; merely starting a blockchain worker does not establish a complete payment workflow. Resume can apply stricter in-memory settings than a normal start, keeping historical observation/continuation available while suppressing new instructions, funding and first submission. These checks complement the owners' fresh approval/capacity/evidence checks; they do not grant financial authority themselves.
+
+Sources: [creation controller](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/api/BesuAcceptanceController.java), [creation availability](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceOptions.java), [Besu creation helper](../frontend/src/lib/besu-creation.ts), [idempotency helper](../frontend/src/lib/safety.ts), and [disabled configuration handoff](../infrastructure/besu/CONFIGURATION.md).
+
+## How can a fast shell command still produce a slow Codex tool response?
+
+Date learned: 2 December 2026.
+
+A command's reported execution time and the total wait for its tool response measure different intervals. The total wait can also include dispatch, runtime or sandbox startup, and result delivery. A short reported execution time with a long total wait is a reason to investigate those surrounding stages; it does not identify the precise cause by itself.
+
+An ordinary editor terminal and an agent's execution environment can use different process identities, startup paths and permissions. Success in one does not prove the other is healthy. Compare minimal read-only probes, avoid loading shell profiles when isolating startup behavior, and use runtime or sandbox diagnostics before changing application code or permission settings. A missing log at one documented path does not establish that no other IDE diagnostics exist.
+
+Restarting the Codex host is a troubleshooting step rather than proof of a repair. Retest after restart. On managed Windows devices, policy or logon-right changes require evidence and the appropriate IT process; do not infer them solely from slow responses.
+
+Source: [official OpenAI Windows sandbox troubleshooting](https://learn.chatgpt.com/docs/windows/windows-sandbox#troubleshooting-and-faq). Project example: these timing observations concern the coding tools and do not establish anything about Besu consensus, transaction confirmation or payment settlement.

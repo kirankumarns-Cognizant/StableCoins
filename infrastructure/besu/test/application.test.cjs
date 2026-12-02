@@ -28,7 +28,7 @@ test('generated server registry pins both token and native identity without cust
 function harness(action,{verifyFailure=false}={}){
  const calls=[],v=values();
  return {calls,deps:{load:()=>v,environment:(v,parent,a)=>app.runtimeEnvironment(v,parent,a,{getuid:()=>1000,getgid:()=>1000}),
-  manifest:fixture,chain:a=>calls.push('chain:'+a),verify:async()=>{calls.push('verify');if(verifyFailure)throw Error('WRONG_CHAIN');},
+  manifest:fixture,configuration:()=>({kind:'STAGED_CATALOG'}),chain:a=>calls.push('chain:'+a),verify:async()=>{calls.push('verify');if(verifyFailure)throw Error('WRONG_CHAIN');},
   run:(args,env)=>calls.push({args,env}),startFrontend:async()=>calls.push('frontend:start'),stopFrontend:async()=>calls.push('frontend:stop')}};
 }
 test('startup verifies existing chain before application mutation and starts frontend last',async()=>{
@@ -44,6 +44,50 @@ test('resume suppresses first submission and new reservations in the actual comp
  const {calls,deps}=harness();const result=await app.main(['resume'],deps);
  for(const call of calls.filter(c=>typeof c==='object')){assert.equal(call.env.BESU_WORKER_SUBMISSION_ENABLED,'false');assert.equal(call.env.BESU_FUNDING_WORKERS_ENABLED,'false');}
  assert.equal(result.firstSubmissionEnabled,false);
+ assert.equal(result.acceptanceCreationEnabled,false);
+ for(const call of calls.filter(c=>typeof c==='object'))assert.equal(call.env.BESU_ACCEPTANCE_ENABLED,'false');
+});
+
+test('unreviewed worker combinations fail before any chain or application startup',async()=>{
+ for(const missing of ['BESU_ACCOUNTING_ENABLED','BESU_FUNDING_EVENTS_ENABLED','BESU_RECONCILIATION_ENABLED',
+  'BESU_CLOSURE_ENABLED','BESU_CLOSURE_WORKERS_ENABLED','BESU_PRIVATE_DEMO_ENABLED']){
+  const {calls,deps}=harness();deps.load=()=>({...values(),[missing]:'false'});
+  await assert.rejects(app.main(['start'],deps),/CAPABILITY_DEPENDENCY_MISSING/);
+  assert.deepEqual(calls,[]);
+ }
+});
+
+test('every retained identity field is checked before chain startup',async()=>{
+ for(const key of Object.keys(environment(fixture()))){
+  const {calls,deps}=harness();deps.load=()=>({...values(),[key]:'changed'});
+  await assert.rejects(app.main(['start'],deps),/APPLICATION_IDENTITY_CHANGED/);
+  assert.deepEqual(calls,[]);
+ }
+});
+
+test('custom configuration and base-only acceptance cannot start workers',async()=>{
+ const {calls,deps}=harness();deps.configuration=()=>{throw Error('CUSTOM_CONFIGURATION');};
+ await assert.rejects(app.main(['start'],deps),/CUSTOM_CONFIGURATION/);assert.deepEqual(calls,[]);
+ deps.configuration=()=>({kind:'BASE'});
+ await assert.rejects(app.main(['start'],deps),/STAGED_CATALOG_REQUIRED/);assert.deepEqual(calls,[]);
+});
+
+test('old variable files ignore ambient acceptance enablement and never mutate saved gates on resume',()=>{
+ const saved=values();delete saved.BESU_ACCEPTANCE_ENABLED;const before=JSON.stringify(saved);
+ const env=app.runtimeEnvironment(saved,{BESU_ACCEPTANCE_ENABLED:'true'},'resume',{getuid:()=>1001,getgid:()=>1001});
+ assert.equal(env.BESU_ACCEPTANCE_ENABLED,'false');assert.equal(JSON.stringify(saved),before);
+});
+
+test('creation and read-only observation can be reviewed without enabling funding or submission',()=>{
+ const v={...values(),...Object.fromEntries(app.FLAGS.map(k=>[k,'false']))};
+ for(const key of ['BESU_ACCEPTANCE_ENABLED','BESU_APPLICATION_API_ENABLED','BESU_OBSERVATION_API_ENABLED','BESU_PRIVATE_DEMO_ENABLED'])v[key]='true';
+ const env=app.runtimeEnvironment(v,{},'start',{getuid:()=>1000,getgid:()=>1000});
+ assert.equal(env.BESU_FUNDING_WORKERS_ENABLED,'false');assert.equal(env.BESU_WORKER_SUBMISSION_ENABLED,'false');
+});
+
+test('stop remains possible with incompatible worker dependencies',async()=>{
+ const {calls,deps}=harness();deps.load=()=>({...values(),BESU_ACCOUNTING_ENABLED:'false'});
+ await app.main(['stop'],deps);assert.equal(calls[0],'frontend:stop');assert(calls[1].args.includes('stop'));
 });
 test('CLI refuses reset, deployment, unknown commands and extra arguments before reading files',async()=>{
  for(const args of [['reset'],['deploy'],['start','--reset'],['prepare']])await assert.rejects(app.main(args,{load:()=>{throw Error('SHOULD_NOT_READ');}}),e=>!e.message.includes('SHOULD_NOT_READ'));
