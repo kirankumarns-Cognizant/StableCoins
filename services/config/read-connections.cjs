@@ -34,6 +34,7 @@ function readConnections(environment = process.env, file = join(__dirname, 'conn
 function publicConnections(properties) {
   return Object.freeze({
     apiBaseUrl: properties['public.api-base-url'],
+    legacyPaymentMode: ['MOCK','REAL_TESTNET'].includes(properties['public.legacy-payment-mode']) ? properties['public.legacy-payment-mode'] : 'UNAVAILABLE',
     blockchain: Object.freeze({chainId: Number(properties['public.blockchain-chain-id']), explorerBaseUrl: properties['public.blockchain-explorer-base-url']}),
     identity: Object.freeze({
       issuerUri: properties['public.identity-issuer-uri'],

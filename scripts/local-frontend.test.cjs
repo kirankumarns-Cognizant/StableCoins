@@ -3,6 +3,17 @@ const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const {frontendEnvironment,frontendState,startFrontend}=require('./local-frontend.cjs');
 
+test('frontend mode declaration follows the selected Besu public overlay without changing the backend',()=>{
+ for(const [mode,expected] of [['testnet','REAL_TESTNET'],['mock','MOCK']]){
+  const parent={BESU_APP_PUBLIC_MODE:mode,FRONTEND_LEGACY_PAYMENT_MODE:'invalid'};
+  const child=frontendEnvironment(parent,'http://127.0.0.1:8080');
+  assert.equal(child.FRONTEND_LEGACY_PAYMENT_MODE,expected);assert.equal(parent.FRONTEND_LEGACY_PAYMENT_MODE,'invalid');
+  assert.equal(child.BLOCKCHAIN_MODE,undefined);assert.equal(child.BESU_WORKER_SUBMISSION_ENABLED,undefined);
+ }
+ assert.equal(frontendEnvironment({},'http://localhost').FRONTEND_LEGACY_PAYMENT_MODE,'UNAVAILABLE');
+ assert.equal(frontendEnvironment({FRONTEND_LEGACY_PAYMENT_MODE:'MOCK'},'http://localhost').FRONTEND_LEGACY_PAYMENT_MODE,'MOCK');
+});
+
 test('frontend child gets a loopback proxy and exact Codespaces host without mutating parent',()=>{
   const parent={CODESPACE_NAME:'demo-123',GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:'app.github.dev',FRONTEND_DEV_ALLOWED_HOSTS:'another.test'};
   const result=frontendEnvironment(parent,'http://localhost:8080');

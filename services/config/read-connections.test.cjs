@@ -2,6 +2,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readConnections, publicConnections } = require('./read-connections.cjs');
 
+test('browser receives only the explicit validated legacy mode declaration',()=>{
+ assert.equal(publicConnections(readConnections({})).legacyPaymentMode,'UNAVAILABLE');
+ for(const mode of ['MOCK','REAL_TESTNET'])assert.equal(publicConnections(readConnections({FRONTEND_LEGACY_PAYMENT_MODE:mode})).legacyPaymentMode,mode);
+ assert.equal(publicConnections(readConnections({FRONTEND_LEGACY_PAYMENT_MODE:'anything'})).legacyPaymentMode,'UNAVAILABLE');
+ // A backend setting alone is not evidence that every deployed component uses that mode.
+ assert.equal(publicConnections(readConnections({BLOCKCHAIN_MODE:'REAL_TESTNET'})).legacyPaymentMode,'UNAVAILABLE');
+});
+
 test('shared defaults and nested DB placeholders resolve', () => {
   const config = readConnections({ DB_HOST: 'tenant-db', DB_PORT: '6432', DB_NAME: 'tenant' });
   assert.equal(config['spring.datasource.url'], 'jdbc:postgresql://tenant-db:6432/tenant');
@@ -28,7 +36,7 @@ test('browser allowlist exposes identity and gateway, never private connections'
   const publicConfig = publicConnections(config);
   assert.equal(publicConfig.identity.issuerUri, 'https://id.test/pool');
   assert.equal(publicConfig.apiBaseUrl, 'https://gateway.test/api/v1');
-  assert.deepEqual(Object.keys(publicConfig).sort(), ['apiBaseUrl', 'blockchain', 'identity']);
+  assert.deepEqual(Object.keys(publicConfig).sort(), ['apiBaseUrl', 'blockchain', 'identity', 'legacyPaymentMode']);
   for (const secret of ['test-only-password', 'private-token', 'test-only-secret']) {
     assert.ok(!JSON.stringify(publicConfig).includes(secret));
   }

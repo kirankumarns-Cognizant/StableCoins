@@ -202,7 +202,7 @@ Do not rebind historical payments, reset balances or recreate verified wallets.
 
 ## 5. Create the instruction; show simulated compliance
 
-Sign in as **demo-a-operator**. Choose **New payment**.
+Sign in as **demo-a-operator**. Choose **New public testnet payment**. Its description is Base Sepolia / real transaction using test USDC. If the page reports that mode unavailable, stop and inspect the deployment configuration; selecting a recipient does not switch modes. Use **New simulated payment** only in the separately configured MOCK deployment. These choices do not enable concurrent backend modes (B10-A7).
 
 | Field | Demonstration value |
 |---|---|

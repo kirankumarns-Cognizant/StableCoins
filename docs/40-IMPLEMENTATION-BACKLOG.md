@@ -353,6 +353,12 @@ The demo milestone is the existing fixed-supply private DEMOUSD transfer lifecyc
 Mint/burn/issuer lifecycle, automatic rail selection and AWS deployment retain their
 existing separate backlog scope; this list does not declare them completed.
 
+AWS follow-up under A01-A03 (2 December 2026): the current Besu runtime explicitly rejects aws-dev and its engineering acceptance controller requires local. Codespaces flag edits are ignored environment configuration, not portable AWS enablement. Before AWS Besu acceptance, review the local-only boundaries, approved runtime/API authorization and custody/configuration adaptation, carry versioned non-secret configuration plus protected secret references through IaC, and validate deployed identity/state recovery. Do not bypass profile guards by using local in AWS. This remains deferred AWS work, not a reason to alter the accepted Codespaces setup.
+
+### B10-A7: Three explicit demonstration modes
+
+Status: IN PROGRESS; THREE-CHOICE NAVIGATION IMPLEMENTED; CONCURRENT EXECUTION OPEN. Owner requested Public testnet, Simulated and Private Besu flows in the same session on 2 December 2026. Added three explicit navigation labels/descriptions and dedicated routes; a validated display-only deployment declaration gates legacy creation forms, with no fallback form for inactive/unknown modes. The application helper derives that declaration from its retained public overlay; ordinary workbench startup declares MOCK to match base Compose. Besu keeps existing acceptance authorization. This does not select a backend adapter or provide immutable execution-mode binding. Current legacy workflow still selects MOCK or REAL_TESTNET at backend startup; beneficiary selection does not choose its adapter. Pending: server-owned simultaneous capabilities and immutable per-payment execution-mode binding; preserve recipient/network isolation, independent approvals, evidence, reservations, accounting and replay/recovery. Review whether an ADR amendment is required before changing global adapter selection. Close only when all three choices reach their correctly labelled execution paths in one running environment with cross-mode/replay denial and end-to-end evidence. Browser/Codespaces rehearsal remains required. This is separate from finishing the currently gated Besu acceptance; do not enable a fake third choice or change mode for in-flight work.
+
 ## Full stablecoin issuer-lifecycle delivery plan - 1 December 2026
 
 Owner request: cover controlled minting, redemption/burning, transfers, balance

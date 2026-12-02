@@ -137,6 +137,35 @@ Sources: [AWS explanation of Ethereum/EVM](https://docs.aws.amazon.com/managed-b
 [Besu private networks](https://docs.besu-eth.org/private-networks),
 [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
 
+### Does Solidity make migration easier than Java?
+
+Captured: 2 December 2026.
+
+Solidity is used for on-chain contract rules and compiles to EVM bytecode. Java
+can implement the off-chain application that calls those contracts. Besu itself
+is a Java Ethereum client; its implementation language does not make its EVM
+contracts Java programs. These are separate layers rather than competing choices
+for the entire application.
+
+Solidity contract logic can often be reused across compatible EVM networks,
+provided the compiler target and contract dependencies match the destination.
+This reduces contract rewriting, but does not automatically migrate a running
+platform. Deployments, contract addresses, chain identity, fees, permissions and
+confirmation rules need review and testing. Token balances and transaction
+history remain on their original chain unless an explicit migration mechanism
+is designed. The Java application can remain Java while its network integration
+is adapted.
+
+Project example: `BesuDemoUSD.sol` uses Solidity 0.8.30 and OpenZeppelin ERC-20;
+Java/Spring services handle payment orchestration and accounting. Its constructor
+allocates a fixed demonstration supply. This is distinct from Circle's existing
+test-USDC contract used by the public path and grants no authority over USDC.
+
+Sources: [private demonstration token](../infrastructure/besu/contracts/BesuDemoUSD.sol),
+[Besu client and Java integration](https://docs.besu-eth.org/),
+[Solidity EVM compiler targets](https://docs.soliditylang.org/en/latest/using-the-compiler.html#setting-the-evm-version-to-target),
+[accepted network architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
 ### What should be shared between settlement networks, and what belongs in an adapter?
 
 Captured: 27 November 2026.
@@ -231,7 +260,20 @@ Besu network requires preserving its genesis, node identities, deployed contract
 and consistent state; creating another network creates a separate history even
 when its token uses the same symbol.
 
-Sources: [ECS image references and digests](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html),
+Follow-up learned: 2 December 2026. A feature flag changed in an ignored Codespaces
+environment file is deployment configuration, not a source-code change. The Git
+commit and built application retain the capability; an AWS deployment must supply
+its own reviewed flags, endpoints, identity and secret references through its
+deployment definitions. Local files are not automatically copied or committed.
+The current Besu adapter explicitly rejects the aws-dev profile, and the scoped
+acceptance controller requires the local profile. Consequently, setting equivalent
+flags in AWS is insufficient: AWS support needs a reviewed security/configuration
+adaptation and deployed acceptance. Running the local profile in AWS to evade
+these guards is not that adaptation.
+
+Sources: [Besu runtime profile guard](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuConfiguration.java),
+[acceptance endpoint profile](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/api/BesuAcceptanceController.java),
+[ECS image references and digests](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html),
 [S3 Versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html),
 [CDK bootstrap assets and roles](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html),
 [project recovery design](BACKUP-AND-RECOVERY.md),
@@ -1372,3 +1414,41 @@ An ordinary editor terminal and an agent's execution environment can use differe
 Restarting the Codex host is a troubleshooting step rather than proof of a repair. Retest after restart. On managed Windows devices, policy or logon-right changes require evidence and the appropriate IT process; do not infer them solely from slow responses.
 
 Source: [official OpenAI Windows sandbox troubleshooting](https://learn.chatgpt.com/docs/windows/windows-sandbox#troubleshooting-and-faq). Project example: these timing observations concern the coding tools and do not establish anything about Besu consensus, transaction confirmation or payment settlement.
+
+### Why can a CommonJS CLI fail when imported tests pass?
+
+Captured: 2 December 2026.
+
+CommonJS exposes a module while its top-level code is still running. If module A loads B and B loads A before A assigns its final exports, B can retain an incomplete object. Assigning a new exports object later does not repair that retained reference. A CLI can trigger this when it starts asynchronous work before publishing its shared interface: the synchronous portion still runs immediately, before the first await. Publish the interface before invoking the CLI, or remove the dependency cycle. Tests that import the module only after initialization, or mock the dependent configuration reader, can miss this difference. Include a loader/entry-point test using actual dependent modules while replacing external side effects.
+
+Project example: Besu startup reads staged configuration through helpers that reuse the application configuration interface. This is a Node.js initialization issue, independent of validator consensus or on-chain transactions.
+
+Sources: [application helper](../infrastructure/besu/application.cjs), [entry-point regression](../infrastructure/besu/test/application-entrypoint.test.cjs).
+
+### Why do reusable changes go through GitHub before Codespaces and AWS?
+
+Captured: 2 December 2026.
+
+GitHub records a reproducible source revision and its deployment procedures.
+Codespaces tests that revision in a development environment. AWS then deploys a
+reviewed revision with its own endpoints, identity, secrets and infrastructure.
+A manual development-environment flag edit is local runtime configuration; it
+neither changes the release source nor automatically configures AWS. Capture
+reusable non-secret behavior in source/deployment definitions, validate it, and
+keep credentials and chain/database recovery state under separate protection.
+For example, a frontend mode declaration describes how the environment is
+configured; it does not grant payment authority or switch the backend adapter.
+
+Sources: [release/environment rule](37-DEMO-OPERATIONS-SOP.md),
+[shared public configuration allowlist](../services/config/read-connections.cjs),
+[frontend environment handoff](../scripts/local-frontend.cjs).
+
+### Does selecting a beneficiary select MOCK, public testnet or private Besu?
+
+Captured: 2 December 2026.
+
+A beneficiary identifies the recipient; it does not necessarily choose the execution engine. In this project's legacy USDC workflow, the backend selects its adapter at startup from blockchain mode and the testnet enablement gate. The testnet Compose overlay supplies REAL_TESTNET; base Compose supplies MOCK. The same New payment form calls the legacy payment API in either deployment. Choosing a recipient named Base Sepolia or Fictional Demo Supplier does not change that configuration. The Besu creation form separately binds a server-authorized private network, token and recipient.
+
+MOCK produces simulated blockchain evidence. Public testnet execution produces a real transaction using test tokens; private Besu execution produces a real transaction on the private demonstration network. Fiat funding and compliance remain simulated in these PoC paths. To expose all three concurrently, the backend must enforce an immutable execution-mode identity for each new payment and keep mode-specific approvals, signer/capacity checks, evidence and accounting consistent. Adding a button or changing a recipient name alone cannot provide that routing. Backend restarts to switch a global mode are operational mode changes, not an in-page choice, and require review of pending work.
+
+Sources: [adapter configuration](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/config/BlockchainConfig.java), [base Compose](../docker-compose.yml), [public-testnet overlay](../docker-compose.testnet.yml), [payment form](../frontend/src/components/Workspace.tsx), [accepted network architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).

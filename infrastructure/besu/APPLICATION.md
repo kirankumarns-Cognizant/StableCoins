@@ -93,6 +93,16 @@ Open port **5173** using the Codespaces Ports tab. `status` reports containers p
 readiness; the existing workbench status checks application/proxy health. Neither proves a private
 payment or migration rollback/concurrency acceptance. No new Besu selection should be available yet.
 
+The three creation navigation choices explicitly distinguish public testnet,
+simulated and private Besu payments. The frontend helper derives its display-only
+legacy mode from the saved public overlay (testnet or mock); the other legacy
+choice shows an unavailable message and no creation form. It does not switch
+the backend. The private choice retains the configured acceptance gates. For
+these label/configuration source updates, restart the repository-owned frontend
+to load its updated environment, then use start/status; no backend image rebuild
+is required for a frontend-only release. Do not alter the saved public mode to
+try a different button with pending work. See B10-A7 for concurrent mode support.
+
 ## Protected configuration and container identity
 
 The prepared properties file stays owner-only on the host and read-only inside

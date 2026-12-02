@@ -3,6 +3,7 @@
  */
 export interface PublicConnections {
   readonly apiBaseUrl: string
+  readonly legacyPaymentMode?: string
   readonly blockchain: {readonly chainId:number;readonly explorerBaseUrl:string}
   readonly identity: {
     readonly issuerUri: string

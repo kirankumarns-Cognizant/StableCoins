@@ -7,3 +7,5 @@
 .recent-payments th,.recent-payments td:first-child,.recent-payments td:nth-child(3),.recent-payments .badge{white-space:nowrap;overflow-wrap:normal}
 .timestamp-date,.timestamp-zone{display:block;white-space:nowrap}
 .timestamp-zone{font-size:11px;color:#637983;line-height:1.5;margin-top:3px}
+
+.sidebar nav .payment-choice span,.sidebar nav .payment-choice small{display:block}.sidebar nav .payment-choice small{font-size:10px;line-height:1.5;color:#a2bdc9;margin-top:5px;white-space:normal}.sidebar nav .payment-choice .mode-availability{color:#e5c98b;font-size:9px}.sidebar nav .payment-choice.selected small{color:#c5ece7}@media(max-width:700px){.sidebar nav .payment-choice{min-width:190px;white-space:normal}}

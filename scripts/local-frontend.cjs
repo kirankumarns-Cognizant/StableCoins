@@ -8,6 +8,8 @@ function frontendEnvironment(parent,paymentUrl) {
   const target=new URL(paymentUrl);
   if(target.protocol!=='http:' || !['localhost','127.0.0.1','[::1]'].includes(target.hostname) || target.username || target.password || target.pathname!=='/' || target.search || target.hash) throw Error('Frontend proxy requires an HTTP loopback payment origin');
   const environment={...parent,PAYMENT_SERVICE_URL:target.origin};
+  // Match the explicit Besu helper Compose overlay; never infer testnet from a recipient.
+  environment.FRONTEND_LEGACY_PAYMENT_MODE=parent.BESU_APP_PUBLIC_MODE==='testnet'?'REAL_TESTNET':parent.BESU_APP_PUBLIC_MODE==='mock'?'MOCK':(['MOCK','REAL_TESTNET'].includes(parent.FRONTEND_LEGACY_PAYMENT_MODE)?parent.FRONTEND_LEGACY_PAYMENT_MODE:'UNAVAILABLE');
   const name=parent.CODESPACE_NAME,domain=parent.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
   const hosts=(parent.FRONTEND_DEV_ALLOWED_HOSTS || '').split(',').map(host=>host.trim()).filter(Boolean);
   if(typeof name==='string' && /^[a-z0-9-]+$/i.test(name) && typeof domain==='string' && /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(domain)) hosts.push(`${name}-5173.${domain}`);

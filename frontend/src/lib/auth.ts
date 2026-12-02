@@ -9,7 +9,7 @@ export function clearPendingLogin(storage:Storage){storage.removeItem(slot);stor
 function base64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function endpoint(value:string){const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.hash||url.search)throw new Error('Identity endpoint must be configured HTTPS');return url}
 export function validateIdentity(config:Identity,origin:string){endpoint(config.authorizationUri);endpoint(config.tokenUri);const redirect=new URL(config.redirectUri);if(redirect.origin!==origin||!config.clientId||redirect.search||redirect.hash)throw new Error('Register a same-origin redirect URI and public identity client')}
-export function returnRoute(hash:string){return /^#\/(overview|payments\/new|payments\/[^/?#]+\/(routing|treasury|approvals|journey|blockchain|ledger|payout)(\?review=[^&#]+)?)$/.test(hash)&&hash.length<=1000?hash:'#/overview'}
+export function returnRoute(hash:string){return /^#\/(overview|payments\/new(?:-testnet|-simulated|-besu)?|payments\/[^/?#]+\/(routing|treasury|approvals|journey|blockchain|ledger|payout)(\?review=[^&#]+)?)$/.test(hash)&&hash.length<=1000?hash:'#/overview'}
 async function authorizationUrl(config:Identity,verifier:string,state:string){
  const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))
  const url=endpoint(config.authorizationUri);url.search=new URLSearchParams({response_type:'code',client_id:config.clientId,redirect_uri:config.redirectUri,scope:config.scopes,code_challenge:challenge,code_challenge_method:'S256',state,prompt:'login'}).toString();return url.href

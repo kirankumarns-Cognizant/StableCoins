@@ -19,6 +19,35 @@ public mode and must not be substituted for the accepted public-testnet walkthro
 
 ## 1. Context, purpose and scope
 
+### Release and environment configuration rule
+
+Owner clarification, 2 December 2026: reusable code, deployment definitions and
+operating procedures are checked into GitHub first, pulled and validated in
+Codespaces, then deployed from the reviewed GitHub revision to AWS with its
+environment-specific configuration. A successful manual Codespaces edit is not
+an AWS implementation. Capture accepted non-secret settings in versioned
+deployment procedures; keep credentials and private runtime state outside Git.
+AWS support must retain the explicit profile/security review under A01-A03.
+
+### Explicit payment creation choices
+
+The sidebar has New public testnet payment (Base Sepolia test USDC), New simulated
+payment (MOCK, no blockchain transaction), and New private Besu payment (private
+DEMOUSD). The first two share the legacy backend and only its declared deployment
+mode has a creation form. The inactive choice explains its unavailability instead
+of submitting through another mode. Besu retains its independent acceptance gates.
+Supplier selection does not select an execution mode. B10-A7 still tracks three
+concurrently executable modes and immutable backend mode binding.
+
+The frontend declaration FRONTEND_LEGACY_PAYMENT_MODE is display-only and must
+match deployment configuration; it is not a command to change a backend adapter
+or evidence of a successful chain transaction. The Besu application helper derives
+it from its saved public overlay selection. Normal local-workbench startup declares
+MOCK, matching its base Compose startup. Unknown declarations disable legacy
+creation. Restart the owned frontend after a declaration change. AWS frontend
+build/deployment configuration must declare its own matching mode; it is not
+inherited from Codespaces.
+
 Demonstrate a corporate cross-border instruction progressing through controlled
 routing, two independent approvals, stablecoin settlement, application accounting
 and reconciliation. The primary business scenario is USD 10,000. The first

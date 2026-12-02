@@ -324,7 +324,7 @@ async function main(args=process.argv.slice(2),dependencies={}) {
         const frontendLog=join(directory,'frontend.log');
         console.log(`Frontend diagnostic log: ${frontendLog}`);
         try {
-          report.checks.push(await startupStage('React frontend and API proxy',()=>(dependencies.startFrontend || startFrontend)({root,logPath:frontendLog,paymentUrl:config['connections.services.payment-url'],timeoutMs:Number(config['local.validation.frontend-start-timeout-ms'])}),stageOptions));
+          report.checks.push(await startupStage('React frontend and API proxy',()=>(dependencies.startFrontend || startFrontend)({root,logPath:frontendLog,paymentUrl:config['connections.services.payment-url'],timeoutMs:Number(config['local.validation.frontend-start-timeout-ms']),environment:{...process.env,BESU_APP_PUBLIC_MODE:undefined,FRONTEND_LEGACY_PAYMENT_MODE:'MOCK'}}),stageOptions));
           tracker.update('react-frontend','STARTED','Application HTML and API proxy checks passed');
         } catch(error) {
           tracker.update('react-frontend','FAILED','Frontend or API proxy not ready; inspect frontend.log');
