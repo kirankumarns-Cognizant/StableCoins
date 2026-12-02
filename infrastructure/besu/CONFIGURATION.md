@@ -85,3 +85,13 @@ Stop remains available even when worker dependency combinations are inconsistent
 No enable action is supplied by the installer. Deliberate activation and actual
 authenticated approval-to-RECONCILED evidence remain the scheduled B10-A4/A5
 acceptance window, followed by B10-A6 rehearsal and separate public regression.
+
+## CLI circular-import startup failure
+
+If startup warns about a non-existent `PROPERTIES` export inside a circular
+dependency and reports `BESU_APPLICATION_OPERATION_FAILED`, preserve all installed
+configuration, backups and chain state. The application helper must publish its
+exports before invoking its CLI; otherwise the configuration/catalog imports see
+an incomplete module. Pull the corrected helper and rerun `application.cjs start`.
+This tooling-only correction requires no image rebuild, configuration reinstall,
+wallet generation or chain reset. Capability flags retain their saved values.

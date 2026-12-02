@@ -137,8 +137,9 @@ async function main(args,deps={}){
   acceptanceCreationEnabled:env.BESU_ACCEPTANCE_ENABLED==='true',
   firstSubmissionEnabled:action==='resume'?false:env.BESU_WORKER_SUBMISSION_ENABLED==='true'};
 }
+// Publish the shared interface before CLI startup loads configuration/catalog back-references.
+module.exports={ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,validateCapabilities,requireIdentity,load,main};
 if(require.main===module)main(process.argv.slice(2)).then(v=>console.log(n.json(v))).catch(error=>{
  const code=/^[A-Z][A-Z0-9_]{1,120}$/.test(String(error.message))?error.message:'BESU_APPLICATION_OPERATION_FAILED';
  console.error(n.json({status:'FAILED',code,next:'Preserve state and inspect prerequisites/configuration. No automatic reset or deployment is performed.'}));process.exitCode=1;
 });
-module.exports={ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,validateCapabilities,requireIdentity,load,main};
