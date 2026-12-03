@@ -124,3 +124,17 @@ test('protected payment configuration uses the Codespaces owner in the Besu over
  }
  assert.match(payment,/BESU_APPLICATION_PROPERTIES[^\n]*:\/app\/config\/besu\.properties:ro/);
 });
+
+test('funding transport reaches both producer and consumer in the actual application overlay',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const overlay=fs.readFileSync(path.join(__dirname,'../application.compose.yml'),'utf8');
+ for(const name of ['payment-service','settlement-ledger-service']){
+  const block=overlay.match(new RegExp('^  '+name+':\\r?\\n([\\s\\S]*?)(?=^  [a-z][a-z-]*:|^secrets:)','m'))?.[1];
+  assert(block,name);
+  assert(block.includes('BESU_FUNDING_EVENTS_ENABLED: "${BESU_FUNDING_EVENTS_ENABLED:-false}"'),name);
+ }
+ for(const value of ['true','false']){
+  const env=app.runtimeEnvironment({...values(),...Object.fromEntries(app.FLAGS.map(k=>[k,value]))},{},'start',{getuid:()=>1000,getgid:()=>1000});
+  assert.equal(env.BESU_FUNDING_EVENTS_ENABLED,value);
+ }
+});

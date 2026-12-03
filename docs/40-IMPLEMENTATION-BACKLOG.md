@@ -135,6 +135,8 @@ Source: [accepted ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md),
 
 ## Additional issuer-lifecycle intent captured 26 November 2026
 
+Owner reconfirmed the full requirement on 3 December 2026: Solidity ERC-20 issuer mint/burn/transfer/balance operations, pause/unpause and wallet allowlist/blocklist/freeze, Java/Spring and ethers.js integration, qualified simulated deposit -> screening -> approval -> mint -> customer delivery, redemption -> authorized custody/burn -> simulated fiat settlement, issuer/treasury limits and reserve accounting, mint/burn/admin monitoring, custody/enterprise/screening adapter boundaries, Foundry or Hardhat automated/security tests, EVM deployment and architecture/API/contract/test/limitations documentation. Retain these requirements under existing I01-I10 and the full-lifecycle delivery sequence rather than creating a duplicate queue. ERC-721/ERC-1155 and a separate Quorum deployment require explicit additional use cases; they are not implied prerequisites for this ERC-20 issuer lifecycle. Current fixed-supply DEMOUSD/payment acceptance does not close issuer requirements. Owner requested finishing the current Besu payment demo first; resolve the expired execution claim and reproducible activation gap under B10-A10, then continue B10-A4/A5/A6 without bypassing freshness, funding, ownership or accounting controls.
+
 The owner supplied a broader fiat-backed token lifecycle brief while Besu work
 was continuing. These are additional requirements to assess and implement after
 the applicable design decision; they do not describe existing functionality.
@@ -465,3 +467,7 @@ not prerequisites for a fungible ERC-20 issuer PoC. Automatic multi-network
 selection B11, additional payment rails P01 and Visa API fidelity V03-V05 remain
 separate planned product capabilities; none substitutes for issuer acceptance.
 No schedule or provider-access assumption is committed by this draft.
+
+### B10-A11 - Private funding transport wiring and retained-event recovery
+
+Status: IN PROGRESS. Connected evidence on 3 December 2026 identifies failed publication of BesuFundingAuthorized and SettlementRecommendationExecuted after five attempts. Fix the producer's missing default-off funding-events overlay flag and the omitted execution audit route. Close only after focused Java/tooling regression tests, GitHub publication, Codespaces rebuild/start with the effective producer flag, dedicated queue checks, and evidence that the original funding event reaches idempotent ledger allocation. Separately implement or document a reviewed, exact-event, auditable recovery for terminal FAILED outbox rows: preserve event identity and payload, capture previous failure evidence, reject unrelated/changed rows, and prove duplicate delivery cannot duplicate accounting or signing. No generic reset, payload rewrite, quote extension, claim replacement or blind transaction retry. Quote expiry and any pinned/funded obligations require explicit inspection; B10-A10 is not resolved by transport repair. Full transfer/receipt/reconciliation remains B10-A5/A6. No FAILED rows have been changed during diagnosis.

@@ -829,6 +829,15 @@ a **dead-letter queue (DLQ)** holds messages that exceed the configured receive
 limit for investigation. A DLQ does not undo a debit or prove a blockchain transfer
 failed, and replaying one must preserve the original operation identity.
 
+Follow-up learned: 3 December 2026. A business status such as FUNDED can commit
+while its outgoing notification remains undelivered. Producer routing and consumer
+processing must both be configured. A terminal FAILED outbox row differs from a
+message in an SQS DLQ: the publisher may have failed before sending anything to
+SQS. Restarting a publisher that only selects PENDING rows does not retry FAILED
+rows. Recovery should preserve the original event identity so receiver idempotency
+still protects the accounting operation; it does not grant fresh execution authority
+or extend an expired quote. Source: the outbox dispatcher and private funding handler
+linked below.
 Project example: private DEMOUSD funding has a separate message route from public
 USDC funding. A ledger receiver checks the incoming event against the committed
 funding record before allocating tokens in the application ledger. Accounting

@@ -33,6 +33,18 @@ class BesuFundingTransportTest {
         runner.run(c->{assertThatThrownBy(()->c.getBean(DomainEventPublisher.class).publish(event("BesuFundingAuthorized")))
             .hasMessageContaining("disabled");verifyNoInteractions(bridge);});
     }
+    @Test void privateExecutionAuditUsesAuditQueueWithoutDispatchingFunding() {
+        runner.withPropertyValues("connections.aws.endpoint=http://localhost:4566", "app.sqs.routing-decisions-queue-name=private-audit").run(c->{
+            var event=event("SettlementRecommendationExecuted");
+            c.getBean(DomainEventPublisher.class).publish(event);
+            var request=ArgumentCaptor.forClass(SendMessageRequest.class);
+            verify(sqs).sendMessage(request.capture());
+            assertThat(request.getValue().queueUrl()).endsWith("/private-audit");
+            var mapper=c.getBean(com.fasterxml.jackson.databind.ObjectMapper.class);
+            assertThat(mapper.readTree(request.getValue().messageBody())).isEqualTo(mapper.valueToTree(event));
+            verifyNoInteractions(bridge);
+        });
+    }
     @Test void enabledPrivateRoutePreservesEnvelopeAndPublicDestination() throws Exception {
         runner.withPropertyValues("connections.aws.endpoint=http://localhost:4566", "app.besu.funding-events.enabled=true",
             "app.sqs.besu-ledger-funding-queue-name=private-funding").run(c->{
