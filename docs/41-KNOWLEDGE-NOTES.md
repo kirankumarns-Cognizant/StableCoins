@@ -1451,4 +1451,35 @@ A beneficiary identifies the recipient; it does not necessarily choose the execu
 
 MOCK produces simulated blockchain evidence. Public testnet execution produces a real transaction using test tokens; private Besu execution produces a real transaction on the private demonstration network. Fiat funding and compliance remain simulated in these PoC paths. To expose all three concurrently, the backend must enforce an immutable execution-mode identity for each new payment and keep mode-specific approvals, signer/capacity checks, evidence and accounting consistent. Adding a button or changing a recipient name alone cannot provide that routing. Backend restarts to switch a global mode are operational mode changes, not an in-page choice, and require review of pending work.
 
+Follow-up learned: 2 December 2026. Concurrent demonstration modes can share the existing business services while dispatching each authorized payment to the appropriate adapter. The server must persist the selected mode before financial execution, bind it to the quote and approvals, and carry it through events, reservations, transaction recovery, accounting and evidence. A browser-supplied mode is a request, not authorization. A failed testnet or private transaction must never fall back silently to MOCK. Historical payments retain their original mode even when deployment defaults change. This is a design proposal, not currently available concurrent execution.
+
+| Meaning | MOCK | Public testnet | Private Besu |
+| --- | --- | --- | --- |
+| Transaction | Simulated result; no blockchain submission | Real submission on a public test chain | Real submission on the dedicated private chain |
+| Asset in this project | Simulated USDC representation | Circle test USDC on Base Sepolia | Custom DEMOUSD, with no demonstrated fiat backing |
+| Consensus | No blockchain consensus | Public network operators | Four configured QBFT validators; the RPC node is separate |
+| Fees and evidence | Simulated fees/status; no genuine receipt or explorer proof | Test ETH fees and actual public receipt/explorer evidence | Native BESU_GAS fees and actual private receipt/network identity evidence |
+
+Running four validator processes in one Codespace demonstrates consensus software, but does not provide four independent organizations or fault domains. Real blockchain execution proves the recorded chain operation, not real bank funding, regulatory compliance, reserve backing or production suitability. The PoC continues to simulate fiat and screening in all modes. MOCK remains useful for repeatable demonstrations and controlled failures; successful MOCK runs do not prove live chain integration.
+
+### Why can the same deadline look different in JSON?
+
+Date learned: 3 December 2026.
+
+An instant can be serialized as ISO 8601 text or numeric seconds since the Unix epoch, including fractional nanoseconds. A writer and reader must agree on units and preserve precision. Treating a seconds value as milliseconds changes the instant; converting it through floating point can lose nanoseconds. An integrity check should compare exact instants across explicitly supported representations while still rejecting changed values, excess precision and invalid types. Representation compatibility does not authorize extending a deadline or rewriting an approved instruction. Project example: private settlement owner checks must understand the application's numeric date snapshots as well as ISO text. Sources: [owner snapshot comparison](../services/platform-flow/src/main/java/com/cognizant/stablecoins/flow/SettlementPreparationReads.java), [deadline regression tests](../services/platform-flow/src/test/java/com/cognizant/stablecoins/flow/SettlementOwnerDeadlineTest.java).
+
+### What do the Besu payment amount, fee cap, deadline and priority mean?
+
+Date learned: 2 December 2026.
+
+Follow-up learned: 3 December 2026. The current Besu quote service copies the configured simulated USD service fee into a versioned quote; it does not derive that fee from the customer's maximum or a live market. The setup helper's default is 0.10 USD, subject to the installed runtime configuration. Live readiness evidence supplies a separate native gas reserve. A quote within the customer's cap is eligible for further acceptance and approvals, not a guarantee of successful execution. Sources: [quote construction](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/SettlementQuoteService.java), [setup defaults](../infrastructure/besu/application.cjs).
+
+Source USD records the simulated fiat funding instruction; transfer amount records the separate DEMOUSD quantity delivered on-chain. Setting both to one expresses a demonstration scenario, not a real conversion, mint or evidence of a dollar peg. Six token decimals permit quantities such as 1.000001 DEMOUSD.
+
+The maximum simulated USD fee is a customer limit for quote acceptance, not an actual charge, recommended fee or the Besu gas amount. The displayed default comes from the configured customer policy maximum. A large policy ceiling can be valid yet make a poor default for a small payment: a five-dollar cap on a one-dollar instruction permits a fee five times the principal. A realistic customer-selected cap must still cover the offered quote; setting it below the quote should prevent acceptance. Actual private execution gas is measured separately in BESU_GAS and must not be represented as real USD without a justified valuation.
+
+Deliver by expresses the customer's requested deadline as an unambiguous instant; a trailing Z denotes UTC, which is five hours thirty minutes behind IST. It is a constraint, not a guarantee that validators or services will finish on time. Routing priority expresses a preference such as LOWEST_COST or MEET_DEADLINE among eligible choices; it does not override approvals, fee caps, network identity or execution gates, and is not a gas-price or validator-priority control.
+
+Sources: [Besu creation form](../frontend/src/components/NewBesuPayment.tsx), [instruction defaults and validation](../frontend/src/lib/besu-creation.ts), [server-authorized policy options](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceOptions.java).
+
 Sources: [adapter configuration](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/config/BlockchainConfig.java), [base Compose](../docker-compose.yml), [public-testnet overlay](../docker-compose.testnet.yml), [payment form](../frontend/src/components/Workspace.tsx), [accepted network architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).

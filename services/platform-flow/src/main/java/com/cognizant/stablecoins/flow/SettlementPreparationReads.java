@@ -81,11 +81,22 @@ public final class SettlementPreparationReads {
                     && i.outcome().name().equals(body.path("requiredOutcome").asText())
                     && body.path("allowedAlternatives").isArray() && body.path("allowedAlternatives").isEmpty()
                     && money(body.path("maximumFee"), i.maximumFeeUsd())
-                    && i.deliverBy().equals(java.time.Instant.parse(body.path("deliverBy").asText()));
+                    && i.deliverBy().equals(deadline(body.path("deliverBy")));
         } catch (Exception error) { return false; }
     }
     private static boolean money(JsonNode node, java.math.BigDecimal value) {
         return node.isNumber() && node.decimalValue().compareTo(value) == 0;
+    }
+    private static java.time.Instant deadline(JsonNode node) {
+        if (node.isTextual()) return java.time.Instant.parse(node.textValue());
+        if (!node.isNumber()) throw new IllegalArgumentException("INVALID_OWNER_DEADLINE");
+        // JavaTimeModule timestamps are epoch seconds, including fractional nanoseconds.
+        // Decode exactly; floating-point conversion or rounding could hide changed terms.
+        var epoch = node.decimalValue();
+        if (epoch.signum() < 0) throw new IllegalArgumentException("INVALID_OWNER_DEADLINE");
+        long seconds = epoch.setScale(0, java.math.RoundingMode.FLOOR).longValueExact();
+        int nanos = epoch.subtract(java.math.BigDecimal.valueOf(seconds)).movePointRight(9).intValueExact();
+        return java.time.Instant.ofEpochSecond(seconds, nanos);
     }
     private static IllegalStateException changed() { return new IllegalStateException("SETTLEMENT_OWNER_INSTRUCTION_CHANGED"); }
 }
