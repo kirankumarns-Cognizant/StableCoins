@@ -82,9 +82,58 @@ authorize another network for a signed/unknown transaction. Other continuation
 workers retain their explicit gates. Public configuration remains unchanged.
 Stop remains available even when worker dependency combinations are inconsistent.
 
-No enable action is supplied by the installer. Deliberate activation and actual
+No enable action is supplied by the installer. The separate versioned activation
+procedure below configures capabilities without starting processes. Deliberate activation and actual
 authenticated approval-to-RECONCILED evidence remain the scheduled B10-A4/A5
 acceptance window, followed by B10-A6 rehearsal and separate public regression.
+
+## Versioned capability activation (B10-A4)
+
+Pull the reviewed source revision before using this helper. Do not reproduce
+inline environment-edit scripts. These commands configure this local/Codespaces
+environment only; AWS requires its own reviewed deployment adaptation and secrets.
+
+```bash
+node infrastructure/besu/activation.cjs inspect
+node infrastructure/besu/activation.cjs funding --confirm-private-demo
+node infrastructure/besu/activation.cjs execution --confirm-private-demo
+```
+
+Run these as separate operator steps, inspecting each result. Inspection is
+offline/read-only. Funding configuration enables reservation, simulated funding,
+receipt observation, accounting, closure and reconciliation support while leaving
+first submission false. Execution configuration additionally sets first submission
+true; it requires the funding profile first. Recovery switches stay false in both
+profiles. Acceptance creation remains scoped by the existing catalog and API gates.
+
+Each configuration action verifies the retained live chain/token identity and
+read-only database catalog through the existing catalog check. It requires exact
+staged properties and a recognized capability profile, shares the installer lock,
+rechecks protected inputs after asynchronous reads, preserves a protected unique
+backup and atomically replaces application.env. The funding profile created by the
+earlier inline command is recognized; repeating it performs checks without a rewrite.
+Unknown/custom capability combinations and implicit downgrades are rejected.
+
+The helper never starts Docker, unlocks a wallet, edits a payment, changes a quote,
+extends a deadline, releases a hold or signs/submits a transaction. After a deliberate
+configuration change, application.cjs start applies it and workers can act on existing
+eligible work, not only the payment currently visible in the browser. Review private
+claims, funding, reservations, signed submissions and public pending work before
+starting. Complete configuration/startup/readiness before preparing a new short-lived
+quote. For the normal demo: operator intent/readiness/quote, first independent
+approver acceptance/approval, second independent approval, then operator execution.
+The execution request is made once; workers continue it under fresh backend checks.
+
+An expired claim cannot be refreshed by replay or replaced on the same payment.
+Do not delete it or extend its quote. Absence of funding, liquidity and submission
+rows permits preserving that historical request while considering a separate new
+payment under the existing creation rules; it does not implement cancellation or
+make the old claim reusable. Audited terminal handling remains B10-A10. A funded,
+pinned, signed or unknown transaction needs its own reviewed recovery path.
+
+Configuration success is not runtime acceptance. Verify actual transaction receipt,
+per-asset journals and RECONCILED under B10-A5/A6. Never run this helper with a fake
+local profile in AWS to bypass the current deployment boundary.
 
 ## CLI circular-import startup failure
 
