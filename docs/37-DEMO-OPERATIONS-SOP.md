@@ -394,6 +394,8 @@ its effective value. VS Code terminal/chat timeout settings are separate.
 
 ## 7. Read-only SQL and diagnostic commands
 
+For the private Besu funded/pinned, failed-outbox and region-specific queue investigation, use [section 11](#11-private-besu-troubleshooting-funding-transport-and-expired-executions).
+
 The reusable [inspection SQL](../scripts/demo/inspect-payment.sql) collects
 execution, compliance validation, blockchain transaction and recent payment
 outbox records in a read-only transaction. It is a SQL script, not a stored
@@ -638,3 +640,242 @@ Use [calculated Visa balances](39-VISA-WALLET-SIMULATOR.md#calculated-balance-ev
 for provider-only before/after totals, reservations, credits, queries and limits.
 SIMULATED recipient credits are not external chain balances. This increment does
 not activate customer Besu execution or create a public gateway endpoint.
+
+## 11. Private Besu troubleshooting: funding, transport and expired executions
+
+Added: 7 December 2026. Tracks B10-A10/B10-A11. Commands below target the existing
+Codespaces LocalStack/Compose stack, from `/workspaces/StableCoins` in **Bash**.
+Use **us-west-2 only** for this project's connected local queue checks. Do not run
+these LocalStack commands against real AWS. Never paste credentials or signed bytes.
+This is a troubleshooting path, not a script to run all at once or a complete list
+of every possible failure. Inspect each result before continuing.
+
+### 11.1 Preserve local edits before pulling a published repair
+
+`git diff` may open a pager. `(END)` means press **q** to return to the shell before
+entering another command. `Cannot write to ...` after typing shell text in that
+viewer does not establish that a stash or other shell command ran.
+
+~~~bash
+git --no-pager diff -- docs/41-KNOWLEDGE-NOTES.md
+git stash push -m "Preserve Codespaces startup knowledge note before transport fix" -- docs/41-KNOWLEDGE-NOTES.md
+git pull --ff-only origin main
+git log -1 --oneline
+git stash list
+~~~
+
+Check that `stash@{0}` has exactly the message just created before applying it:
+
+~~~bash
+git stash apply 'stash@{0}'
+git status --short
+~~~
+
+`apply` keeps the stash as a backup. Stop and resolve conflicts before proceeding;
+do not discard the notes or blindly apply another person's stash. This scoped
+stash does not preserve unrelated local edits. A pull failure means the repair
+was not yet installed. `.vite/` and `.vscode/` are not a reason to broadly stage
+untracked files. Use the reviewed publication revision; do not substitute inline
+runtime edits for a source fix.
+
+### 11.2 Build the repair, then use guarded resume for diagnosis
+
+After source review/pull, these are **operational mutations**, not read-only checks:
+
+~~~bash
+node infrastructure/besu/application.cjs build
+node infrastructure/besu/application.cjs resume
+~~~
+
+Build produces images; resume starts/recreates services. Resume suppresses new
+acceptance creation, new funding workers and first submission for that invocation;
+it leaves saved capability configuration unchanged. Existing authorized continuation,
+receipt observation, accounting and closure workers may still run. Never describe
+resume as a complete worker freeze. A healthy container does not prove transport,
+consensus, token delivery or accounting completion. Restart does not requeue terminal
+FAILED outbox events. Keep the original claim/payment/quote records.
+
+~~~bash
+node --env-file=.env scripts/local-workbench.cjs status --show-failures
+node infrastructure/besu/activation.cjs inspect
+node infrastructure/besu/cli.cjs status
+node infrastructure/besu/cli.cjs preflight 1
+~~~
+
+Status/preflight inspect the existing stack/chain; they do not submit a payment.
+`activation inspect` reads saved configuration, not every running container's
+effective settings. Healthy Besu processes alone do not establish progressing blocks;
+a failed RPC/progress preflight must be investigated without reset/redeployment.
+For node diagnostics use, for example:
+
+~~~bash
+docker logs --since 5m --tail 120 stablecoins-besu-besu-validator-1-1
+~~~
+
+Review logs locally and redact sensitive content before sharing. Never print wallet,
+password, credential files or raw signed-transaction payloads.
+
+### 11.3 Inspect effective producer, ledger and signer gates
+
+These commands print named nonsecret fields only. A flag in the saved file or in
+ledger does not establish the same flag reached payment-service.
+
+~~~bash
+docker exec stablecoins-payment-service sh -c '
+printf "BESU_FUNDING_EVENTS_ENABLED=%s\nAWS_REGION=%s\nQUEUE_NAME=%s\n" \
+"${BESU_FUNDING_EVENTS_ENABLED:-UNSET}" \
+"${AWS_REGION:-us-west-2}" \
+"${SQS_BESU_LEDGER_FUNDING_QUEUE_NAME:-stablecoin-besu-ledger-funding-queue}"
+'
+docker exec stablecoins-settlement-ledger-service sh -c '
+printf "BESU_ACCOUNTING_ENABLED=%s\nBESU_FUNDING_EVENTS_ENABLED=%s\nBESU_ACCOUNTING_WORKERS_ENABLED=%s\n" \
+"$BESU_ACCOUNTING_ENABLED" "$BESU_FUNDING_EVENTS_ENABLED" "$BESU_ACCOUNTING_WORKERS_ENABLED"
+'
+docker exec stablecoins-blockchain-service sh -c '
+printf "BESU_WORKERS_ENABLED=%s\nBESU_WORKER_SUBMISSION_ENABLED=%s\nBESU_FUNDING_WORKERS_ENABLED=%s\n" \
+"$BESU_WORKERS_ENABLED" "$BESU_WORKER_SUBMISSION_ENABLED" "$BESU_FUNDING_WORKERS_ENABLED"
+'
+~~~
+
+For repaired transport, expect producer funding-events true and ledger accounting/
+funding-events/accounting-workers true. During guarded resume, expect first
+submission and new funding workers false. Region/name values using shell defaults
+show configured environment or the documented default, not a dump of resolved Spring
+properties; custom mounted configuration still requires source/configuration review.
+Do not enable submission just because the containers are healthy.
+
+### 11.4 Check the dedicated queue and DLQ in us-west-2
+
+~~~bash
+docker exec stablecoins-localstack awslocal sqs get-queue-url \
+  --region us-west-2 \
+  --queue-name stablecoin-besu-ledger-funding-queue
+~~~
+
+Use the returned URL verbatim below. Example from the retained local deployment:
+
+~~~bash
+docker exec stablecoins-localstack awslocal sqs get-queue-attributes \
+  --region us-west-2 \
+  --queue-url 'http://sqs.us-west-2.localhost.localstack.cloud:4566/000000000000/stablecoin-besu-ledger-funding-queue' \
+  --attribute-names QueueArn RedrivePolicy ApproximateNumberOfMessages ApproximateNumberOfMessagesNotVisible
+
+docker exec stablecoins-localstack awslocal sqs get-queue-url \
+  --region us-west-2 \
+  --queue-name stablecoin-besu-ledger-funding-dlq
+~~~
+
+The last DLQ lookup is an additional read-only diagnostic, not a claim it was run
+in the recorded investigation. Inspect its attributes using its returned URL if
+needed. Expected funding QueueArn is scoped to us-west-2; the RedrivePolicy names
+the dedicated `stablecoin-besu-ledger-funding-dlq` and maxReceiveCount 3.
+
+A lookup without `--region` can falsely suggest absence when the CLI's region
+is different. The 7 December explicit lookup found the queue: no manual queue
+creation was necessary. Source-owned local bootstrap already creates the dedicated
+queue/DLQ when the producer funding-events gate is enabled. If explicit region/name
+checks still fail, inspect initializer startup/profile/build errors and repair the
+versioned procedure before pulling/restarting. Do not create an unreviewed ad hoc
+queue or alter real AWS resources.
+
+Queue counts are approximate. Zero waiting/in-flight messages does not prove
+publication, consumption, journals or blockchain completion. A terminal FAILED
+outbox row may never have reached SQS at all. Do not use receive-message, delete,
+purge or redrive commands merely to inspect counts: those can change delivery state.
+
+### 11.5 Inspect recent ledger transport failures
+
+~~~bash
+docker logs --since 20m --tail 500 stablecoins-settlement-ledger-service 2>&1 \
+  | grep -Ei 'besu|ERROR|Caused by:' \
+  | tail -40
+~~~
+
+No output means no match in that time window/tail, not successful processing.
+Older terminal errors may live only in the retained outbox. Review longer bounded
+windows when justified; redact credentials/provider URLs before sharing logs.
+
+### 11.6 Query the original outbox and retained financial obligations
+
+The payment identifier column in `payment_outbox_event` is **aggregate_id**, not
+payment_id. Do not repeat the earlier invalid query. If the schema differs, inspect
+its migration or `\d payment_outbox_event` before changing a query. These queries
+use a read-only transaction and do not alter retry state.
+
+Set the exact payment under investigation. The value below is the historical
+funded/pinned example, not an instruction to execute it again:
+
+~~~bash
+PAYMENT_ID='PAY-B28926877012'
+docker compose exec -T postgres sh -c \
+'exec psql -X -P pager=off -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v payment_id="$1"' sh "$PAYMENT_ID" <<'SQL'
+BEGIN READ ONLY;
+SELECT event_id, event_type, status, retry_count,
+       created_at, published_at, last_error
+FROM payment_outbox_event
+WHERE aggregate_id = :'payment_id'
+ORDER BY created_at;
+COMMIT;
+SQL
+~~~
+
+Then inspect the same payment's current owner evidence:
+
+~~~bash
+docker compose exec -T postgres sh -c \
+'exec psql -X -P pager=off -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v payment_id="$1"' sh "$PAYMENT_ID" <<'SQL'
+BEGIN READ ONLY;
+SELECT c.execution_id, p.status AS payment_status,
+       r.expires_at AS quote_expiry,
+       r.expires_at > now() AS quote_current,
+       f.funded_at,
+       l.status AS liquidity_status,
+       s.status AS submission_status, s.tx_hash
+FROM payment_settlement_execution_claim c
+JOIN payment p USING (payment_id)
+LEFT JOIN routing_recommendation r
+  ON r.recommendation_id = c.recommendation_id
+LEFT JOIN payment_besu_funding f USING (execution_id)
+LEFT JOIN besu_liquidity_commitment l USING (execution_id)
+LEFT JOIN besu_signed_submission s USING (execution_id)
+WHERE c.payment_id = :'payment_id';
+COMMIT;
+SQL
+~~~
+
+Pass payment IDs with the psql quoted variable syntax above; do not interpolate
+untrusted input directly into SQL. Copy one complete heredoc at a time. A trailing
+`>` shell prompt means an unfinished quoted/multiline command; Ctrl+C cancels the
+unfinished input so it can be pasted again. The terminating `SQL` must stand alone.
+
+The older `bash scripts/demo/db-check.sh pending` inventory does not cover all
+private execution claims, pinned liquidity or Besu funding. Zero rows there cannot
+establish that private financial obligations are absent. Redact sensitive error
+contents before sharing last_error; never query event payloads containing signing
+or credential data for a routine diagnostic.
+
+### 11.7 Interpret evidence before choosing the next operation
+
+| Evidence | Meaning and next boundary |
+|---|---|
+| FUNDED; no saved transaction/receipt | Simulated funding is recorded; token delivery is not established. Check original funding notification and required ledger allocation. |
+| BesuFundingAuthorized FAILED with No configured queue | Producer routing failed before successful publication. Check running producer gate, source mapping and dedicated region-qualified queue. |
+| SettlementRecommendationExecuted has the same routing error | Execution audit notification also lacks a route in that runtime revision. It is not a transfer command. |
+| Queue exists but both original rows remain FAILED | Transport repair did not retry terminal outbox rows. Preserve event IDs/payloads and failure evidence; exact-event audited recovery remains B10-A11. |
+| Expired quote plus FUNDED and PINNED, no saved submission | Outstanding simulated funding and liquidity remain committed. Keep guarded resume, preserve the claim/hold and obtain reviewed B10-A10 recovery; there is no approved funded/unsigned cancellation path in this revision. |
+| SIGNED, ATTEMPTED, UNKNOWN or SUBMITTED | Preserve the exact hash/nonce and inspect existing submission/receipt state. Never blindly sign or submit another transfer. |
+| Verified canonical successful receipt and exact token transfer log | Continue ledger/closure/reconciliation verification. A receipt alone is not a RECONCILED application result. |
+| Obsolete Compose version warning | Nonblocking compatibility cleanup tracked by B10-A9; it does not explain missing queues or failed accounting. |
+
+The 7 December retained example has FUNDED/PINNED evidence and an expired quote
+and delivery deadline. Blank joined submission fields mean no matching saved row
+was returned, not a chain-confirmed failure. The initial routing fix is published
+as 3c03ee0; it does not renew quote authority. Existing fresh-quote signer checks
+remain mandatory.
+
+No supported command is documented here to extend deadlines, delete claims,
+release PINNED capacity manually, reset every FAILED event, refund balances by SQL,
+or enable signing on the expired instruction. A proposed recovery ADR requires
+owner review before implementation under AGENTS.md section 17. After a supported
+recovery implementation is accepted/tested/published, add its exact authorized
+procedure here; do not disguise a future operation as an executed diagnostic.
