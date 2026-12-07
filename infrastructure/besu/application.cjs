@@ -13,6 +13,7 @@ const FLAGS=['BESU_ACCEPTANCE_ENABLED','BESU_PRIVATE_DEMO_ENABLED','BESU_APPLICA
  'BESU_FUNDING_ENABLED','BESU_FUNDING_WORKERS_ENABLED','BESU_WORKERS_ENABLED','BESU_WORKER_SUBMISSION_ENABLED',
  'BESU_ACCOUNTING_ENABLED','BESU_FUNDING_EVENTS_ENABLED','BESU_ACCOUNTING_WORKERS_ENABLED',
  'BESU_CLOSURE_ENABLED','BESU_CLOSURE_WORKERS_ENABLED','BESU_RECONCILIATION_ENABLED','BESU_RECOVERY_ENABLED','BESU_RECOVERY_WORKERS_ENABLED'];
+const UNSIGNED_FLAGS=['BESU_UNSIGNED_RECOVERY_ENABLED','BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED'];
 function serialize(values){
  return Object.entries(values).map(([key,value])=>{
   if(!/^[A-Z][A-Z0-9_]+$/.test(key)||/[\r\n\0"$`]/.test(String(value)))n.fail('UNSAFE_APPLICATION_ENVIRONMENT');
@@ -67,7 +68,7 @@ async function prepare(mode,customer){
   n.secureFile(values.TESTNET_PASSWORD_FILE);values.TESTNET_TREASURY_ADDRESS=n.walletAddress(values.TESTNET_KEYSTORE_FILE);
   if(values.TESTNET_TREASURY_ADDRESS===values.BESU_TREASURY_ADDRESS)n.fail('BESU_PUBLIC_TREASURY_REUSE_REJECTED');
  }
- for(const flag of FLAGS)values[flag]='false';
+ for(const flag of [...FLAGS,...UNSIGNED_FLAGS])values[flag]='false';
  const docs=[[PROPERTIES,properties(m,customer)],[ENV,serialize(values)]];
  for(const [file,content] of docs)if(fs.existsSync(file)){n.secureFile(file);if(fs.readFileSync(file,'utf8')!==content)n.fail('EXISTING_APPLICATION_CONFIGURATION_PRESERVED');}
  for(const [file,content] of docs)if(!fs.existsSync(file))n.write(file,content);
@@ -75,6 +76,13 @@ async function prepare(mode,customer){
 }
 function load(){n.secureFile(ENV);n.secureFile(PROPERTIES);return parseEnv(fs.readFileSync(ENV,'utf8'));}
 function validateCapabilities(values){
+ if(values.BESU_UNSIGNED_RECOVERY_ENABLED==='true'){
+  for(const flag of ['BESU_PRIVATE_DEMO_ENABLED','BESU_APPLICATION_API_ENABLED','BESU_FUNDING_EVENTS_ENABLED','BESU_ACCOUNTING_ENABLED'])
+   if(values[flag]!=='true')n.fail('BESU_CANCELLATION_DEPENDENCY_MISSING');
+  for(const flag of ['BESU_ACCEPTANCE_ENABLED','BESU_FUNDING_WORKERS_ENABLED','BESU_WORKER_SUBMISSION_ENABLED'])
+   if(values[flag]==='true')n.fail('BESU_CANCELLATION_REQUIRES_EXECUTION_DISABLED');
+ }
+ if(values.BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED==='true'&&values.BESU_UNSIGNED_RECOVERY_ENABLED!=='true')n.fail('BESU_CANCELLATION_DEPENDENCY_MISSING');
  const needs=(flag,required)=>{
   if(values[flag]==='true'&&required.some(key=>values[key]!=='true'))n.fail('BESU_CAPABILITY_DEPENDENCY_MISSING');
  };
@@ -98,6 +106,9 @@ function requireIdentity(values,m){
 }
 function runtimeEnvironment(values,parent,action,identity=process){
  const v={...parent,...values};
+ // New recovery permissions never inherit ambient shell enablement.
+ for(const flag of UNSIGNED_FLAGS)v[flag]=values[flag]??'false';
+ for(const flag of UNSIGNED_FLAGS)if(!['true','false'].includes(v[flag]))n.fail('EXPLICIT_BESU_BOOLEAN_REQUIRED');
  // Old operator files predate this switch. Ambient shell variables cannot turn it on.
  v.BESU_ACCEPTANCE_ENABLED=values.BESU_ACCEPTANCE_ENABLED??'false';
  for(const flag of FLAGS)if(!['true','false'].includes(v[flag]))n.fail('EXPLICIT_BESU_BOOLEAN_REQUIRED');
@@ -138,7 +149,7 @@ async function main(args,deps={}){
   firstSubmissionEnabled:action==='resume'?false:env.BESU_WORKER_SUBMISSION_ENABLED==='true'};
 }
 // Publish the shared interface before CLI startup loads configuration/catalog back-references.
-module.exports={ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,validateCapabilities,requireIdentity,load,main};
+module.exports={UNSIGNED_FLAGS,ENV,PROPERTIES,FLAGS,SERVICES,serialize,properties,composeArgs,runtimeEnvironment,validateCapabilities,requireIdentity,load,main};
 if(require.main===module)main(process.argv.slice(2)).then(v=>console.log(n.json(v))).catch(error=>{
  const code=/^[A-Z][A-Z0-9_]{1,120}$/.test(String(error.message))?error.message:'BESU_APPLICATION_OPERATION_FAILED';
  console.error(n.json({status:'FAILED',code,next:'Preserve state and inspect prerequisites/configuration. No automatic reset or deployment is performed.'}));process.exitCode=1;

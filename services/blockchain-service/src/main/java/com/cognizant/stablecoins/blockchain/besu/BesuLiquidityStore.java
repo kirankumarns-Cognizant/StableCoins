@@ -111,6 +111,11 @@ final class BesuLiquidityStore {
             throw new IllegalStateException("BESU_AVAILABLE_LIQUIDITY_INSUFFICIENT");
     }
 
+    void requireNotCancelled(SettlementBinding.Execution e) {
+        if(!jdbc.queryForList("select execution_id from besu_cancellation_fence where execution_id=?",UUID.class,e.executionId()).isEmpty())
+            throw new IllegalStateException("BESU_EXECUTION_CANCELLED");
+    }
+
     private BigDecimal[] totals(SettlementNetwork.Context context, Instant now, SettlementObservation observation) {
         // Never remove a settled hold from a balance captured before its on-chain debit.
         Long resolvedBlock=jdbc.queryForObject("select max(block_number) from besu_final_receipt where scope_key=?",
@@ -118,7 +123,7 @@ final class BesuLiquidityStore {
         if (resolvedBlock!=null && observation.observedBlock()<resolvedBlock)
             throw new IllegalStateException("BESU_BALANCE_PREDATES_RESOLUTION");
         BigDecimal token = BigDecimal.ZERO, nativeGas = BigDecimal.ZERO;
-        var rows = rows("select execution_id,payment_id,scope_key,token_contract,document::text,fingerprint,status,expires_at from besu_liquidity_commitment where scope_key=? and status<>'RELEASED' and not exists (select 1 from besu_final_receipt r where r.execution_id=besu_liquidity_commitment.execution_id) order by execution_id limit 1001",
+        var rows = rows("select execution_id,payment_id,scope_key,token_contract,document::text,fingerprint,status,expires_at from besu_liquidity_commitment where scope_key=? and status<>'RELEASED' and not exists(select 1 from besu_cancellation_release x where x.execution_id=besu_liquidity_commitment.execution_id) and not exists (select 1 from besu_final_receipt r where r.execution_id=besu_liquidity_commitment.execution_id) order by execution_id limit 1001",
                 context.nonceScope());
         if (rows.size() > 1000) throw new IllegalStateException("BESU_COMMITMENT_CAPACITY_EXCEEDED");
         for (var row : rows) {

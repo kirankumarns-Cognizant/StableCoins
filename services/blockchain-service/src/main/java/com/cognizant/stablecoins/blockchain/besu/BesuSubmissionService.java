@@ -143,7 +143,7 @@ public class BesuSubmissionService {
         });
     }
     private void lock(SettlementBinding.Execution e) {
-        claims.requireClaimed(e); liquidity.lock(e.context()); claims.requireClaimed(e);
+        claims.requireClaimed(e); liquidity.lock(e.context()); liquidity.requireNotCancelled(e); claims.requireClaimed(e);
         if (liquidity.pinnedObservation(e).isEmpty())
             throw new IllegalStateException("BESU_PINNED_RESERVATION_REQUIRED");
     }

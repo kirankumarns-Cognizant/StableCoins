@@ -95,7 +95,7 @@ class SettlementExecutionClaimPersistenceIT {
 
     @Test void fullMigrationChainValidatesAndReappliesWithoutChanges() {
         flyway.validate();
-        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("20");
+        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("21");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
     }
     @Test void jsonbAndTimestampRoundTripReplaysWithoutAnotherAudit() {

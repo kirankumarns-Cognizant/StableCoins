@@ -879,3 +879,6 @@ or enable signing on the expired instruction. A proposed recovery ADR requires
 owner review before implementation under AGENTS.md section 17. After a supported
 recovery implementation is accepted/tested/published, add its exact authorized
 procedure here; do not disguise a future operation as an executed diagnostic.
+## 12. ADR-017 unsigned recovery validation checkpoint
+
+Owner accepted ADR-017 for implementation on 7 December 2026. The default-off implementation is ready for Docker-capable validation, not live activation. See [the focused Codespaces procedure](../infrastructure/besu/UNSIGNED-RECOVERY.md) for the exact Maven command, required non-skipped PostgreSQL reports, configuration boundary and operator/two-approver UI path. Complete those checks before changing the retained payment. B10-A10/A11 remain open; cancellation must never be represented as token delivery or successful reconciliation.

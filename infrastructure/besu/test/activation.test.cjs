@@ -82,3 +82,19 @@ test('a catalog check for another customer cannot activate capabilities',async t
  })}),/CATALOG_CHECK_MISMATCH/);
  assert.equal(fs.readFileSync(f.file,'utf8'),original);
 });
+
+test('cancellation configuration disables creation/funding/submission and requires completed stopped work before exit',async t=>{
+ const f=setup(t,'funding');const result=await activation.main(['cancellation','--confirm-private-demo'],f.deps);
+ assert.equal(result.profile,'cancellation');assert.equal(result.firstSubmissionConfigured,false);assert.equal(result.processesStarted,false);assert.equal(result.transactionSubmitted,false);
+ let values=require('node:util').parseEnv(fs.readFileSync(f.file,'utf8'));
+ for(const flag of app.UNSIGNED_FLAGS)assert.equal(values[flag],'true');
+ for(const flag of ['BESU_ACCEPTANCE_ENABLED','BESU_FUNDING_WORKERS_ENABLED','BESU_WORKER_SUBMISSION_ENABLED','BESU_RECOVERY_ENABLED'])assert.equal(values[flag],'false');
+ const before=fs.readFileSync(f.file,'utf8');
+ await assert.rejects(activation.main(['execution','--confirm-private-demo'],{...f.deps,checkCancellationComplete:async()=>({servicesStopped:false,unfinished:0})}),/STOPPED_COMPLETED_WORK_REQUIRED/);
+ await assert.rejects(activation.main(['execution','--confirm-private-demo'],{...f.deps,checkCancellationComplete:async()=>({servicesStopped:true,unfinished:1})}),/STOPPED_COMPLETED_WORK_REQUIRED/);
+ assert.equal(fs.readFileSync(f.file,'utf8'),before);
+ let checks=0;await activation.main(['funding','--confirm-private-demo'],{...f.deps,checkCancellationComplete:async()=>{checks++;return {servicesStopped:true,unfinished:0};}});
+ assert.equal(checks,2);values=require('node:util').parseEnv(fs.readFileSync(f.file,'utf8'));
+ for(const flag of app.UNSIGNED_FLAGS)assert.equal(values[flag],'false');
+ assert.equal(values.BESU_WORKER_SUBMISSION_ENABLED,'false');
+});

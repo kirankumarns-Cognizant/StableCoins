@@ -13,5 +13,6 @@ public final class RoutingDecisionEvents {
         "SettlementRecommendationRejected",
         "SettlementRecommendationExpired",
         "SettlementRecommendationSuperseded",
-        "SettlementRecommendationExecuted");
+        "SettlementRecommendationExecuted",
+        "BesuCancellationRequested", "BesuCancellationApproved", "BesuCancellationCompleted");
 }

@@ -138,3 +138,18 @@ test('funding transport reaches both producer and consumer in the actual applica
   assert.equal(env.BESU_FUNDING_EVENTS_ENABLED,value);
  }
 });
+test('new recovery gates default off despite ambient shell values and cannot coexist with first execution permissions',()=>{
+ const identity={getuid:()=>1001,getgid:()=>1001};
+ const env=app.runtimeEnvironment(values(),{BESU_UNSIGNED_RECOVERY_ENABLED:'true',BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED:'true'},'resume',identity);
+ for(const flag of app.UNSIGNED_FLAGS)assert.equal(env[flag],'false');
+ assert.throws(()=>app.runtimeEnvironment({...values(),BESU_UNSIGNED_RECOVERY_ENABLED:'true'}, {},'start',identity),/CANCELLATION_REQUIRES_EXECUTION_DISABLED/);
+ const profile=require('../activation.cjs').PROFILES.cancellation;
+ const selected={...values(),...Object.fromEntries([...app.FLAGS,...app.UNSIGNED_FLAGS].map(flag=>[flag,String(profile.includes(flag))]))};
+ const actual=app.runtimeEnvironment(selected,{},'start',identity);
+ assert.equal(actual.BESU_UNSIGNED_RECOVERY_ENABLED,'true');assert.equal(actual.BESU_WORKER_SUBMISSION_ENABLED,'false');assert.equal(actual.BESU_FUNDING_WORKERS_ENABLED,'false');
+ const text=require('node:fs').readFileSync(require('node:path').join(__dirname,'../application.compose.yml'),'utf8');
+ for(const name of ['payment-service','blockchain-service','settlement-ledger-service']){
+  const block=text.match(new RegExp('^  '+name+':\\r?\\n([\\s\\S]*?)(?=^  [a-z][a-z-]*:|^secrets:)','m'))?.[1];
+  for(const flag of app.UNSIGNED_FLAGS)assert(block.includes(flag+': "'+'$'+'{'+flag+':-false}"'),name+' '+flag);
+ }
+});

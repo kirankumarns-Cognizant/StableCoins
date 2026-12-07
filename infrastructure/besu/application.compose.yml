@@ -5,6 +5,8 @@ services:
     # Read the owner's mode-600 configuration without broadening host permissions.
     user: "${BESU_LOCAL_UID:?Use application.cjs}:${BESU_LOCAL_GID:?Use application.cjs}"
     environment:
+      BESU_UNSIGNED_RECOVERY_ENABLED: "${BESU_UNSIGNED_RECOVERY_ENABLED:-false}"
+      BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED: "${BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED:-false}"
       CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties
       BESU_ACCEPTANCE_ENABLED: "${BESU_ACCEPTANCE_ENABLED:-false}"
       BESU_APPLICATION_API_ENABLED: "${BESU_APPLICATION_API_ENABLED:-false}"
@@ -21,6 +23,8 @@ services:
   blockchain-service:
     user: "${BESU_LOCAL_UID:?Use application.cjs}:${BESU_LOCAL_GID:?Use application.cjs}"
     environment:
+      BESU_UNSIGNED_RECOVERY_ENABLED: "${BESU_UNSIGNED_RECOVERY_ENABLED:-false}"
+      BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED: "${BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED:-false}"
       BESU_PRIVATE_DEMO_ENABLED: "${BESU_PRIVATE_DEMO_ENABLED:-false}"
       BESU_RPC_URL: http://besu-rpc:8545
       BESU_GENESIS_HASH: "${BESU_GENESIS_HASH:?}"
@@ -38,6 +42,8 @@ services:
     networks: [stablecoins-net, besu-application]
   settlement-ledger-service:
     environment:
+      BESU_UNSIGNED_RECOVERY_ENABLED: "${BESU_UNSIGNED_RECOVERY_ENABLED:-false}"
+      BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED: "${BESU_UNSIGNED_RECOVERY_WORKERS_ENABLED:-false}"
       BESU_ACCOUNTING_ENABLED: "${BESU_ACCOUNTING_ENABLED:-false}"
       BESU_FUNDING_EVENTS_ENABLED: "${BESU_FUNDING_EVENTS_ENABLED:-false}"
       BESU_ACCOUNTING_WORKERS_ENABLED: "${BESU_ACCOUNTING_WORKERS_ENABLED:-false}"

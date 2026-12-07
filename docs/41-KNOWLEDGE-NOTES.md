@@ -1492,3 +1492,13 @@ Deliver by expresses the customer's requested deadline as an unambiguous instant
 Sources: [Besu creation form](../frontend/src/components/NewBesuPayment.tsx), [instruction defaults and validation](../frontend/src/lib/besu-creation.ts), [server-authorized policy options](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/BesuAcceptanceOptions.java).
 
 Sources: [adapter configuration](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/config/BlockchainConfig.java), [base Compose](../docker-compose.yml), [public-testnet overlay](../docker-compose.testnet.yml), [payment form](../frontend/src/components/Workspace.tsx), [accepted network architecture](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
+### How do production systems recover a funded payment that cannot proceed?
+
+Date learned: 7 December 2026.
+
+A common approach uses controlled operations APIs or screens, durable workflow evidence and risk-based authorization. Logs and read-only database queries support investigation; ad hoc financial row edits should not become the normal recovery interface. Two independent approvers are this PoC's policy, rather than a universal industry requirement.
+
+Before an irreversible action, cancellation can release an obligation once the system proves it cannot still execute. After committed steps, recovery usually needs explicit compensating actions rather than deletion of history. An uncertain blockchain submission must first be resolved; retrying it as a new transfer risks duplicate delivery. Compensation itself can fail, so each step needs durable progress, idempotency and a resumable outcome. Simulated fiat restoration must remain labelled simulated and is not a blockchain reversal.
+
+Sources: [AWS transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html), [Microsoft compensating transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction), [Microsoft saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga).

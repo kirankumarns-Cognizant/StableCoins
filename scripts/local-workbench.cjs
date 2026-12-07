@@ -95,9 +95,11 @@ const requiredDatabaseSuites = [
   'com.cognizant.stablecoins.payment.settlement.SettlementPreparationPersistenceIT',
   'com.cognizant.stablecoins.payment.settlement.SettlementExecutionClaimPersistenceIT',
   'com.cognizant.stablecoins.payment.settlement.SettlementFundingPersistenceIT',
+  'com.cognizant.stablecoins.payment.settlement.BesuCancellationPersistenceIT',
   'com.cognizant.stablecoins.payment.approval.SettlementApprovalClaimPersistenceIT',
   'com.cognizant.stablecoins.blockchain.besu.BesuLiquidityPersistenceIT',
   'com.cognizant.stablecoins.ledger.integration.BesuAccountingPersistenceIT',
+  'com.cognizant.stablecoins.ledger.besu.BesuCancellationAccountingPersistenceIT',
   'com.cognizant.stablecoins.ledger.besu.BesuAccountingWorkReadsIT',
   'com.cognizant.stablecoins.reconciliation.besu.BesuReconciliationPersistenceIT',
 ];

@@ -33,7 +33,7 @@ class BesuLiquidityPersistenceIT {
         // Read-discovery fixtures only; real payment migrations/cross-owner acceptance remain separate.
         jdbc.execute("create table payment(payment_id text primary key,status text)");
         jdbc.execute("create table payment_besu_funding(execution_id uuid primary key,payment_id text,execution_document jsonb,execution_fingerprint text)");
-        for(var name:List.of("V7__besu_preparation_observation.sql","V8__besu_liquidity_commitments.sql","V9__besu_execution_reservation.sql","V10__besu_durable_submission.sql","V11__besu_final_receipt.sql"))
+        for(var name:List.of("V7__besu_preparation_observation.sql","V8__besu_liquidity_commitments.sql","V9__besu_execution_reservation.sql","V10__besu_durable_submission.sql","V11__besu_final_receipt.sql","V12__unsigned_cancellation_fence.sql"))
             try(var in=new ClassPathResource("db/migration/"+name).getInputStream()) {
                 jdbc.execute(new String(in.readAllBytes(),StandardCharsets.UTF_8));
             }
@@ -449,5 +449,46 @@ class BesuLiquidityPersistenceIT {
             cursor=rows.getLast().id();
         }
         throw new AssertionError("Recovery keyset failed to reach end");
+    }
+
+    static SettlementBinding.Execution cancellationSeed(String suffix){
+        var chain=new SettlementNetwork.Chain("besu-cancel-"+UUID.randomUUID().toString().substring(0,8),20261125,"0x"+"9".repeat(64),SettlementNetwork.Classification.PRIVATE_DEMO);
+        var e=seed(context(chain,"b","d"),"PAY-CANCEL-"+suffix,"1","0.1");
+        tx.executeWithoutResult(t->worker(rpcFor(e),CLOCK).reserve(e));return e;
+    }
+    static void fence(SettlementBinding.Execution e,UUID request){
+        jdbc.update("insert into besu_cancellation_fence(execution_id,request_id,scope_key,request_fingerprint,fenced_at) values(?,?,?,?,?)",
+            e.executionId(),request,e.context().nonceScope(),"a".repeat(64),java.sql.Timestamp.from(NOW.plusSeconds(360)));
+    }
+    static void signedForCancellation(SettlementBinding.Execution e){
+        String hash="0x"+e.executionId().toString().replace("-","").repeat(2);
+        jdbc.update("insert into besu_signed_submission(execution_id,scope_key,document,fingerprint,nonce,gas_limit,gas_price,signed_payload,tx_hash,status) values(?,?,?::jsonb,?,0,25000,1000,?,?,'SIGNED')",
+            e.executionId(),e.context().nonceScope(),SettlementBindingJson.write(e),SettlementBindingJson.fingerprint(e),new byte[]{1},hash);
+    }
+    @Test void cancellationFenceAndSignedInsertExcludeEachOtherInBothOrders(){
+        var cancelled=cancellationSeed("FENCE-FIRST");UUID request=UUID.randomUUID();
+        tx.executeWithoutResult(t->fence(cancelled,request));
+        assertThatThrownBy(()->tx.executeWithoutResult(t->signedForCancellation(cancelled))).hasMessageContaining("BESU_EXECUTION_CANCELLED");
+        assertThatThrownBy(()->store.requireNotCancelled(cancelled)).hasMessage("BESU_EXECUTION_CANCELLED");
+        var signed=cancellationSeed("SIGNED-FIRST");tx.executeWithoutResult(t->signedForCancellation(signed));
+        assertThatThrownBy(()->tx.executeWithoutResult(t->fence(signed,UUID.randomUUID()))).hasMessageContaining("BESU_CANCELLATION_UNSIGNED_REQUIRED");
+        assertThat(jdbc.queryForObject("select count(*) from besu_cancellation_fence where execution_id=?",Integer.class,signed.executionId())).isZero();
+    }
+    @Test void concurrentSigningAndCancellationHaveExactlyOneWinner() throws Exception {
+        var e=cancellationSeed("RACE");var start=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
+        try{
+            Callable<Boolean> cancel=()->{start.await();try{tx.executeWithoutResult(t->fence(e,UUID.randomUUID()));return true;}catch(org.springframework.dao.DataAccessException failure){assertThat(failure).hasMessageContaining("BESU_CANCELLATION_UNSIGNED_REQUIRED");return false;}};
+            Callable<Boolean> sign=()->{start.await();try{tx.executeWithoutResult(t->signedForCancellation(e));return true;}catch(org.springframework.dao.DataAccessException failure){assertThat(failure).hasMessageContaining("BESU_EXECUTION_CANCELLED");return false;}};
+            var a=pool.submit(cancel);var b=pool.submit(sign);start.countDown();
+            assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(true,false);
+        }finally{pool.shutdownNow();}
+    }
+    @Test void cancellationFenceSurvivesRollbackAndCannotBeRewritten(){
+        var e=cancellationSeed("ROLLBACK");
+        assertThatThrownBy(()->tx.executeWithoutResult(t->{fence(e,UUID.randomUUID());throw new IllegalStateException("rollback");})).hasMessage("rollback");
+        assertThat(jdbc.queryForObject("select count(*) from besu_cancellation_fence where execution_id=?",Integer.class,e.executionId())).isZero();
+        tx.executeWithoutResult(t->fence(e,UUID.randomUUID()));
+        assertThatThrownBy(()->jdbc.update("delete from besu_cancellation_fence where execution_id=?",e.executionId())).hasMessageContaining("BESU_OBSERVATION_IMMUTABLE");
+        assertThatThrownBy(()->jdbc.update("update besu_cancellation_fence set request_fingerprint=? where execution_id=?","b".repeat(64),e.executionId())).hasMessageContaining("BESU_OBSERVATION_IMMUTABLE");
     }
 }

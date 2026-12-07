@@ -21,6 +21,7 @@ import java.util.*;
 @ConditionalOnProperty(name={"app.flow.enabled","app.besu.application-api.enabled"},havingValue="true")
 public class PrivateSettlementApplication {
     private final com.cognizant.stablecoins.payment.repository.PaymentRepository repository;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private BesuCancellationService cancellation;
     private final PaymentService payments; private final JdbcTemplate jdbc;
     private final SettlementQuoteService quotes; private final RecommendationService recommendations;
     private final SettlementExecutionClaimService claims; private final BesuRevertEvidence reverts;
@@ -75,6 +76,7 @@ public class PrivateSettlementApplication {
         result.put("failure",failures);result.put("authorization",grants);
         result.put("compensation",rows("select execution_id,source_hash,actor_id,original_journal,release_journal from besu_ledger_compensation where payment_id=?",id));
         result.put("recovery",recoveryView(i,actor,failures,grants));
+        result.put("cancellation",cancellation==null?Map.of("enabled",false):cancellation.view(id,actor));
         return result;
     }
     private Map<String,Object> recoveryView(SettlementBinding.Instruction i,AuthorizedCustomer actor,List<Map<String,Object>> failures,List<Map<String,Object>> grants) {

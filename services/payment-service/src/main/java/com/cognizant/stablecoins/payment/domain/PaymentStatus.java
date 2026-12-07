@@ -22,5 +22,6 @@ public enum PaymentStatus {
     VISA_PAYOUT_COMPLETED,
     RECONCILIATION_PENDING,
     RECONCILED,
-    FAILED
+    FAILED,
+    CANCELLED
 }

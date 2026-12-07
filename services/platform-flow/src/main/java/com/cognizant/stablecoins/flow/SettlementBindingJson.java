@@ -60,7 +60,8 @@ public final class SettlementBindingJson {
         if (type != SettlementBinding.Instruction.class && type != SettlementBinding.Review.class &&
                 type != SettlementBinding.Execution.class && type != SettlementObservation.class &&
                 type != SettlementPreparation.Request.class && type != SettlementPreparation.Evidence.class &&
-                type != SettlementAvailability.class && type != SettlementQuote.class)
+                type != SettlementAvailability.class && type != SettlementQuote.class &&
+                type != BesuCancellationReads.Request.class && type != java.util.UUID[].class)
             throw new IllegalArgumentException("UNSUPPORTED_SETTLEMENT_BINDING_TYPE");
     }
 }
