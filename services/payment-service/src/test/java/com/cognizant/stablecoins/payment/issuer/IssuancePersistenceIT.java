@@ -15,6 +15,8 @@ import static org.assertj.core.api.Assertions.*;
    var location=java.nio.file.Path.of(System.getProperty("basedir"),"..",module,"src/main/resources/db/migration").normalize().toAbsolutePath();
    Flyway.configure().dataSource(ds).table("issuer_it_history_"+(++n)).locations("filesystem:"+location).baselineOnMigrate(true).baselineVersion("0").load().migrate();
   }jdbc=new JdbcTemplate(ds);tx=new TransactionTemplate(new DataSourceTransactionManager(ds));tx.setTimeout(20);
+  // Owner migrations intentionally contain no demo customer data. Seed the parent before issuer operations.
+  jdbc.update("insert into customer(customer_id,name,customer_type) values (?,'Fictional issuer test customer','CORPORATE')",UUID.fromString("11111111-1111-1111-1111-111111111111"));
  }
 
  static final UUID CUSTOMER=UUID.fromString("11111111-1111-1111-1111-111111111111");

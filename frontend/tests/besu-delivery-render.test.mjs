@@ -39,3 +39,15 @@ test('invalid in-progress token edits never claim a beneficiary delivery amount'
   assert.doesNotMatch(html,/<dd>[^<]+ DEMOUSD<\/dd>/)
  }
 })
+
+test('sender gas disclosure separates payer, estimate availability and actual expense from token delivery',()=>{
+ const html=render('1.000000')
+ assert.match(html,/Network gas paid by/)
+ assert.match(html,/Treasury \(BESU_GAS\)/)
+ assert.match(html,/Estimated gas reserve/)
+ assert.match(html,/Available after Capture private treasury readiness/)
+ assert.match(html,/Actual gas expense/)
+ assert.match(html,/Available in Blockchain evidence after a verified receipt/)
+ assert.match(html,/USD fee cap does not cap native gas/)
+ assert.match(html,/not deducted from the beneficiary amount/)
+})

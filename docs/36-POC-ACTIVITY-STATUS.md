@@ -2172,3 +2172,14 @@ Next: pull the published reviewed revision and run the single disposable validat
 ## Sender beneficiary-delivery clarity - 8 December 2026
 
 B10-DELIVERY-01 adds an explicit intended DEMOUSD beneficiary delivery summary to Besu payment creation before confirmation, with the authorized wallet/network and accurate fee/gas boundaries. All 74 frontend tests passed and the TypeScript/Vite production build succeeded locally. The test harness emitted existing Vite websocket-port-in-use diagnostics without failures. Codespaces visual acceptance remains pending; B10-FEE-01 service-fee collection is unchanged.
+
+
+8 December 2026 B10-DELIVERY-01: extended sender, quote and receipt UI gas disclosure; all 75 frontend tests and production build passed locally. No deployment performed. GitHub publication remains pending after automatic approval review required explicit destination authorization on the preceding UI change.
+
+
+## Issuer disposable validation fixture correction - 8 December 2026
+
+Owner reported four IssuancePersistenceIT errors: issuer_operation referenced a customer absent from the disposable database. Corrected both new issuer PostgreSQL suites to insert their fictional parent customer after owner migrations. No runtime data edits, foreign-key relaxation, contract deployment or mint. The supplied run failed at payment-service and skipped downstream modules; connected and PostgreSQL acceptance remain pending under I08-A1.
+
+
+8 December 2026 fixture validation: Java 21 test-compile for payment-service and settlement-ledger-service plus shared dependencies completed BUILD SUCCESS after adding both customer fixtures. No Docker PostgreSQL execution was possible locally. Owner authorized GitHub main publication of the fixture correction and pending delivery/gas UI changes; the Codespaces validation batch remains the next gate.

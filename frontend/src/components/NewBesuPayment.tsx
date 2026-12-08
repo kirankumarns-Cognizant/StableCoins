@@ -45,9 +45,12 @@ function BesuForm({customerId,options:o,enabled,onCreate}:{customerId:string;opt
  </div></fieldset><p>Wallet delivery is fixed to DEMOUSD on the displayed Besu network. Source USD and token quantity are recorded separately; this does not perform a real currency conversion or mint tokens.</p>
  <section className="notice" aria-label="Beneficiary delivery summary" aria-live="polite"><h3>Intended beneficiary delivery</h3>
  <Fields values={{'Beneficiary receives':/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/.test(body.intent.settlement.tokenAmount)&&units(body.intent.settlement.tokenAmount,6)>0n?body.intent.settlement.tokenAmount+' DEMOUSD':'Enter a valid positive DEMOUSD amount',
- 'Destination wallet':o.recipient,'Destination network':o.context.token.chain.networkId}}/>
+ 'Destination wallet':o.recipient,'Destination network':o.context.token.chain.networkId,
+ 'Network gas paid by':'Treasury (BESU_GAS)',
+ 'Estimated gas reserve':'Available after Capture private treasury readiness and Prepare private quote and review',
+ 'Actual gas expense':'Available in Blockchain evidence after a verified receipt'}}/>
  <p>This is the full intended token delivery; the fee cap is not deducted from this quantity. Delivery is confirmed only after a successful verified blockchain receipt.</p>
- <p>The simulated USD service fee is quoted during review. Currently, only the source USD principal is debited; the quoted service fee is not additionally collected. Treasury pays network gas separately in BESU_GAS. This instruction does not authorize beneficiary fiat credit.</p></section>
+ <p>The simulated USD service fee is quoted during review. Currently, only the source USD principal is debited; the quoted service fee is not additionally collected. Treasury pays network gas separately in BESU_GAS; it is not deducted from the beneficiary amount or added to the simulated USD debit. The USD fee cap does not cap native gas. This instruction does not authorize beneficiary fiat credit.</p></section>
  <label className="checkbox"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm this exact simulated USD instruction and DEMOUSD quantity, the displayed recipient/network, deadline and fee cap.</label>
  {error&&<p role="alert" className="alert">{error}</p>}<button disabled={!enabled||!confirmed}>{locked?'Retry original Besu instruction':'Create Besu payment intent'}</button>
  </form></Card></>
