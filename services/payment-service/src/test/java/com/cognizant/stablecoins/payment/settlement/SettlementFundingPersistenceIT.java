@@ -45,7 +45,7 @@ class SettlementFundingPersistenceIT {
             if(fail)throw new IllegalStateException("ROLLBACK_PROBE");return receipt;
         });
     }
-    @Test void migrationValidatesAndIsRepeatable(){flyway.validate();assertThat(flyway.info().current().getVersion().toString()).isEqualTo("21");assertThat(flyway.migrate().migrationsExecuted).isZero();}
+    @Test void migrationValidatesAndIsRepeatable(){flyway.validate();assertThat(flyway.info().current().getVersion().toString()).isEqualTo("22");assertThat(flyway.migrate().migrationsExecuted).isZero();}
     @Test void persistedFundingReplaysWithoutSecondDebitOrEvent(){
         var c=seed();var first=fund(c,false);var replay=fund(c,false);
         assertThat(replay.eventId()).isEqualTo(first.eventId());assertThat(replay.balanceAfter()).isEqualByComparingTo("15");

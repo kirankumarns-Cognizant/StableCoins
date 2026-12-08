@@ -86,3 +86,10 @@ scripts/generate-test-wallets/src/**/wallets/*
 # Reproducible isolated Besu setup dependencies.
 !/infrastructure/besu/package.json
 !/infrastructure/besu/package-lock.json
+
+# Reproducible isolated issuer toolchain.
+!/infrastructure/besu/issuer/package.json
+!/infrastructure/besu/issuer/package-lock.json
+
+# Hardhat configuration is source, not generated JavaScript.
+!/infrastructure/besu/issuer/hardhat.config.js

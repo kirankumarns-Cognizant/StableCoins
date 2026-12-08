@@ -42,7 +42,7 @@ export async function loadBesuCreation(get:(path:string)=>Promise<unknown>,custo
 export function newBesuBody(o:BesuCreationOptions,now=Date.now()):BesuCreateBody {
  return {senderAccountId:o.sourceAccountId,beneficiaryId:o.beneficiaryId,amount:'1.00',currency:'USD',
  purpose:'SUPPLIER_INVOICE',requestedRail:'STABLECOIN',intent:{requiredOutcome:'TOKEN_WALLET',
- deliverBy:new Date(now+3600000).toISOString(),maximumFee:o.maximumFeeUsd,feeCurrency:'USD',
+ deliverBy:new Date(now+3600000).toISOString(),maximumFee:units(o.maximumFeeUsd,2)<50n?o.maximumFeeUsd:'0.50',feeCurrency:'USD',
  priority:'LOWEST_COST',allowedAlternatives:[],confirmed:true,
  settlement:{networkId:o.context.token.chain.networkId,tokenContract:o.context.token.contract,tokenAmount:'1.000000'}}}
 }

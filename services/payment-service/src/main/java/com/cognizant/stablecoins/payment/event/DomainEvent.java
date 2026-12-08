@@ -14,6 +14,7 @@ public class DomainEvent<T> {
     private String eventType;
     private String eventVersion;
     private String paymentId;
+    private String operationId;
     private String correlationId;
     private OffsetDateTime timestamp;
     private T payload;
@@ -37,6 +38,9 @@ public class DomainEvent<T> {
     public void setEventType(String eventType) { this.eventType = eventType; }
     public String getEventVersion() { return eventVersion; }
     public void setEventVersion(String eventVersion) { this.eventVersion = eventVersion; }
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public String getOperationId() { return operationId; }
+    public void setOperationId(String operationId) { this.operationId = operationId; }
     public String getPaymentId() { return paymentId; }
     public void setPaymentId(String paymentId) { this.paymentId = paymentId; }
     public String getCorrelationId() { return correlationId; }

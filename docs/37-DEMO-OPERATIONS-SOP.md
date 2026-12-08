@@ -882,3 +882,7 @@ procedure here; do not disguise a future operation as an executed diagnostic.
 ## 12. ADR-017 unsigned recovery validation checkpoint
 
 Owner accepted ADR-017 for implementation on 7 December 2026. The default-off implementation is ready for Docker-capable validation, not live activation. See [the focused Codespaces procedure](../infrastructure/besu/UNSIGNED-RECOVERY.md) for the exact Maven command, required non-skipped PostgreSQL reports, configuration boundary and operator/two-approver UI path. Complete those checks before changing the retained payment. B10-A10/A11 remain open; cancellation must never be represented as token delivery or successful reconciliation.
+
+## Private issuer implementation validation ? 8 December 2026
+
+ADR-018/I01-I09 adds a separate zero-supply IDEMOUSD issuer workflow. Use the [issuer validation and setup guide](../infrastructure/besu/issuer/README.md) for the ordered local/CodeSpaces batch, service ownership, button/role path and retained-obligation states. This code addition does not establish a deployed issuer token or a completed mint. Run the disposable PostgreSQL suites before reviewing retained-chain setup; preserve DEMOUSD, private payment history and the existing public path. Use the issuer resume helper only after its reviewed setup exists; ordinary payment resume does not mount issuer configuration. Current gaps remain in the central backlog.

@@ -464,3 +464,6 @@ end, to preserve working functionality and continue Besu first. Track this as
 E01-E06 in the central backlog. Do not refactor or enable these features during
 Besu work merely because this principle has been recorded. Evaluate any required
 architecture change through the existing ADR process.
+## 23. Additive private issuer lifecycle
+
+Owner-accepted [ADR-018](adr/ADR-018-STABLECOIN-ISSUER-LIFECYCLE.md) authorizes the separate zero-opening-supply IDEMOUSD issuer token and issuer-specific operation/book records. Existing DEMOUSD and public USDC remain unchanged. Issuer-only notifications use the additive issuer-1.0 envelope with operationId and paymentId=null when no payment exists; ordinary payment events still require paymentId. Explicit issuer roles, simulated-fiat labelling, immutable per-asset accounting, durable original-hash observation and local-only default-off activation are mandatory. The [issuer guide](infrastructure/besu/issuer/README.md) distinguishes code validation from deployment and connected acceptance; the central backlog remains authoritative.

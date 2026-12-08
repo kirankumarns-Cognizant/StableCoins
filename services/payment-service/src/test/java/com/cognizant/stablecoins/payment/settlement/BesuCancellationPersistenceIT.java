@@ -101,5 +101,5 @@ class BesuCancellationPersistenceIT {
   assertThat(jdbc.queryForObject("select count(*) from payment_besu_event_replay_audit where request_id=?",Integer.class,f.request().requestId())).isZero();
   assertThat(jdbc.queryForObject("select count(*) from payment_outbox_event where aggregate_id=? and status='FAILED' and retry_count=5",Integer.class,e.instruction().paymentId())).isEqualTo(2);
  }
- @Test void fullPaymentMigrationChainValidates(){flyway.validate();assertThat(flyway.info().current().getVersion().toString()).isEqualTo("21");}
+ @Test void fullPaymentMigrationChainValidates(){flyway.validate();assertThat(flyway.info().current().getVersion().toString()).isEqualTo("22");}
 }

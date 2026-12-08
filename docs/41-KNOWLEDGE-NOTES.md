@@ -55,6 +55,14 @@ Sources: [demo SOP](37-DEMO-OPERATIONS-SOP.md),
 [Besu decision](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md),
 [DEMOUSD source](../infrastructure/besu/contracts/BesuDemoUSD.sol).
 
+### Why does the issuer use a separate zero-supply token, and why plan redemption before deployment?
+
+Learned: 8 December 2026. A prefunded payment token demonstrates moving existing units; starting a separate issuer token at zero makes each supply increase traceable to an authorized deposit-driven issuance without rewriting the payment demo's history. A non-upgradeable contract cannot acquire new functions after deployment, so operation-bound custody and burn capabilities must be designed into its artifact before it is deployed, even when the redemption application workflow is delivered later. Having a burn primitive alone does not establish customer consent, simulated fiat payout or full redemption reconciliation.
+
+Minting credits the customer wallet directly; a later distribution transfer must not be counted as another mint. Accounting first recognizes simulated reserve cash against a pending deposit liability, then reclassifies that liability to outstanding tokens only after verified mint evidence. An expired or uncertain operation retains its obligation until an authorized resolution is evidenced. A balanced journal and a chain receipt serve different purposes; their comparison provides the reconciliation evidence. These controls do not prove real fiat backing or regulated status.
+
+Sources: [accepted issuer decision](../adr/ADR-018-STABLECOIN-ISSUER-LIFECYCLE.md), [issuer token source](../infrastructure/besu/contracts/BesuIssuerUSD.sol), [issuer accounting contract](../services/platform-flow/src/main/java/com/cognizant/stablecoins/flow/IssuerContract.java).
+
 ### Does ERC-20 or a private chain automatically provide a regulated stablecoin lifecycle?
 
 Learned: 27 November 2026.
@@ -1502,3 +1510,81 @@ A common approach uses controlled operations APIs or screens, durable workflow e
 Before an irreversible action, cancellation can release an obligation once the system proves it cannot still execute. After committed steps, recovery usually needs explicit compensating actions rather than deletion of history. An uncertain blockchain submission must first be resolved; retrying it as a new transfer risks duplicate delivery. Compensation itself can fail, so each step needs durable progress, idempotency and a resumable outcome. Simulated fiat restoration must remain labelled simulated and is not a blockchain reversal.
 
 Sources: [AWS transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html), [Microsoft compensating transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction), [Microsoft saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga).
+
+### Is the stablecoin PoC also an RWA tokenization platform?
+
+Date learned: 8 December 2026.
+
+Tokenization represents an asset or a claim through tokens on a programmable platform. A fiat-backed stablecoin can represent a monetary claim, but creating an ERC-20 balance alone does not establish real backing, ownership rights or redemption. Project example: current fixed-supply DEMOUSD is a demonstration token with simulated funding, not a redeemable claim on actual USD. Planned issuer work I01-I09 adds a stablecoin lifecycle with simulated deposits/reserves; it does not establish real asset backing.
+
+Broader RWA use cases include bonds, fund units, invoices, gold and property interests. They require a defined asset and holder entitlement, an authoritative ownership/custody source, issuance/transfer restrictions, asset servicing and redemption, plus reconciliation between chain supply and off-chain records. ERC-20, ERC-721 and ERC-1155 describe token interfaces, not proof that these business obligations are implemented. The correct standard follows the agreed asset and rights model. A payment token can be a settlement leg for an asset purchase without the application implementing the asset leg or delivery-versus-payment.
+
+The existing project scope covers stablecoin payments and planned issuer issuance/redemption. Generic RWA tokenization is not an accepted implementation scope; P02 separately defers the ERC-721/ERC-1155 business-use-case decision. This explanation does not authorize a new asset workflow or contract.
+
+Sources: [BIS tokenisation continuum](https://www.bis.org/publications/bulletin-72-tokenisation-continuum), [BIS monetary-system blueprint](https://www.bis.org/publications/aer-2023/blueprint-future-monetary-system-improving-old-enabling-new), [project backlog I01-I10 and P02](40-IMPLEMENTATION-BACKLOG.md), [ADR-016](../adr/ADR-016-BESU-MULTI-NETWORK-ORCHESTRATION.md).
+
+Follow-up learned: 8 December 2026. Broader asset tokenization needs both a common platform foundation and asset-specific servicing. Reusable payment foundations include authentication, approvals, durable transaction identity, events, immutable accounting and reconciliation. The asset extension needs a registry of asset identity and holder rights, linked documents and custody/ownership evidence, investor eligibility and transfer restrictions, controlled asset-token issuance, dated valuation evidence and asset-specific journals. Existing foundations are reusable code, not proof of completed RWA acceptance. A proposed delivery-versus-payment design exchanges the asset token for the settlement token with consistent completion or neither leg; off-chain payout cannot be assumed atomic with an on-chain transfer.
+
+| Asset example | Additional domain behavior in an illustrative PoC |
+|---|---|
+| Bond | Issuer and instrument terms, principal, coupon schedule, holder entitlement snapshots, interest obligations, maturity redemption and default handling. |
+| Gold | Weight/purity units, allocated-bar or pooled claim model, vault/custodian attestations, outstanding-claim coverage and physical/cash redemption tracking. |
+| Property interest | Property and title references, explicit direct-interest or holding-entity-share rights, ownership restrictions, rent/expense distributions and sale proceeds. A token transfer alone does not establish a land-title change. |
+| Invoice receivable | Seller/debtor and invoice identity, eligibility/acceptance evidence, duplicate-financing checks within the supported registry, assignment, due dates, partial collections, disputes and default. |
+| Fund unit | Fund/share-class terms, dated approved NAV, subscription/redemption cutoffs, units and rounding, fees/distributions, dealing restrictions and investor register reconciliation. |
+
+Token standards follow the rights model. ERC-3643 supplies a permissioned ERC-20-oriented standard worth evaluating for eligible securities designs; it does not supply asset backing or legal compliance by itself. ERC-4626 standardizes vault shares over one underlying ERC-20 asset, not a general off-chain fund-administration or NAV standard. ERC-721 can identify a unique record without making fractional ownership automatic. A narrow illustrative asset lifecycle can simulate custodians, registries, valuations and cashflows while real chain operations remain demonstrable. A complete demonstration for one asset does not establish support for all five. This discussion is conceptual and does not add implementation scope.
+
+Additional sources: [BIS/CPMI tokenisation report](https://www.bis.org/publications/tokenisation-context-money-and-other-assets-concepts-and-implications-central-banks), [ERC-3643](https://eips.ethereum.org/EIPS/eip-3643), [ERC-4626](https://eips.ethereum.org/EIPS/eip-4626).
+
+### What does recovery of an expired, funded but unsigned payment do?
+
+Date learned: 8 December 2026.
+
+A payment may have committed simulated fiat funding and reserved token liquidity without ever signing a blockchain transfer. If its quote and delivery deadline expire, recovery is a separately authorized cancellation of that retained obligation. An operator records the reason and exact execution; two distinct approvers, separate from the requester, authorize recovery. The blockchain owner fences future signing, the ledger appends compensating entries while retaining the original journals, the payment owner restores the exact recorded simulated principal once, and the blockchain owner acknowledges capacity release. The payment becomes CANCELLED with its original history intact. This is not a burn, an on-chain reversal, a real bank refund or successful token delivery. A signed or uncertain transaction requires its own resolution path. The connected demonstration's recovery card and audit history report completion with independent approvals; they do not by themselves establish every outage or crash scenario.
+
+Sources: [accepted ADR-017](../adr/ADR-017-EXPIRED-UNSIGNED-BESU-RECOVERY.md), [recovery procedure](../infrastructure/besu/UNSIGNED-RECOVERY.md), [dated operational evidence](36-POC-ACTIVITY-STATUS.md).
+
+### Which smart contracts are actually written in this application?
+
+Date learned: 8 December 2026.
+
+The authored Solidity source inventory contains one contract: BesuDemoUSD, compiled with Solidity 0.8.30. It extends the imported OpenZeppelin ERC20 implementation, names the token Besu Demo USD (DEMOUSD), uses six decimals and mints a fixed one-million-token opening allocation to a nonzero treasury in its constructor. Standard transfer, allowance and balance operations come from the inherited ERC-20 implementation. There is no public later-mint function, redemption/burn workflow, owner role, pause or wallet allowlist/blocklist in this current contract. The private demonstration transferred existing tokens rather than minting per payment.
+
+OpenZeppelin ERC20 is reused third-party Solidity code, not a second custom business contract authored for the PoC. Public Base Sepolia USDC is an external deployed token used through integration; this repository does not implement Circle's token. Payment approvals, funding simulation, application accounting, recovery and reconciliation reside in Java/Spring services rather than separate smart contracts. Issuer and asset-token contracts discussed in the backlog remain future scope.
+
+Sources: [BesuDemoUSD.sol](../infrastructure/besu/contracts/BesuDemoUSD.sol), [pinned tooling](../infrastructure/besu/README.md), [backlog I01-I09 and P04](40-IMPLEMENTATION-BACKLOG.md).
+
+### Does a private Besu network have an explorer website or login page?
+
+Date learned: 8 December 2026.
+
+Besu is an Ethereum execution client. Its JSON-RPC endpoint is an API, not automatically a browser dashboard or login website. A private blockchain can execute real transactions without publishing them to a public explorer. Viewing them requires an explorer connected to that specific chain or direct read-only JSON-RPC calls. This project's application provides a Blockchain evidence view; its isolated Besu topology has a loopback RPC endpoint and no separately deployed explorer service. A Developer Quickstart explorer shown in Besu documentation is a separate component, not proof that our custom network contains it. Keep the project's Codespaces RPC forwarding private.
+
+A transaction receipt contains execution status, block identity, gas and event logs. For an ERC-20 transfer, the transaction destination is the token contract; the actual token recipient and quantity are decoded from the Transfer event or transaction input. Reading RPC receipt evidence directly is distinct from inspecting an exported application report, although neither operation creates a new transaction.
+
+Sources: [project topology](../infrastructure/besu/compose.yml), [operator RPC guidance](../infrastructure/besu/README.md), [Besu explorer documentation](https://docs.besu-eth.org/private-networks/how-to/monitor/besu-blockchain-explorer), [Ethereum JSON-RPC reference](https://ethereum.org/en/developers/docs/apis/json-rpc/).
+
+Follow-up learned: 8 December 2026. Providing explorer visibility for a private network does not usually mean writing an explorer from scratch. An existing compatible explorer can be privately deployed and connected to that network's RPC endpoint; some products index data into their own database, while the documented Besu Blockchain Explorer reads RPC directly. Its access control and RPC permissions need to match the functions exposed: a development explorer may include validator-management actions as well as viewing. Keep ordinary viewers read-only where supported and administrative actions separately restricted. Public explorer websites do not automatically index a private network. The explorer explains blocks, transactions and logs; application screens explain business intent, approvals, simulated funding and financial journals; node monitoring explains health, peers and consensus. These are complementary views, not substitutes. The existing project's successful transaction would remain visible through an added explorer without submitting it again. This is conceptual guidance, not authorization to deploy an explorer.
+
+### Is the application's blockchain evidence screen sufficient for the private Besu demonstration?
+
+Date learned: 8 December 2026.
+
+Yes, a payment-linked blockchain evidence view can demonstrate the application's private-chain integration when it shows the bound chain/token identity, exact transaction hash, confirmed receipt, block, sender/recipient and token amount, gas/fee evidence and linked accounting/reconciliation. The evidence should be explained as persisted, verified application evidence; refreshing the application does not necessarily mean every field is freshly fetched directly from RPC. Corroborating the same hash, receipt, Transfer log and balances directly against the retained Besu node strengthens the demonstration beyond a screen alone. This project's successful payment has those matching owner-supplied checks.
+
+A general explorer adds arbitrary transaction/address/block lookup and network-wide browsing, but those are not necessary to explain an authorized payment's chain execution. Demo navigation can be Overview -> payment -> Blockchain evidence -> Ledger and reconciliation -> Export evidence. A separate explorer remains an optional visibility enhancement, not a prerequisite for the successful payment demonstration or issuer lifecycle. No explorer implementation was requested by this clarification.
+
+Sources: [payment evidence view](../frontend/src/components/PrivatePaymentViews.tsx), [application evidence assembly](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/PrivateSettlementApplication.java), [Besu receipt owner](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuReceiptService.java). Dated execution evidence is retained in activity history, not repeated in this learning note.
+
+### What does the successful Besu payment screen sequence mean functionally?
+
+Date learned: 8 December 2026.
+
+The payment operator represents the corporate sender and submits intent; the operator identity is not itself the blockchain treasury wallet. The server supplies authorized account, beneficiary, network and policy configuration. A customer fee cap is an editable willingness-to-pay limit, not a gas quote or a market-pricing calculation. The form previously copied the policy ceiling; the requested lower default is a separate local UI change. Private Stage A explicitly selects Besu rather than using automatic network or AI routing. Server-priced quote terms and the separate native gas reserve are produced after fresh treasury observation.
+
+Creation persists the exact instruction and starts simulated compliance. A readiness observation reports current chain identity, token/gas capacity and estimated fees but grants no transfer authority. A prepared immutable review binds the exact quote, instruction and expiry. Accepting the quote records consent to its terms; two independent approvals satisfy the configured policy, but neither action signs a transfer. Explicit execution authorization captures the approved operation; workers validate capacity, reserve it, record simulated funding and establish the required immutable allocation journals before signing.
+
+A saved signature/hash is not a confirmed transfer. Submission broadcasts the authorized transaction; the receipt owner checks canonical block identity, success and the exact token Transfer event. Accounting distinguishes simulated USD movements, DEMOUSD control movements and actual BESU_GAS fees. The payment owner closes settlement only against exact verified evidence and completes reconciliation after a scoped matching report. This produces a traceable corporate instruction-to-chain-to-books explanation while preserving failure and unknown states. A wallet-delivery outcome ends at the beneficiary token wallet and does not authorize fiat payout, minting or redemption.
+
+Sources: [creation form](../frontend/src/components/NewBesuPayment.tsx), [quote terms](../infrastructure/besu/application.cjs), [private settlement application](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/settlement/PrivateSettlementApplication.java), [submission owner](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuSubmissionService.java), [receipt owner](../services/blockchain-service/src/main/java/com/cognizant/stablecoins/blockchain/besu/BesuReceiptService.java), [accounting policy](../adr/ADR-015-PER-ASSET-POC-ACCOUNTING.md). Operational click sequences and dated results belong in the SOP/activity record.

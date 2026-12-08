@@ -1,0 +1,44 @@
+# Explicit issuer overlay only. All retained payment first-submission flags are disabled by setup.cjs.
+services:
+  payment-service:
+    user: "${BESU_LOCAL_UID:?Use issuer setup}:${BESU_LOCAL_GID:?Use issuer setup}"
+    environment:
+      CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties,file:/app/config/issuer.properties
+      BESU_ISSUER_SUBMISSION_ENABLED: "${BESU_ISSUER_SUBMISSION_ENABLED:-false}"
+    volumes:
+      - ${BESU_APPLICATION_PROPERTIES:?}:/app/config/besu.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/issuer.properties:/app/config/issuer.properties:ro
+  compliance-quote-service:
+    user: "${BESU_LOCAL_UID:?Use issuer setup}:${BESU_LOCAL_GID:?Use issuer setup}"
+    environment:
+      CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties,file:/app/config/issuer.properties
+      BESU_ISSUER_SUBMISSION_ENABLED: "${BESU_ISSUER_SUBMISSION_ENABLED:-false}"
+    volumes:
+      - ${BESU_APPLICATION_PROPERTIES:?}:/app/config/besu.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/issuer.properties:/app/config/issuer.properties:ro
+  blockchain-service:
+    user: "${BESU_LOCAL_UID:?Use issuer setup}:${BESU_LOCAL_GID:?Use issuer setup}"
+    environment:
+      CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties,file:/app/config/issuer.properties
+      BESU_ISSUER_SUBMISSION_ENABLED: "${BESU_ISSUER_SUBMISSION_ENABLED:-false}"
+    volumes:
+      - ${BESU_APPLICATION_PROPERTIES:?}:/app/config/besu.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/issuer.properties:/app/config/issuer.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/minter.json:/run/issuer/minter.json:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/minter.password:/run/issuer/minter.password:ro
+  settlement-ledger-service:
+    user: "${BESU_LOCAL_UID:?Use issuer setup}:${BESU_LOCAL_GID:?Use issuer setup}"
+    environment:
+      CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties,file:/app/config/issuer.properties
+      BESU_ISSUER_SUBMISSION_ENABLED: "${BESU_ISSUER_SUBMISSION_ENABLED:-false}"
+    volumes:
+      - ${BESU_APPLICATION_PROPERTIES:?}:/app/config/besu.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/issuer.properties:/app/config/issuer.properties:ro
+  reconciliation-service:
+    user: "${BESU_LOCAL_UID:?Use issuer setup}:${BESU_LOCAL_GID:?Use issuer setup}"
+    environment:
+      CONNECTIONS_CONFIG: file:/app/config/connections.properties,file:/app/config/besu.properties,file:/app/config/issuer.properties
+      BESU_ISSUER_SUBMISSION_ENABLED: "${BESU_ISSUER_SUBMISSION_ENABLED:-false}"
+    volumes:
+      - ${BESU_APPLICATION_PROPERTIES:?}:/app/config/besu.properties:ro
+      - ${BESU_ISSUER_STATE_DIR:?}/issuer.properties:/app/config/issuer.properties:ro
