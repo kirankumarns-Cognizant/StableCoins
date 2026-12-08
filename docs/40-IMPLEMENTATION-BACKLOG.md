@@ -550,3 +550,13 @@ IN PROGRESS. ADR-018 local issuance code now includes the zero-supply restricted
 - **I08-A1 ? IN PROGRESS:** execute the new PostgreSQL intake and ledger atomicity/concurrency/sealing suites without skips, then connected issuer restart/timeout/revert, changed authority, permissioning and current public/payment regression checks. Windows compilation or ephemeral contract tests do not close this gate.
 - **I03-A1 ? IN PROGRESS:** review and validate dedicated encrypted wallets, account permission backups, existing-BESU_GAS allocation, artifact/immutable-code pinning and scoped memberships using the versioned issuer setup procedure. No live setup is implicitly authorized by implementation acceptance.
 - **I05 remains OPEN:** contract custody primitives alone do not deliver redemption consent, two-approver burn orchestration, simulated payout, payable accounting or redemption reconciliation. I10 live providers/institutional custody and P04 broader RWA remain deferred.
+
+
+### B10-FEE-01 - Explicit private-payment fee charging and total debit
+
+OPEN - identified 8 December 2026 from sender-total clarification. Current SettlementFundingService debits sourceUsd only; the quoted simulated USD service fee is not added to the sender debit. Define the fee bearer and whether the fee is collected, then disclose principal, quoted fee, maximum fee cap and exact total debit before approval. Closure requires bound quote/approval terms, sufficient-balance checks for the authorized total, immutable separate fee journals, idempotent charging and defined cancellation/recovery treatment, plus end-to-end evidence. Keep actual treasury BESU_GAS expense separate from simulated USD and preserve historical instructions. This records a gap; it does not authorize charging existing payments or modifying financial records.
+
+
+### B10-DELIVERY-01 - Sender-visible beneficiary delivery
+
+IN PROGRESS - 8 December 2026. Besu creation now labels the token input Beneficiary receives and shows a live intended-delivery summary containing the exact DEMOUSD quantity, authorized destination wallet and network. The form distinguishes the fee cap, current principal-only simulated debit, treasury gas and intended delivery from confirmed receipt. Three new renderer checks pass, including independent source/token amounts, smallest token unit and invalid edits; all 74 frontend tests and the production build pass locally. Close after the updated form is observed in Codespaces with live edits and retained-request replay. B10-FEE-01 fee collection remains separate and OPEN; no backend or historic instruction changes.

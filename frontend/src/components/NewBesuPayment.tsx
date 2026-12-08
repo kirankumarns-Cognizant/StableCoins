@@ -3,7 +3,7 @@ import type {FormEvent} from 'react'
 import {ApiError} from '../lib/api'
 import {besuCreateOperation,newBesuBody,validateBesuBody} from '../lib/besu-creation'
 import type {BesuCreateBody,BesuCreationOptions,BesuCreationState} from '../lib/besu-creation'
-import {clearOperation,pending} from '../lib/safety'
+import {clearOperation,pending,units} from '../lib/safety'
 import {Badge,Card,Fields} from './common'
 
 export function NewBesuPayment({customerId,state,enabled,onCreate}:{
@@ -38,11 +38,16 @@ function BesuForm({customerId,options:o,enabled,onCreate}:{customerId:string;opt
  <Card title="Confirm Besu payment instruction">{locked&&<p className="notice">This original instruction and its Besu-specific idempotency key are retained. Editing is disabled until its outcome is resolved.</p>}
  <form onSubmit={submit}><fieldset disabled={!enabled||locked}><div className="form-grid">
  <label>Source USD amount (simulated)<input required inputMode="decimal" value={body.amount} onChange={e=>change({...body,amount:e.target.value})}/></label>
- <label>Transfer amount (DEMOUSD, up to 6 decimals)<input required inputMode="decimal" value={body.intent.settlement.tokenAmount} onChange={e=>change({...body,intent:{...body.intent,settlement:{...body.intent.settlement,tokenAmount:e.target.value}}})}/></label>
+ <label>Beneficiary receives (DEMOUSD, up to 6 decimals)<input required inputMode="decimal" value={body.intent.settlement.tokenAmount} onChange={e=>change({...body,intent:{...body.intent,settlement:{...body.intent.settlement,tokenAmount:e.target.value}}})}/></label>
  <label>Maximum simulated fee (USD)<input required inputMode="decimal" value={body.intent.maximumFee} onChange={e=>change({...body,intent:{...body.intent,maximumFee:e.target.value}})}/></label>
  <label>Deliver by (UTC, ISO 8601)<input required value={body.intent.deliverBy} onChange={e=>change({...body,intent:{...body.intent,deliverBy:e.target.value}})}/></label>
  <label>Routing priority<select value={body.intent.priority} onChange={e=>change({...body,intent:{...body.intent,priority:e.target.value}})}><option>LOWEST_COST</option><option>MEET_DEADLINE</option></select></label>
  </div></fieldset><p>Wallet delivery is fixed to DEMOUSD on the displayed Besu network. Source USD and token quantity are recorded separately; this does not perform a real currency conversion or mint tokens.</p>
+ <section className="notice" aria-label="Beneficiary delivery summary" aria-live="polite"><h3>Intended beneficiary delivery</h3>
+ <Fields values={{'Beneficiary receives':/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/.test(body.intent.settlement.tokenAmount)&&units(body.intent.settlement.tokenAmount,6)>0n?body.intent.settlement.tokenAmount+' DEMOUSD':'Enter a valid positive DEMOUSD amount',
+ 'Destination wallet':o.recipient,'Destination network':o.context.token.chain.networkId}}/>
+ <p>This is the full intended token delivery; the fee cap is not deducted from this quantity. Delivery is confirmed only after a successful verified blockchain receipt.</p>
+ <p>The simulated USD service fee is quoted during review. Currently, only the source USD principal is debited; the quoted service fee is not additionally collected. Treasury pays network gas separately in BESU_GAS. This instruction does not authorize beneficiary fiat credit.</p></section>
  <label className="checkbox"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm this exact simulated USD instruction and DEMOUSD quantity, the displayed recipient/network, deadline and fee cap.</label>
  {error&&<p role="alert" className="alert">{error}</p>}<button disabled={!enabled||!confirmed}>{locked?'Retry original Besu instruction':'Create Besu payment intent'}</button>
  </form></Card></>
