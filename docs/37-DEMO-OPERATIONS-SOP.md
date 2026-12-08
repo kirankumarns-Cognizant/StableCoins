@@ -886,3 +886,8 @@ Owner accepted ADR-017 for implementation on 7 December 2026. The default-off im
 ## Private issuer implementation validation ? 8 December 2026
 
 ADR-018/I01-I09 adds a separate zero-supply IDEMOUSD issuer workflow. Use the [issuer validation and setup guide](../infrastructure/besu/issuer/README.md) for the ordered local/CodeSpaces batch, service ownership, button/role path and retained-obligation states. This code addition does not establish a deployed issuer token or a completed mint. Run the disposable PostgreSQL suites before reviewing retained-chain setup; preserve DEMOUSD, private payment history and the existing public path. Use the issuer resume helper only after its reviewed setup exists; ordinary payment resume does not mount issuer configuration. Current gaps remain in the central backlog.
+
+
+## Issuer environment preparation across Codespaces and AWS
+
+Use [issuer environment preparation and AWS handover](AWS-ISSUER-ENVIRONMENT-PREPARATION.md) for dedicated wallet roles, explicit mint/supply limits, the versioned local command sequence and the required AWS preparation sequence. Application image deployment alone does not provision issuer identities, permissions or contract state. The existing setup helper is local-only; actual AWS commands and their fresh/retained-state rehearsal remain A03-I1 under A01-A03. Never commit wallet/password files or infer AWS readiness from disposable validation.

@@ -75,6 +75,12 @@ configured; payment roles alone cannot mint or approve issuance.
 
 ## Reviewed setup after validation and owner authorization
 
+For the environment input matrix, exact local command sequence and required AWS
+preparation/acceptance contract, see
+[issuer environment preparation and AWS handover](../../../docs/AWS-ISSUER-ENVIRONMENT-PREPARATION.md).
+The current Compose setup helper is local-only; the AWS equivalent remains
+tracked as A03-I1 and must be implemented/rehearsed before AWS activation.
+
 The commands below change the retained private environment and are a separate,
 explicit setup stage. Do not initialize/reset Besu or replace DEMOUSD. Run each
 step only after the preceding result is confirmed. Secrets stay under ignored,

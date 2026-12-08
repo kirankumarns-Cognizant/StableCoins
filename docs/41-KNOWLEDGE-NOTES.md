@@ -1598,3 +1598,14 @@ Date learned: 8 December 2026. The source amount describes funding, whereas the 
 
 
 Follow-up learned: 8 December 2026. A gas reserve is a pre-execution capacity estimate, not a collected USD service fee or the final gas expense. The canonical receipt supplies actual gas used and effective gas price; their product is the native network expense. For private Besu the treasury pays BESU_GAS separately, and a sender USD fee cap does not impose a native gas limit. Show unavailable estimates as pending until readiness and quote evidence exist; never display a fabricated zero or infer a USD exchange rate. Sources: [private quote and receipt display](../frontend/src/components/PrivatePaymentViews.tsx), [sender summary](../frontend/src/components/NewBesuPayment.tsx).
+
+
+### Why does an issuer deployment need environment preparation in addition to application code?
+
+Date learned: 8 December 2026.
+
+The same source code can run in different environments, but wallet authority, chain identity, deployed contracts, permissions, secret references and customer memberships belong to a specific environment. A repeatable deployment therefore needs both versioned software and an explicit preparation procedure. A normal restart reuses those identities and observes saved transaction hashes; generating new wallets or deploying a fresh token on every restart would lose continuity.
+
+Project example: the local issuer setup can provision five dedicated encrypted wallets with an approved limit of 100 IDEMOUSD per mint and 1000 maximum supply. Those are demonstration parameters, not evidence of real fiat backing. Limits encoded in a non-upgradeable contract cannot be changed by editing an application environment variable. The application limit must stay consistent with the verified contract. AWS needs its own protected secret delivery and durable state integration rather than assuming Codespaces filesystem paths exist in ECS tasks. Runbook/tooling belong in Git; keys, passwords and protected runtime records belong in controlled secret/recovery storage.
+
+Sources: [ADR-018](../adr/ADR-018-STABLECOIN-ISSUER-LIFECYCLE.md), [issuer setup](../infrastructure/besu/issuer/setup.cjs), [environment handover](AWS-ISSUER-ENVIRONMENT-PREPARATION.md), [backup and recovery](BACKUP-AND-RECOVERY.md).
