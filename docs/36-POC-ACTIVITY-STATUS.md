@@ -2183,3 +2183,8 @@ Owner reported four IssuancePersistenceIT errors: issuer_operation referenced a 
 
 
 8 December 2026 fixture validation: Java 21 test-compile for payment-service and settlement-ledger-service plus shared dependencies completed BUILD SUCCESS after adding both customer fixtures. No Docker PostgreSQL execution was possible locally. Owner authorized GitHub main publication of the fixture correction and pending delivery/gas UI changes; the Codespaces validation batch remains the next gate.
+
+
+## Issuer ledger deferred-error assertion correction - 8 December 2026
+
+Owner Codespaces run on the fixture-corrected batch reached settlement-ledger-service with 8 integration cases, one failure, zero errors/skips; reconciliation-service was skipped. PostgreSQL raised ISSUER_JOURNAL_UNBALANCED for the deliberately invalid cross-asset journal, wrapped by Spring as TransactionSystemException: JDBC commit failed. The test incorrectly searched only the outer message. Changed it to assert the PostgreSQL root cause and exact domain code; added post-failure checks that both journal and entries rolled back. Production code, migrations and constraints are unchanged. Local Java 21 test compilation is checked separately; Docker rerun remains required. Next: pull this narrow correction and rerun the issuer validation batch to produce fresh complete report evidence. Do not deploy or mint from the failed batch.

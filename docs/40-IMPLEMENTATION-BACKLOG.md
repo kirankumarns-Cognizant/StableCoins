@@ -566,3 +566,6 @@ IN PROGRESS - 8 December 2026. Besu creation now labels the token input Benefici
 
 
 8 December 2026 I08-A1 Codespaces failure: all four IssuancePersistenceIT cases errored on the issuer_operation customer foreign key because disposable migrations do not create a demo customer. Added explicit payment-owner customer fixtures after migrations in both IssuancePersistenceIT and IssuerLedgerPersistenceIT; the latter had the same missing parent. Production migrations and constraints are unchanged. The owner-reported batch stopped at payment-service, so downstream modules were skipped and no PostgreSQL acceptance is claimed. Docker rerun remains required before closing I08-A1.
+
+
+8 December 2026 I08-A1 deferred constraint assertion follow-up: the next Codespaces run progressed beyond the missing customer fixtures and failed one issuer ledger assertion. The database correctly raised ISSUER_JOURNAL_UNBALANCED at commit, but the test inspected Spring's outer JDBC commit failed message. Correct the assertion to inspect the PostgreSQL root cause and prove rollback of the journal and both asset lines. No production constraint change. Keep I08-A1 IN PROGRESS until the complete disposable issuer batch passes without skips; downstream reconciliation validation was skipped in the supplied failed run.

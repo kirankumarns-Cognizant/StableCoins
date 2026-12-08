@@ -22,7 +22,18 @@ import static org.assertj.core.api.Assertions.*;
  @Test void concurrentDepositPostingCommitsOneBalancedJournal() throws Exception{var i=seed();var pool=Executors.newFixedThreadPool(2);try{Callable<Void> work=()->{tx.executeWithoutResult(t->owner().post(i.operationId()));return null;};var a=pool.submit(work);var b=pool.submit(work);a.get(30,TimeUnit.SECONDS);b.get(30,TimeUnit.SECONDS);}finally{pool.shutdownNow();}var j=new IssuerReads(jdbc).journal(i,"DEPOSIT");assertThat(j.lines()).hasSize(2);assertThat(jdbc.queryForObject("select count(*) from issuer_journal where operation_id=?",Integer.class,i.operationId())).isOne();}
  @Test void postedJournalCannotBeChangedOrHaveNewLinesAppended(){var i=seed();tx.executeWithoutResult(t->owner().post(i.operationId()));var j=new IssuerReads(jdbc).journal(i,"DEPOSIT");assertThatThrownBy(()->jdbc.update("delete from issuer_journal_entry where journal_id=?",j.journalId())).hasMessageContaining("IMMUTABLE");assertThatThrownBy(()->jdbc.update("insert into issuer_journal_entry values(?,3,'EXTRA','USD',1,0)",j.journalId())).hasMessageContaining("SEALED");}
  @Test void interruptedPostingRollsBackEveryLineAndParent(){var i=seed();assertThatThrownBy(()->tx.executeWithoutResult(t->{owner().post(i.operationId());throw new IllegalStateException("FAIL_AFTER_POSTING");})).hasMessage("FAIL_AFTER_POSTING");assertThat(jdbc.queryForObject("select count(*) from issuer_journal where operation_id=?",Integer.class,i.operationId())).isZero();}
- @Test void databaseRejectsJournalThatBalancesOnlyAcrossDifferentAssets(){var i=seed();var id=UUID.randomUUID();assertThatThrownBy(()->tx.executeWithoutResult(t->{jdbc.update("insert into issuer_journal(journal_id,operation_id,customer_id,journal_type,fingerprint,document) values(?,?,?,'DEPOSIT',?,'{}')",id,i.operationId(),i.customerId(),IssuerContract.fingerprint(i));jdbc.update("insert into issuer_journal_entry values(?,1,'A','USD',1,0)",id);jdbc.update("insert into issuer_journal_entry values(?,2,'B','IDEMOUSD',0,1)",id);})).hasMessageContaining("UNBALANCED");}
+ @Test void databaseRejectsJournalThatBalancesOnlyAcrossDifferentAssets(){
+  var i=seed();var id=UUID.randomUUID();
+  // The deferred constraint fails at commit, so Spring wraps the PostgreSQL error.
+  assertThatThrownBy(()->tx.executeWithoutResult(t->{
+   jdbc.update("insert into issuer_journal(journal_id,operation_id,customer_id,journal_type,fingerprint,document) values(?,?,?,'DEPOSIT',?,'{}')",id,i.operationId(),i.customerId(),IssuerContract.fingerprint(i));
+   jdbc.update("insert into issuer_journal_entry values(?,1,'A','USD',1,0)",id);
+   jdbc.update("insert into issuer_journal_entry values(?,2,'B','IDEMOUSD',0,1)",id);
+  })).rootCause().isInstanceOf(org.postgresql.util.PSQLException.class)
+    .hasMessageContaining("ISSUER_JOURNAL_UNBALANCED");
+  assertThat(jdbc.queryForObject("select count(*) from issuer_journal where journal_id=?",Integer.class,id)).isZero();
+  assertThat(jdbc.queryForObject("select count(*) from issuer_journal_entry where journal_id=?",Integer.class,id)).isZero();
+ }
 
  void confirmedMint(IssuerContract.Instruction i){var hash="0x"+IssuerContract.fingerprint(i);var receipt=new IssuerContract.MintReceipt(i,hash,"0x"+"b".repeat(64),10,true,BigInteger.valueOf(50000),BigInteger.valueOf(1000),BigInteger.valueOf(50000000),BigInteger.ZERO,i.tokenUnits(),BigInteger.ZERO,i.tokenUnits(),"QBFT_COMMITTED");tx.executeWithoutResult(t->{
   var scope=i.operationId().toString();jdbc.update("insert into issuer_signer_scope values(?)",scope);
