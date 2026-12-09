@@ -901,3 +901,8 @@ Use [AWS network preparation](AWS-NETWORK-PREPARATION.md) for the separate versi
 ### AWS network: SSM bootstrap version denial
 
 For an ssm:GetParameters denial on /cdk-bootstrap/hnb659fds/version from the CDK CloudFormation execution role, use the scoped repair and status inspection in [AWS network preparation](AWS-NETWORK-PREPARATION.md#bootstrap-version-read-prerequisite-and-recovery), tracked A01-N1-SSM. Pull the published fix, deploy only StableCoinsBootstrapVersionAccess using caller credentials, inspect StableCoinsTestNetwork status and then continue from observed state. Do not delete CDKToolkit or grant broad SSM/administrator access. Existing network and financial state must be preserved.
+
+
+### AWS existing-VPC network path
+
+For owner-created stablecoins-vpc in us-west-2, use the existing-owner-VPC section in [AWS network preparation](AWS-NETWORK-PREPARATION.md), tracked A01-N1-EXISTING. Pull the published code; validate, run network-existing:preflight, synthesize and review/deploy only StableCoinsExistingVpcNetwork. Do not run network:cdk to extend the manual VPC: that older path creates another VPC. Preflight is first-deploy/read-only, not a partial-deployment recovery/reset command. Preserve organization block-ingress, default VPC resources, original failed stack and shared EIPs.

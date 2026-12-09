@@ -1629,3 +1629,12 @@ Date learned: 9 December 2026.
 The signed-in operator authorizes deployment initiation, while CloudFormation may assume a separate execution role to provision resources. That execution role needs each required permission itself; it does not inherit the operator policy. Even a VPC-only template can have a non-network prerequisite: CDK templates can read an SSM bootstrap-version parameter. A suitable correction grants the missing read on the exact parameter to the correct role. It does not imply access to application secrets or require a broad administrator policy. A repair that uses the same broken role can encounter a circular dependency; a small separate stack can use explicitly authorized caller credentials to configure the prerequisite while keeping the ordinary deployment role restricted.
 
 Sources: [CloudFormation service roles](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html), [CDK bootstrap customization](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html), repository network-bootstrap-access-stack.ts.
+
+
+### Does creating a VPC also create the application network?
+
+Date learned: 9 December 2026. A bare VPC provides an address space with default components such as a main route table, security group and network ACL. It does not automatically supply application subnets or internet/NAT gateways. Subnet routing determines connectivity; a name such as private does not make a subnet private. A separate CloudFormation stack can manage new child subnets/routes/gateways while the original VPC remains externally owned. This is distinct from importing ownership of the VPC into CloudFormation; destroying the child stack can remove its networking without deleting the VPC itself.
+
+Organization-managed VPC Block Public Access ingress-only mode permits NAT-initiated outbound connections and return traffic while blocking direct internet ingress. It does not prove that DNS, routes, security groups, service endpoints or application access are configured. DNS resolution and DNS hostnames are separate VPC attributes. An increased Elastic IP quota provides allocation headroom, not a working NAT gateway.
+
+Sources: [VPC basics](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html), [VPC BPA modes](https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html), [VPC DNS attributes](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.html).

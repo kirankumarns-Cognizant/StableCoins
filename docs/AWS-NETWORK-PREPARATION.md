@@ -8,7 +8,9 @@ Target: us-west-2, accepted Fargate/Aurora architecture with Besu EC2 separate.
 Owner supplied successful CDK bootstrapping on 9 December 2026 using the pinned
 CLI 2.1021.0 and initial AmazonVPCFullAccess execution policy. That policy grants
 account-wide VPC administration, not a resource-scoped application deployment role.
-No network/application/Besu deployment has been observed. Existing shared VPCs
+The original stack failed on EIP quota; the owner subsequently created a bare VPC.
+Use the existing-VPC section at the end for the current path. No application/Besu
+deployment has been observed. Existing shared VPCs
 remain unchanged. The operator's identity permissions do not override SCPs.
 
 The owner set USD 2000/month as the maximum test budget. This is a ceiling, not
@@ -177,3 +179,80 @@ Sources: [CDK VPC](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_e
 [VPC pricing](https://aws.amazon.com/vpc/pricing/),
 [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html),
 [issuer environment preparation](AWS-ISSUER-ENVIRONMENT-PREPARATION.md).
+
+## Existing owner-created VPC: current deployment path (9 December 2026)
+
+Use this path instead of the new-VPC commands above. The owner created
+stablecoins-vpc, vpc-0280aee6a1fe315c2, 10.1.0.0/16 in account 640237069320,
+us-west-2. Observed: available, no subnets or attached IGW/NAT; DNS resolution on,
+then hostname enable command succeeded. Effective EIP quota is now six with five
+allocations. Regional block-ingress is managed by an organization declarative
+policy. It permits NAT egress; do not change that policy. Public application
+access remains a later A01 design/acceptance item. No exception is provisioned.
+
+The new network-existing:cdk entry point deploys StableCoinsExistingVpcNetwork.
+It creates children only; it does not import, recreate, rename or take ownership
+of the VPC, main route table, default SG, ACL, DNS or organization settings.
+It is pinned to this observed account/VPC/CIDR. Six /24 ranges are 10.1.0.0/24
+and 10.1.1.0/24 (Public), 10.1.2.0/24 and 10.1.3.0/24 (Application),
+10.1.4.0/24 and 10.1.5.0/24 (Data), across us-west-2a/b. Each has its own
+route table. Public routes use one IGW; both application routes use one NAT
+in AZ a; Data has only local routing. Automatic public IP assignment is off.
+One NAT has an AZ dependency and cross-AZ charges may apply. NAT, its public IPv4,
+and traffic incur charges even without application workloads.
+
+Initial preflight is read-only and fails on wrong identity/CIDR/DNS, existing
+subnets/IGW or exhausted EIP capacity. It is for first creation only; after a
+partial deployment inspect CloudFormation resources instead of trying to empty
+the VPC. Capacity can change between preflight and deployment. CloudFormation
+rollbacks and default ACL/SG behavior do not establish service connectivity.
+The prior StableCoinsTestNetwork ROLLBACK_COMPLETE record is a separate stack;
+do not deploy it again or delete it as part of this path. No dependencies on it
+are created. Inventory/cleanup of its record remains separate A01-N1-EIP work.
+
+Run the following commands one at a time from the dedicated CloudShell checkout,
+after pulling the published revision and verifying the account:
+
+```bash
+cd "$HOME/StableCoins-AWS/infrastructure" && git pull --ff-only origin main && git log -1 --oneline
+```
+
+```bash
+npx tsc --noEmit && npm test -- --runInBand test/network-stack.test.ts test/network-bootstrap-access.test.ts test/existing-vpc-network.test.ts test/existing-vpc-preflight.test.ts
+```
+
+```bash
+npm run network-existing:preflight
+```
+
+```bash
+npm run network-existing:cdk -- synth StableCoinsExistingVpcNetwork -c targetAccount=640237069320 -c existingVpcId=vpc-0280aee6a1fe315c2 -c vpcCidr=10.1.0.0/16 --lookups=false --quiet
+```
+
+```bash
+npm run network-existing:cdk -- diff StableCoinsExistingVpcNetwork -c targetAccount=640237069320 -c existingVpcId=vpc-0280aee6a1fe315c2 -c vpcCidr=10.1.0.0/16 --change-set=false
+```
+
+Expected diff: only the new child-resource stack, six subnets/tables/associations,
+one IGW/attachment, one EIP/NAT, two public and two application default routes.
+There must be no VPC resource, IAM/policy change or modification to shared VPCs.
+After reviewing this diff:
+
+```bash
+npm run network-existing:cdk -- deploy StableCoinsExistingVpcNetwork -c targetAccount=640237069320 -c existingVpcId=vpc-0280aee6a1fe315c2 -c vpcCidr=10.1.0.0/16 --require-approval broadening --outputs-file cdk.existing-network.out/deployment-outputs.json
+```
+
+```bash
+aws cloudformation describe-stacks --region us-west-2 --stack-name StableCoinsExistingVpcNetwork --query 'Stacks[0].{Status:StackStatus,Outputs:Outputs}' --output json
+```
+
+Require CREATE_COMPLETE and route/subnet evidence before application deployment.
+For updates, retain these exact inputs and inspect diff, not the empty-VPC initial
+preflight. Teardown requires reviewing dependent workloads, explicitly disabling
+this child stack's termination protection, and destroying only this stack with
+this entry point. The external VPC is not removed, but child network destruction
+interrupts its dependent workloads. Preserve financial/chain state and shared
+account resources. Existing A01-VAL1/A01-SEC1 test/dependency gaps remain open.
+
+Sources: [VPC BPA modes](https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html),
+[CDK CloudFormation resources](https://docs.aws.amazon.com/cdk/v2/guide/constructs.html).
