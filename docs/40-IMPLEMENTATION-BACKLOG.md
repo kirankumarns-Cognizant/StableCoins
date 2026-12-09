@@ -630,3 +630,8 @@ A01-BUILD1 progress, 9 December 2026: IN PROGRESS. Added an on-demand medium Lin
 
 
 A01-BUILD1-SEC1 progress, 10 December 2026: six supplied finding tables establish identical ten critical/high CVEs and package versions across all six images. Implemented configured-branch runtime package upgrades, fresh uncached base builds and offline pre-push Java 21/non-root/jar/tool smoke checks with package inventory. Local TypeScript and 12 focused tests passed. Keep OPEN: Docker unavailable locally, new remote builds and scans not yet executed; package update availability and branch-specific applicability must be observed, not inferred. No CVE is closed by these code checks.
+
+
+### A01-BUILD1-REG2 - Remove Docker Hub throttling dependency for Java bases
+
+VALIDATION REQUIRED, 10 December 2026. Publish build 44f56f70-2171-4330-b2eb-1c1eabaa2587 passed tests but failed at the first base metadata pull with Docker Hub 429. Six Dockerfiles now reference Docker's verified ECR Public Temurin Java 21 Alpine repository. Both exact tags expose linux/amd64 manifests; local TypeScript and 12 focused tests passed. Close with successful CodeBuild pulls/builds/smoke checks and six published revision digests. A01-BUILD1-SEC1 remains OPEN until fresh scans and findings assessment; no package fix was exercised by the failed run.

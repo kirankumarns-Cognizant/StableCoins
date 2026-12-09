@@ -926,3 +926,8 @@ Use [managed backend build preparation](AWS-BACKEND-BUILD-PREPARATION.md), track
 ### Shared backend image package refresh
 
 For A01-BUILD1-SEC1 follow the package-refresh section in [managed backend builds](AWS-BACKEND-BUILD-PREPARATION.md). Use a new full Git revision in the existing CodeBuild validation/publish path; no stack redeployment is required. Require logged Alpine/package inventory and pre-push smoke success, then assess all six fresh ECR scans before runtime deployment. Existing immutable tags remain evidence and must not be replaced.
+
+
+### Docker Hub throttling during managed image builds
+
+For A01-BUILD1-REG2 follow the Docker Hub pull-throttling section in [managed backend builds](AWS-BACKEND-BUILD-PREPARATION.md). Pull the published Dockerfile registry change and use the existing exact-revision validation/publish path. Do not introduce shared Docker Hub credentials, remove package updates, overwrite old tags or broaden IAM to resolve this failure. Actual public ECR pulls, runtime checks and fresh scan findings remain required.

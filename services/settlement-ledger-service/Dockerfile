@@ -4,7 +4,7 @@
 #
 # Java 21 — approved architecture (AGENTS.md, CLAUDE.md).
 
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
 COPY mvnw ./
@@ -32,7 +32,7 @@ COPY settlement-ledger-service/src ./settlement-ledger-service/src
 RUN ./mvnw clean package -pl settlement-ledger-service -am \
         -DskipTests --no-transfer-progress
 
-FROM eclipse-temurin:21-jre-alpine
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jre-alpine
 # Refresh installed packages from this Alpine release before dropping privileges.
 RUN apk upgrade --no-cache
 WORKDIR /app

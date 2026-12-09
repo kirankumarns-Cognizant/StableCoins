@@ -1668,3 +1668,12 @@ Sources: [CodeBuild service roles](https://docs.aws.amazon.com/codebuild/latest/
 Learned: 10 December 2026. Pulling a newer base image refreshes the starting filesystem; package upgrades obtain updates available within its configured distribution release. Bypassing Docker's build cache ensures the upgrade command executes again. These actions do not guarantee a fix exists for every finding. Record the resulting distribution release and installed versions, then scan the produced digest. Preserve older immutable revision tags as evidence and publish changed source under a new revision. Using mutable upstream tags/package repositories also means a Git revision is not a promise of identical image bytes on every rebuild.
 
 Sources: [Docker build reference](https://docs.docker.com/reference/cli/docker/buildx/build/); services/payment-service/Dockerfile; infrastructure/scripts/backend-images.cjs; [Alpine branch-specific package fix example](https://security.alpinelinux.org/vuln/CVE-2026-140044).
+
+
+## Why can an image build fail with HTTP 429 after all tests pass?
+
+Learned: 10 December 2026. Tests and image packaging are separate steps. A Docker build must obtain its base images from a registry. HTTP 429 means the registry is throttling requests; it can prevent base metadata downloads before Docker runs any application build or package-update command. A successful Maven reactor therefore can coexist with a failed container build.
+
+An alternative is an official publisher's verified repository on another registry. Verify the publisher, exact tags and required platform rather than choosing an arbitrary mirror. This changes where base images are obtained; it does not prove vulnerability remediation. Build, runtime checks and scans must still execute against the resulting image digest.
+
+Sources: [AWS CodeBuild pull-throttling guidance](https://www.repost.aws/knowledge-center/codebuild-docker-pull-image-error); [Docker verified ECR Public Temurin repository](https://gallery.ecr.aws/docker/library/eclipse-temurin); owner-supplied failed CodeBuild log (10 December 2026).

@@ -6,7 +6,7 @@
 # Private keys must NEVER be baked into this image (AGENTS.md §10).
 # Local signing inputs are supplied at runtime; AWS Secrets Manager/KMS integration is a separate gate.
 
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
 COPY mvnw ./
@@ -34,7 +34,7 @@ COPY blockchain-service/src ./blockchain-service/src
 RUN ./mvnw clean package -pl blockchain-service -am \
         -DskipTests --no-transfer-progress
 
-FROM eclipse-temurin:21-jre-alpine
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jre-alpine
 # Refresh installed packages from this Alpine release before dropping privileges.
 RUN apk upgrade --no-cache
 WORKDIR /app

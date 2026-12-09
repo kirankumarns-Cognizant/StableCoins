@@ -5,7 +5,7 @@
 # Java 21 — approved architecture (AGENTS.md, CLAUDE.md).
 # visa-simulator is INTERNAL VPC only — not exposed through API Gateway (ADR-009).
 
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
 COPY mvnw ./
@@ -33,7 +33,7 @@ COPY visa-simulator/src ./visa-simulator/src
 RUN ./mvnw clean package -pl visa-simulator -am \
         -DskipTests --no-transfer-progress
 
-FROM eclipse-temurin:21-jre-alpine
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jre-alpine
 # Refresh installed packages from this Alpine release before dropping privileges.
 RUN apk upgrade --no-cache
 WORKDIR /app

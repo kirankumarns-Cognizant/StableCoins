@@ -6,7 +6,7 @@
 # Do NOT change to Java 17 or Java 25.
 
 # ── Stage 1: build ────────────────────────────────────────────────────────────
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
 # Copy Maven wrapper first so dependency layer is cached independently of source
@@ -38,7 +38,7 @@ RUN ./mvnw clean package -pl payment-service -am \
         -DskipTests --no-transfer-progress
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────
-FROM eclipse-temurin:21-jre-alpine
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jre-alpine
 # Refresh installed packages from this Alpine release before dropping privileges.
 RUN apk upgrade --no-cache
 WORKDIR /app
