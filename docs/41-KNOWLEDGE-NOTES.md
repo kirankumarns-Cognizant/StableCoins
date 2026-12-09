@@ -1661,3 +1661,10 @@ Date learned: 9 December 2026. A managed build needs source access, permission t
 A validation-only build can check source and tests before a separate image-publication run. Publishing several images is not atomic: if later packaging fails, earlier immutable tags can remain. Observing and reusing their digests makes retries explicit without overwriting artifacts. A source commit identifies application code; mutable build/base images mean it does not alone prove byte-identical rebuilds. Image digests record what will actually be deployed.
 
 Sources: [CodeBuild service roles](https://docs.aws.amazon.com/codebuild/latest/userguide/setting-up-service-role.html), [ECR identity policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/security_iam_id-based-policy-examples.html), [buildspec reference](https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html).
+
+
+## Why does a security rebuild need both fresh packages and a new image digest?
+
+Learned: 10 December 2026. Pulling a newer base image refreshes the starting filesystem; package upgrades obtain updates available within its configured distribution release. Bypassing Docker's build cache ensures the upgrade command executes again. These actions do not guarantee a fix exists for every finding. Record the resulting distribution release and installed versions, then scan the produced digest. Preserve older immutable revision tags as evidence and publish changed source under a new revision. Using mutable upstream tags/package repositories also means a Git revision is not a promise of identical image bytes on every rebuild.
+
+Sources: [Docker build reference](https://docs.docker.com/reference/cli/docker/buildx/build/); services/payment-service/Dockerfile; infrastructure/scripts/backend-images.cjs; [Alpine branch-specific package fix example](https://security.alpinelinux.org/vuln/CVE-2026-140044).

@@ -33,6 +33,8 @@ RUN ./mvnw clean package -pl compliance-quote-service -am \
         -DskipTests --no-transfer-progress
 
 FROM eclipse-temurin:21-jre-alpine
+# Refresh installed packages from this Alpine release before dropping privileges.
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

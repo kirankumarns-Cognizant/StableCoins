@@ -162,3 +162,12 @@ Sources: [GitHub connections for CodeBuild](https://docs.aws.amazon.com/codebuil
 [per-project source authentication](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-sourceauth.html),
 [build compute](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html),
 [buildspec reference](https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html).
+
+
+## Package refresh and runtime evidence (A01-BUILD1-SEC1)
+
+The first six published images reported identical critical/high OS-package findings. New image builds use Docker --pull and --no-cache. Each Java 21 Alpine runtime upgrades installed packages using its configured release repositories before switching to appuser; no edge repository or distribution migration is introduced. Updates are candidates for remediation, not evidence that every CVE is fixed. Available package fixes depend on the base release and repository state.
+
+Before pushing a new image, the builder runs an offline, read-only smoke check without application startup or credentials: non-root UID, readable application jar, wget availability and Java specification version 21. It logs the Alpine release, complete installed package versions and Java version. Failure stops publication. This does not replace application health, PostgreSQL or chain acceptance. Existing immutable tags are reused, so testing this change requires a new Git revision tag.
+
+Pull the published revision in CloudShell, then run validation and publish modes in the existing CodeBuild project at that exact full revision. No CDK redeployment or additional IAM permissions are needed. Inspect all six resulting digests and fresh ECR findings; compare advisory applicability with the logged Alpine release/package inventory. Never overwrite/delete the earlier immutable tags, suppress findings merely because scans completed, or claim resolution before rescanning. Mutable upstream tags and package repositories mean source revision alone does not guarantee byte-for-byte reproducibility; preserve the observed image digest and package evidence.

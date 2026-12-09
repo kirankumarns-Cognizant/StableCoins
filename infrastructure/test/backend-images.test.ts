@@ -5,7 +5,7 @@ import * as vm from 'node:vm';
 const revision = 'a'.repeat(40), digest = 'sha256:' + 'b'.repeat(64);
 const env = { EXPECTED_SOURCE_REVISION: revision, CODEBUILD_RESOLVED_SOURCE_VERSION: revision,
   BUILD_MODE: 'publish', AWS_REGION: 'us-west-2' };
-function harness(options: { existing?: boolean; buildFails?: boolean; denied?: boolean; account?: string } = {}) {
+function harness(options: { existing?: boolean; buildFails?: boolean; smokeFails?: boolean; denied?: boolean; account?: string } = {}) {
   const calls: { command: string; args: string[]; opts: any }[] = [], output: string[] = [], cleanup: string[] = [];
   const published = new Set<string>();
   const moduleMock = { exports: {} as any };
@@ -31,6 +31,7 @@ function harness(options: { existing?: boolean; buildFails?: boolean; denied?: b
       throw Object.assign(Error('absent'), { status: 254, stderr: 'ImageNotFoundException' });
     }
     if (command === 'docker' && args[0] === 'build' && options.buildFails) throw Error('BUILD_FAILED');
+    if (command === 'docker' && args[0] === 'run' && options.smokeFails) throw Error('SMOKE_FAILED');
     if (command === 'docker' && args[0] === 'push') published.add(args[1].split('.com/')[1].split(':')[0]);
     return '';
   }
@@ -68,6 +69,14 @@ test('publishes six revision-tagged images, observes digests and protects authen
   const builds = h.calls.filter(c => c.command === 'docker' && c.args[0] === 'build');
   const pushes = h.calls.filter(c => c.command === 'docker' && c.args[0] === 'push');
   expect(builds).toHaveLength(6);
+  expect(builds.every(c => c.args.includes('--pull') && c.args.includes('--no-cache'))).toBe(true);
+  const smokeChecks = h.calls.filter(c => c.command === 'docker' && c.args[0] === 'run');
+  expect(smokeChecks).toHaveLength(6);
+  for (const check of smokeChecks) {
+    expect(check.args).toEqual(expect.arrayContaining(['--network', 'none', '--read-only', '--cap-drop', 'ALL']));
+    const image = check.args[check.args.indexOf('sh') + 1];
+    expect(h.calls.indexOf(check)).toBeLessThan(h.calls.findIndex(c => c.command === 'docker' && c.args[0] === 'push' && c.args[1] === image));
+  }
   expect(pushes).toHaveLength(6);
   expect(pushes.every(c => c.args[1].endsWith(':' + revision))).toBe(true);
   const login = h.calls.find(c => c.command === 'docker' && c.args[0] === 'login')!;
@@ -86,7 +95,7 @@ test('retry reuses observed immutable digests instead of replacing existing imag
   expect(h.calls.filter(c => c.command === 'docker' && ['build', 'push'].includes(c.args[0]))).toHaveLength(0);
 });
 
-test.each([{ buildFails: true }, { denied: true }])('failures stop publication and clean only temporary authentication', options => {
+test.each([{ buildFails: true }, { smokeFails: true }, { denied: true }])('failures stop publication and clean only temporary authentication', options => {
   const h = harness(options);
   expect(() => h.api.buildImages(env, h.execute, () => {})).toThrow();
   expect(h.calls.some(c => c.command === 'docker' && c.args[0] === 'push')).toBe(false);

@@ -57,8 +57,16 @@ function buildImages(env = process.env, execute = run, emit = console.log) {
       const reused = digest !== null;
       const image = `${REGISTRY}/stablecoins-test/${service}:${revision}`;
       if (!reused) {
-        execute('docker', ['build', '--platform', 'linux/amd64', '-f', `services/${service}/Dockerfile`,
+        execute('docker', ['build', '--pull', '--no-cache', '--platform', 'linux/amd64', '-f', `services/${service}/Dockerfile`,
           '--label', `org.opencontainers.image.revision=${revision}`, '-t', image, 'services'],
+        { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
+        // Offline runtime smoke check; no application startup, credentials or network access.
+        // Record the actual distro/package inventory for branch-specific scan assessment.
+        execute('docker', ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+          '--security-opt', 'no-new-privileges', '--entrypoint', 'sh', image, '-ec',
+          'test "$(id -u)" -ne 0; test -r /app/app.jar; command -v wget; ' +
+          'java -XshowSettings:properties -version 2>&1 | grep -Eq "java.specification.version = 21$"; ' +
+          'cat /etc/alpine-release; apk info -v; java -version'],
         { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
         execute('docker', ['push', image], { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
         digest = digestFor(service);

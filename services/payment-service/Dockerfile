@@ -39,6 +39,8 @@ RUN ./mvnw clean package -pl payment-service -am \
 
 # ── Stage 2: runtime ──────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
+# Refresh installed packages from this Alpine release before dropping privileges.
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 # Non-root user — containers must not run as root

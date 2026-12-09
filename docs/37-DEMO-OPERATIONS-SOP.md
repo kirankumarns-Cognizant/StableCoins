@@ -921,3 +921,8 @@ Use [source connection preparation](AWS-SOURCE-CONNECTION-PREPARATION.md), track
 ### AWS managed backend builds
 
 Use [managed backend build preparation](AWS-BACKEND-BUILD-PREPARATION.md), tracked A01-BUILD1/A03. Explain completed/current/next steps and issue commands one at a time. Pull published code and use home TMPDIR for CloudShell bootstrap checks; review/deploy only StableCoinsBackendBuild with its documented scoped IAM. Deployment starts no build. Run validation-only on an exact reviewed full Git revision first, then explicit publish mode. CodeBuild performs the configured infrastructure and Java test gates; Docker packaging and image pushes run there rather than on the full CloudShell root filesystem. Preserve existing connections, source credentials, projects and registry tags. Require actual resolved source/tests/digests and findings evidence before runtime deployment.
+
+
+### Shared backend image package refresh
+
+For A01-BUILD1-SEC1 follow the package-refresh section in [managed backend builds](AWS-BACKEND-BUILD-PREPARATION.md). Use a new full Git revision in the existing CodeBuild validation/publish path; no stack redeployment is required. Require logged Alpine/package inventory and pre-push smoke success, then assess all six fresh ECR scans before runtime deployment. Existing immutable tags remain evidence and must not be replaced.
