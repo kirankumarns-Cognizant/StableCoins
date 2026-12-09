@@ -17,3 +17,10 @@ cdk.existing-network.out/
 cdk.registry.out/
 
 cdk.source.out/
+
+cdk.backend-build.out/
+
+# Versioned build instructions; other build outputs stay ignored.
+!build/
+build/*
+!build/backend.yml

@@ -15,7 +15,8 @@
     "network-existing:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/existing-vpc-network.ts\" --output cdk.existing-network.out",
     "network-existing:preflight": "node scripts/existing-vpc-preflight.cjs",
     "registry:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/container-registry.ts\" --output cdk.registry.out",
-    "source:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/source-connection.ts\" --output cdk.source.out"
+    "source:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/source-connection.ts\" --output cdk.source.out",
+    "backend-build:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/backend-build.ts\" --output cdk.backend-build.out"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

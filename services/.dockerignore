@@ -1,0 +1,11 @@
+**/target
+**/node_modules
+**/.git
+**/.local
+**/.env
+**/.env.*
+**/.aws
+**/.codex
+**/.idea
+**/.vscode
+**/*.log

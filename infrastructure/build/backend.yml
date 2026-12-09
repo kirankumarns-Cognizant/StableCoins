@@ -1,0 +1,22 @@
+version: 0.2
+env:
+  shell: bash
+phases:
+  install:
+    on-failure: ABORT
+    runtime-versions:
+      nodejs: 22
+      java: corretto21
+    commands:
+      - node infrastructure/scripts/backend-images.cjs verify-source
+      - cd "$CODEBUILD_SRC_DIR/infrastructure" && npm ci
+  pre_build:
+    on-failure: ABORT
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/infrastructure" && npx tsc --noEmit
+      - cd "$CODEBUILD_SRC_DIR/infrastructure" && npm test -- --runInBand test/backend-build.test.ts test/backend-images.test.ts test/source-connection.test.ts test/container-registry.test.ts test/network-stack.test.ts test/network-bootstrap-access.test.ts test/existing-vpc-network.test.ts test/existing-vpc-preflight.test.ts
+      - cd "$CODEBUILD_SRC_DIR/services" && bash ./mvnw -B --no-transfer-progress test
+  build:
+    on-failure: ABORT
+    commands:
+      - cd "$CODEBUILD_SRC_DIR" && node infrastructure/scripts/backend-images.cjs "$BUILD_MODE"
