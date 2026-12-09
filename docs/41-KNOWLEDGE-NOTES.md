@@ -1638,3 +1638,10 @@ Date learned: 9 December 2026. A bare VPC provides an address space with default
 Organization-managed VPC Block Public Access ingress-only mode permits NAT-initiated outbound connections and return traffic while blocking direct internet ingress. It does not prove that DNS, routes, security groups, service endpoints or application access are configured. DNS resolution and DNS hostnames are separate VPC attributes. An increased Elastic IP quota provides allocation headroom, not a working NAT gateway.
 
 Sources: [VPC basics](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html), [VPC BPA modes](https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html), [VPC DNS attributes](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.html).
+
+
+### What does a container registry do in an AWS deployment?
+
+Date learned: 9 December 2026. Docker builds an application image; a private ECR repository stores the image for a runtime such as ECS Fargate to pull. Creating a repository does not build an image or start the application. Separate repositories preserve service ownership. An immutable tag prevents replacing the artifact behind that tag; an image digest identifies its content and supports reproducible deployment. Scanning can report known vulnerabilities after upload but is not a security guarantee or a substitute for tests. Retaining a repository preserves artifacts when its infrastructure stack is removed; storage continues to need cost and lifecycle management. Runtime roles and network access are separate from image storage.
+
+Sources: [ECR repositories](https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html), [immutable image tags](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html), [ECR image scanning](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html).

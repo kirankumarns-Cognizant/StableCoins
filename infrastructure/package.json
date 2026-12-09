@@ -13,7 +13,8 @@
     "network-access:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/network-bootstrap-access.ts\" --output cdk.network-access.out",
     "backup:synth": "cdk synth StableCoinsRecovery --app \"npx ts-node --prefer-ts-exts bin/backup.ts\" --output cdk.backup.out",
     "network-existing:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/existing-vpc-network.ts\" --output cdk.existing-network.out",
-    "network-existing:preflight": "node scripts/existing-vpc-preflight.cjs"
+    "network-existing:preflight": "node scripts/existing-vpc-preflight.cjs",
+    "registry:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/container-registry.ts\" --output cdk.registry.out"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

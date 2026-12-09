@@ -906,3 +906,8 @@ For an ssm:GetParameters denial on /cdk-bootstrap/hnb659fds/version from the CDK
 ### AWS existing-VPC network path
 
 For owner-created stablecoins-vpc in us-west-2, use the existing-owner-VPC section in [AWS network preparation](AWS-NETWORK-PREPARATION.md), tracked A01-N1-EXISTING. Pull the published code; validate, run network-existing:preflight, synthesize and review/deploy only StableCoinsExistingVpcNetwork. Do not run network:cdk to extend the manual VPC: that older path creates another VPC. Preflight is first-deploy/read-only, not a partial-deployment recovery/reset command. Preserve organization block-ingress, default VPC resources, original failed stack and shared EIPs.
+
+
+### AWS private backend image registry
+
+After network topology/NAT acceptance, use [AWS container registry preparation](AWS-CONTAINER-REGISTRY-PREPARATION.md), tracked A01-REG1. Pull published code, validate, verify account 640237069320, synth/diff/deploy only StableCoinsTestRegistry in us-west-2. Uses current caller credentials; do not broaden the VPC-only bootstrap role. Expected resources are six private retained ECR repositories, without IAM grants or runtime deployment. Inspect build disk/memory before any build batch; preserve unrelated repositories/images and never infer Besu/application readiness from empty ECR storage.

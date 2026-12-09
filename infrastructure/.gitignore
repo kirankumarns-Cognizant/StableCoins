@@ -13,3 +13,5 @@ cdk.network.out/
 cdk.network-access.out/
 
 cdk.existing-network.out/
+
+cdk.registry.out/
