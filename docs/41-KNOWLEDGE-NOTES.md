@@ -1686,3 +1686,18 @@ Learned: 10 December 2026. An ECS cluster is a logical grouping for container ta
 A regional vCPU quota is a ceiling, not capacity reserved for the project, measured current usage or an automatic bill. Project example: stablecoins-testing-cluster is the owner-selected grouping; the existing agentic-testing-cluster remains another project's resource. Container Insights is a separately configurable monitoring feature; workload logs and alarms need their own runtime setup.
 
 Sources: [ECS clusters](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html); [CloudFormation cluster resource](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ecs-cluster.html); [ADR-006](../adr/ADR-006-FARGATE.md).
+
+
+## Does Aurora Serverless scaling to zero stop all database costs?
+
+Learned: 10 December 2026. A supported Aurora Serverless v2 engine can pause compute after an idle interval when its minimum is zero. It resumes when needed, adding connection latency. Open connections, including idle application pools, can prevent a pause. A maximum ACU setting limits instance compute capacity; it is not a currency budget or a cap on storage, I/O, backups, logs and secret-management costs. A single writer also does not provide a reader failover target merely because its subnet group spans two zones.
+
+Project configuration example: one private writer with minimum 0, maximum 2 ACU and 900-second idle pause. This is a versioned configuration candidate, not observed AWS runtime behavior. Later pool/startup/retry tests must account for pause/resume.
+
+Sources: [Aurora auto-pause](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html); infrastructure/lib/aurora-stack.ts.
+
+## Why keep a database administrator secret separate from service credentials?
+
+Learned: 10 December 2026. RDS can generate and rotate its master password through Secrets Manager, encrypted with KMS, so the value need not appear in deployment code. A secret ARN is a reference, not the password. Administrative credentials support controlled provisioning; application access should have reviewed database privileges and scoped secret delivery. A database security group governs network reachability, TLS protects transport, and database grants govern data operations: none replaces the others. Provisioning a private encrypted database alone therefore does not prove a service can connect or that accounting/migrations are correct.
+
+Sources: [RDS-managed credentials](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-secrets-manager.html); [ADR-007](../adr/ADR-007-SHARED-SCHEMA-LOGICAL-OWNERSHIP.md); docs/AWS-AURORA-PREPARATION.md.

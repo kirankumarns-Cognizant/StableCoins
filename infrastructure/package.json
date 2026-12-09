@@ -17,7 +17,8 @@
     "registry:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/container-registry.ts\" --output cdk.registry.out",
     "source:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/source-connection.ts\" --output cdk.source.out",
     "backend-build:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/backend-build.ts\" --output cdk.backend-build.out",
-    "cluster:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/ecs-cluster.ts\" --output cdk.cluster.out"
+    "cluster:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/ecs-cluster.ts\" --output cdk.cluster.out",
+    "database:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/aurora.ts\" --output cdk.database.out"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

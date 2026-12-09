@@ -936,3 +936,8 @@ For A01-BUILD1-REG2 follow the Docker Hub pull-throttling section in [managed ba
 ### Dedicated StableCoins ECS cluster
 
 Use [ECS cluster preparation](AWS-ECS-CLUSTER-PREPARATION.md), tracked A01-ECS1. Owner-selected name is stablecoins-testing-cluster; preserve agentic-testing-cluster. Pull published code, validate the exact revision in CodeBuild, review/deploy only StableCoinsTestCluster from CloudShell with home TMPDIR, then verify ACTIVE/FARGATE and zero tasks/services. The cluster is a logical foundation, not VPC-attached running services; no additional image publication is needed for this infrastructure-only change. Keep existing accepted image digests; later service networking, credentials, Aurora and Besu preparation stay A01-A03.
+
+
+### Private Aurora database foundation
+
+Use [Aurora preparation](AWS-AURORA-PREPARATION.md), tracked A01-DB1/A03. Preserve existing databases and the accepted image digests. Pull versioned code, validate the exact revision in CodeBuild (no image rebuild), recheck data subnets/routes, synth/diff/review the six resources and deploy only StableCoinsTestDatabase using authorized caller credentials. RDS manages the admin password; never print/commit secret values or inject the admin credential into every service. This step intentionally has no client ingress. Observe actual private writer/encryption/scaling/backup/protection/secret metadata before closure; later service-specific networking/users/migrations/restore acceptance remains separate.

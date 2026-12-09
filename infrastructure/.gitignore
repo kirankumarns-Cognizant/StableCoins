@@ -26,3 +26,5 @@ build/*
 !build/backend.yml
 
 cdk.cluster.out/
+
+cdk.database.out/
