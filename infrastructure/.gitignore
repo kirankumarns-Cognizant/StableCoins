@@ -10,3 +10,4 @@ cdk.out
 # Account-specific synthesized recovery templates
 cdk.backup.out/
 cdk.network.out/
+cdk.network-access.out/

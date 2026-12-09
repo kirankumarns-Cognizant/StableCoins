@@ -1620,3 +1620,12 @@ An IAM permission check establishes whether a specific API request is technicall
 Cost budget notifications track actual or forecasted spend; they are not a hard cap and may be delayed. Account-wide budgets include unrelated workloads, whereas project filters depend on activated allocation tags and tagged resources. A project budget ceiling therefore still needs sizing, ownership and operating/teardown procedures.
 
 Sources: [EC2 dry run](https://docs.aws.amazon.com/cli/latest/reference/ec2/create-vpc.html), [CDK bootstrap policy](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html), [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html).
+
+
+### Why can an AWS deployment fail when the signed-in user has permission?
+
+Date learned: 9 December 2026.
+
+The signed-in operator authorizes deployment initiation, while CloudFormation may assume a separate execution role to provision resources. That execution role needs each required permission itself; it does not inherit the operator policy. Even a VPC-only template can have a non-network prerequisite: CDK templates can read an SSM bootstrap-version parameter. A suitable correction grants the missing read on the exact parameter to the correct role. It does not imply access to application secrets or require a broad administrator policy. A repair that uses the same broken role can encounter a circular dependency; a small separate stack can use explicitly authorized caller credentials to configure the prerequisite while keeping the ordinary deployment role restricted.
+
+Sources: [CloudFormation service roles](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html), [CDK bootstrap customization](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html), repository network-bootstrap-access-stack.ts.

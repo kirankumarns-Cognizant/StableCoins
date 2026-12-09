@@ -896,3 +896,8 @@ Use [issuer environment preparation and AWS handover](AWS-ISSUER-ENVIRONMENT-PRE
 ## AWS dedicated test network - A01-N1
 
 Use [AWS network preparation](AWS-NETWORK-PREPARATION.md) for the separate versioned CDK entry point, explicit NAT choice, published Git revision, CloudShell pull/validation/diff/deployment procedure and teardown boundary. CDKToolkit bootstrap is deployment support only. Account-wide billing controls belong to the managed-account team; the owner authorized isolated project deployment under delegated access. Existing shared VPCs and retained Codespaces financial/chain state remain unchanged. Full application and issuer AWS readiness stay under A01-A03/A03-I1; do not invoke local issuer helpers in AWS tasks.
+
+
+### AWS network: SSM bootstrap version denial
+
+For an ssm:GetParameters denial on /cdk-bootstrap/hnb659fds/version from the CDK CloudFormation execution role, use the scoped repair and status inspection in [AWS network preparation](AWS-NETWORK-PREPARATION.md#bootstrap-version-read-prerequisite-and-recovery), tracked A01-N1-SSM. Pull the published fix, deploy only StableCoinsBootstrapVersionAccess using caller credentials, inspect StableCoinsTestNetwork status and then continue from observed state. Do not delete CDKToolkit or grant broad SSM/administrator access. Existing network and financial state must be preserved.

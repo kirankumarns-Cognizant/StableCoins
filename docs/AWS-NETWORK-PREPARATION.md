@@ -19,6 +19,59 @@ for this network stage. Budget notifications are delayed and are not a hard
 spending cap. An account-wide budget includes existing workloads; project-specific
 tracking requires activated cost allocation tags and tagged billable resources.
 
+## Bootstrap version read prerequisite and recovery
+
+The first live network deployment on 9 December 2026 failed while CloudFormation
+was creating the change set: the bootstrap execution role had AmazonVPCFullAccess
+but lacked ssm:GetParameters on /cdk-bootstrap/hnb659fds/version. Successful
+bootstrapping and operator access do not prove that the execution role has every
+template prerequisite. Do not delete CDKToolkit or grant broad administrator/SSM
+access to work around this failure.
+
+The separate StableCoinsBootstrapVersionAccess CDK stack attaches the inline
+StableCoinsBootstrapVersionRead policy to the standard hnb659fds CloudFormation
+execution role in the selected account/us-west-2. It grants only ssm:GetParameter
+and ssm:GetParameters on that one bootstrap-version parameter. It does not change
+the VPC policy, other roles, secret parameters or the network template. Its
+CliCredentialsStackSynthesizer uses caller credentials and existing bootstrap
+artifact storage, without assuming the broken role or adding a bootstrap-version
+parameter dependency, so it can repair the missing prerequisite.
+
+Pull the published fix and run from infrastructure in the dedicated CloudShell
+checkout. Use the verified account as targetAccount; do not use placeholder IDs.
+
+```bash
+git pull --ff-only origin main &&
+npx tsc --noEmit &&
+npm test -- --runInBand test/network-bootstrap-access.test.ts test/network-stack.test.ts
+```
+
+```bash
+STABLECOINS_AWS_ACCOUNT=$(aws sts get-caller-identity --query Account --output text) &&
+npm run network-access:cdk -- diff StableCoinsBootstrapVersionAccess \
+  -c "targetAccount=$STABLECOINS_AWS_ACCOUNT" --change-set=false &&
+npm run network-access:cdk -- deploy StableCoinsBootstrapVersionAccess \
+  -c "targetAccount=$STABLECOINS_AWS_ACCOUNT" --require-approval broadening
+```
+
+Review the IAM prompt: the only grant is those two read actions on the exact
+version parameter for the existing bootstrap execution role. The repair stack
+uses the caller's IAM permissions; it does not assume that broken execution role.
+After repair, inspect the failed network stack's actual status before retrying:
+
+```bash
+aws cloudformation describe-stacks --region us-west-2 \
+  --stack-name StableCoinsTestNetwork \
+  --query 'Stacks[0].{Status:StackStatus,Reason:StackStatusReason}' --output json
+```
+
+A change-set validation error does not by itself establish what stack record or
+resources remain. Preserve state and supply the status/error rather than deleting
+a stack or blindly repeating setup. After an expected repair completion and
+deployable network state, retry only the original network deployment command.
+Keep the access policy until dependent stack updates/deletion are finished;
+destroying the access stack removes the added read permission.
+
 ## Network code
 
 Use the dedicated bin/network.ts entry point. The existing messaging and recovery

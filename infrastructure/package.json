@@ -10,6 +10,7 @@
     "test": "jest",
     "cdk": "cdk",
     "network:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/network.ts\" --output cdk.network.out",
+    "network-access:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/network-bootstrap-access.ts\" --output cdk.network-access.out",
     "backup:synth": "cdk synth StableCoinsRecovery --app \"npx ts-node --prefer-ts-exts bin/backup.ts\" --output cdk.backup.out"
   },
   "devDependencies": {

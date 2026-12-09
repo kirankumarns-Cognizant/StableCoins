@@ -594,3 +594,8 @@ See [network preparation](AWS-NETWORK-PREPARATION.md).
 ### A01-VAL1 - Shared configuration resolution in infrastructure tests
 
 OPEN, 9 December 2026. Two existing infrastructure Jest suites fail to resolve services/config/read-connections.cjs in the Windows checkout despite the file being readable. Dedicated network tests, TypeScript and offline network synthesis pass. Resolve and rerun the complete infrastructure suite before claiming broader infrastructure validation; do not change production routing to hide a test resolver failure.
+
+
+### A01-N1-SSM - Bootstrap execution-role version read
+
+IN PROGRESS, 9 December 2026. First live network change set failed because the initial AmazonVPCFullAccess execution policy omitted SSM version-parameter reads. Scoped additive CDK access stack and tests prepared/published; it uses caller credentials so the missing execution-role permission cannot block its own repair. Close only after owner supplies successful access-stack deployment, actual network status, successful network creation and expected route/isolation evidence. No AdministratorAccess, wildcard SSM read or bootstrap reset is required. Six targeted tests, TypeScript and offline access synthesis passed; these do not prove live IAM propagation or VPC creation.
