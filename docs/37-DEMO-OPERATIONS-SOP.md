@@ -911,3 +911,8 @@ For owner-created stablecoins-vpc in us-west-2, use the existing-owner-VPC secti
 ### AWS private backend image registry
 
 After network topology/NAT acceptance, use [AWS container registry preparation](AWS-CONTAINER-REGISTRY-PREPARATION.md), tracked A01-REG1. Pull published code, validate, verify account 640237069320, synth/diff/deploy only StableCoinsTestRegistry in us-west-2. Uses current caller credentials; do not broaden the VPC-only bootstrap role. Expected resources are six private retained ECR repositories, without IAM grants or runtime deployment. Inspect build disk/memory before any build batch; preserve unrelated repositories/images and never infer Besu/application readiness from empty ECR storage.
+
+
+### AWS dedicated GitHub source connection
+
+Use [source connection preparation](AWS-SOURCE-CONNECTION-PREPARATION.md), tracked A01-SOURCE1/A01-BUILD1. Pull and validate published code, review/deploy only StableCoinsGitHubSource, then complete the required pending-connection authorization in AWS/GitHub console. Select the repository owner and appropriate StableCoins repository access; preserve other project connections and installation grants. CloudFormation success is not an AVAILABLE source connection. CloudShell root is full from image packaging; do not repeat builds there or delete persistent home as a workaround. Actual CodeBuild configuration and image execution remain separate work.

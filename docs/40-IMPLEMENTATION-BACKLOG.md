@@ -611,3 +611,14 @@ A01-N1-EXISTING closure, 9 December 2026: CLOSED for bounded child-network requi
 ### A01-REG1 - Private AWS backend image registry
 
 VALIDATION REQUIRED, 9 December 2026. Implemented six project-only private repositories, immutable tags, explicit AES256, push scanning, retained deletion/replacement behavior and no expiry/force-delete. No IAM grants or runtime resources. Caller-credential deployment uses existing delegated rights without expanding bootstrap roles. Close with published revision validated in CloudShell, reviewed six-repository diff, successful deployment and observed exact repository settings. Subsequent image build capacity, source tags/digests, scan findings, packaging tests, lifecycle/storage management and runtime acceptance remain A01/A03; Docker daemon availability does not establish build capacity. Existing infrastructure full-suite resolution and dependency audit gaps remain A01-VAL1/A01-SEC1.
+
+
+A01-REG1 closure, 9 December 2026: CLOSED for bounded registry requirement after owner observed six private project repositories, all IMMUTABLE, scanOnPush=true, AES256. Image packaging/push/scan/runtime acceptance remains separate.
+
+### A01-BUILD1 - Repeatable AWS service image builds
+
+OPEN, 9 December 2026. CloudShell payment image packaging failed with no space left on device; later root filesystem reports 100% used, separate home retains space. No final image exists. Use a reviewed versioned build environment with suitable compute/storage rather than repeat Docker builds in CloudShell. CodeBuild project/role/buildspec/exact-source-revision and ECR push/digest/scan evidence remain required. No CodeBuild project is implemented or deployed yet. Preserve unrelated build projects, repositories and caches. Close with repeatable six-service builds, immutable revision tags/digests, assessed image findings, appropriate executed tests and no embedded secrets.
+
+### A01-SOURCE1 - Dedicated StableCoins GitHub connection
+
+VALIDATION REQUIRED, 9 December 2026. Owner requested a new project connection instead of reusing an unrelated available connection. Code creates only retained StableCoins-GitHub in account 640237069320/us-west-2, no IAM grants, credentials or builds. TypeScript, six targeted suites/22 tests and offline synthesis passed. Close with published revision validated in CloudShell, reviewed one-connection diff, successful deployment, owner console authorization with appropriate repository scope and observed AVAILABLE status. Exact-revision repository fetch remains a separate builder acceptance check under A01-BUILD1. Retention requires explicit reviewed revocation/deletion later; destroying the stack alone does not revoke access. Existing A01-VAL1/A01-SEC1 gaps remain open.
