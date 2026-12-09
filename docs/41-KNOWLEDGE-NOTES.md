@@ -1677,3 +1677,12 @@ Learned: 10 December 2026. Tests and image packaging are separate steps. A Docke
 An alternative is an official publisher's verified repository on another registry. Verify the publisher, exact tags and required platform rather than choosing an arbitrary mirror. This changes where base images are obtained; it does not prove vulnerability remediation. Build, runtime checks and scans must still execute against the resulting image digest.
 
 Sources: [AWS CodeBuild pull-throttling guidance](https://www.repost.aws/knowledge-center/codebuild-docker-pull-image-error); [Docker verified ECR Public Temurin repository](https://gallery.ecr.aws/docker/library/eclipse-temurin); owner-supplied failed CodeBuild log (10 December 2026).
+
+
+## What does creating an empty ECS Fargate cluster achieve?
+
+Learned: 10 December 2026. An ECS cluster is a logical grouping for container tasks and services. Creating it with the FARGATE capacity provider establishes where later managed workloads can run; it does not itself start application containers or provision EC2 hosts. A service/task definition supplies the image, CPU/memory, runtime roles, secrets and networking. Fargate task networking must explicitly select subnets and security groups; a cluster name alone does not attach the application to a VPC.
+
+A regional vCPU quota is a ceiling, not capacity reserved for the project, measured current usage or an automatic bill. Project example: stablecoins-testing-cluster is the owner-selected grouping; the existing agentic-testing-cluster remains another project's resource. Container Insights is a separately configurable monitoring feature; workload logs and alarms need their own runtime setup.
+
+Sources: [ECS clusters](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html); [CloudFormation cluster resource](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ecs-cluster.html); [ADR-006](../adr/ADR-006-FARGATE.md).

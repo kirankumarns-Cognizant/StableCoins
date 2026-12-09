@@ -635,3 +635,10 @@ A01-BUILD1-SEC1 progress, 10 December 2026: six supplied finding tables establis
 ### A01-BUILD1-REG2 - Remove Docker Hub throttling dependency for Java bases
 
 VALIDATION REQUIRED, 10 December 2026. Publish build 44f56f70-2171-4330-b2eb-1c1eabaa2587 passed tests but failed at the first base metadata pull with Docker Hub 429. Six Dockerfiles now reference Docker's verified ECR Public Temurin Java 21 Alpine repository. Both exact tags expose linux/amd64 manifests; local TypeScript and 12 focused tests passed. Close with successful CodeBuild pulls/builds/smoke checks and six published revision digests. A01-BUILD1-SEC1 remains OPEN until fresh scans and findings assessment; no package fix was exercised by the failed run.
+
+
+A01-BUILD1-SEC1 and A01-BUILD1-REG2 closure, 10 December 2026: owner supplied successful d61623e6bfb8857b1cd3dd0e9b012cb9809250f7 publication and six distinct digests with COMPLETE scans and empty severity counts. These bounded checks are CLOSED; broader infrastructure dependency security and runtime acceptance remain separate.
+
+### A01-ECS1 - Dedicated empty Fargate cluster
+
+VALIDATION REQUIRED, 10 December 2026. Owner selected stablecoins-testing-cluster after observing only another project's cluster and a 4,000-vCPU regional quota. Added one retained FARGATE-only cluster with caller credentials, account/region guards, tags, disabled Container Insights, termination protection and outputs. No running compute, task definitions, IAM or network mutation is synthesized. Local TypeScript, three suites/15 tests and final packaged synthesis passed after correcting local invocation/entry-file encoding. Close with published exact-revision managed validation, reviewed one-cluster diff, successful deployment and observed ACTIVE/exact name/FARGATE/zero services or tasks. Task networking, Aurora, IAM/secrets, API/identity and Besu runtime remain A01-A03, and the existing cluster is preserved. A01-BUILD1 remains IN PROGRESS for its remaining repeatability criteria; this cluster change does not require image rebuilding.

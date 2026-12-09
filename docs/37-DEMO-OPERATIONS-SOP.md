@@ -931,3 +931,8 @@ For A01-BUILD1-SEC1 follow the package-refresh section in [managed backend build
 ### Docker Hub throttling during managed image builds
 
 For A01-BUILD1-REG2 follow the Docker Hub pull-throttling section in [managed backend builds](AWS-BACKEND-BUILD-PREPARATION.md). Pull the published Dockerfile registry change and use the existing exact-revision validation/publish path. Do not introduce shared Docker Hub credentials, remove package updates, overwrite old tags or broaden IAM to resolve this failure. Actual public ECR pulls, runtime checks and fresh scan findings remain required.
+
+
+### Dedicated StableCoins ECS cluster
+
+Use [ECS cluster preparation](AWS-ECS-CLUSTER-PREPARATION.md), tracked A01-ECS1. Owner-selected name is stablecoins-testing-cluster; preserve agentic-testing-cluster. Pull published code, validate the exact revision in CodeBuild, review/deploy only StableCoinsTestCluster from CloudShell with home TMPDIR, then verify ACTIVE/FARGATE and zero tasks/services. The cluster is a logical foundation, not VPC-attached running services; no additional image publication is needed for this infrastructure-only change. Keep existing accepted image digests; later service networking, credentials, Aurora and Besu preparation stay A01-A03.
