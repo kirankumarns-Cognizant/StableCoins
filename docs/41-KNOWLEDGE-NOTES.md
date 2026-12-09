@@ -1609,3 +1609,14 @@ The same source code can run in different environments, but wallet authority, ch
 Project example: the local issuer setup can provision five dedicated encrypted wallets with an approved limit of 100 IDEMOUSD per mint and 1000 maximum supply. Those are demonstration parameters, not evidence of real fiat backing. Limits encoded in a non-upgradeable contract cannot be changed by editing an application environment variable. The application limit must stay consistent with the verified contract. AWS needs its own protected secret delivery and durable state integration rather than assuming Codespaces filesystem paths exist in ECS tasks. Runbook/tooling belong in Git; keys, passwords and protected runtime records belong in controlled secret/recovery storage.
 
 Sources: [ADR-018](../adr/ADR-018-STABLECOIN-ISSUER-LIFECYCLE.md), [issuer setup](../infrastructure/besu/issuer/setup.cjs), [environment handover](AWS-ISSUER-ENVIRONMENT-PREPARATION.md), [backup and recovery](BACKUP-AND-RECOVERY.md).
+
+
+### Does technical AWS permission make a user the account administrator?
+
+Date learned: 9 December 2026.
+
+An IAM permission check establishes whether a specific API request is technically authorized. A successful EC2 dry run returns DryRunOperation without creating a resource; it does not prove subnet permissions, deployment readiness or an organizational job role. A delegated user may be permitted to create project infrastructure while account teams retain responsibility for shared networking, billing and guardrails. Service control policies and session policies can still restrict broad identity permissions. Keep project deployment and account governance responsibilities distinct. CDK bootstrap provisions artifact storage and deployment roles, not the application. Its CloudFormation execution policy is a separate authority from the operator role.
+
+Cost budget notifications track actual or forecasted spend; they are not a hard cap and may be delayed. Account-wide budgets include unrelated workloads, whereas project filters depend on activated allocation tags and tagged resources. A project budget ceiling therefore still needs sizing, ownership and operating/teardown procedures.
+
+Sources: [EC2 dry run](https://docs.aws.amazon.com/cli/latest/reference/ec2/create-vpc.html), [CDK bootstrap policy](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html), [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html).

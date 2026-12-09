@@ -891,3 +891,8 @@ ADR-018/I01-I09 adds a separate zero-supply IDEMOUSD issuer workflow. Use the [i
 ## Issuer environment preparation across Codespaces and AWS
 
 Use [issuer environment preparation and AWS handover](AWS-ISSUER-ENVIRONMENT-PREPARATION.md) for dedicated wallet roles, explicit mint/supply limits, the versioned local command sequence and the required AWS preparation sequence. Application image deployment alone does not provision issuer identities, permissions or contract state. The existing setup helper is local-only; actual AWS commands and their fresh/retained-state rehearsal remain A03-I1 under A01-A03. Never commit wallet/password files or infer AWS readiness from disposable validation.
+
+
+## AWS dedicated test network - A01-N1
+
+Use [AWS network preparation](AWS-NETWORK-PREPARATION.md) for the separate versioned CDK entry point, explicit NAT choice, published Git revision, CloudShell pull/validation/diff/deployment procedure and teardown boundary. CDKToolkit bootstrap is deployment support only. Account-wide billing controls belong to the managed-account team; the owner authorized isolated project deployment under delegated access. Existing shared VPCs and retained Codespaces financial/chain state remain unchanged. Full application and issuer AWS readiness stay under A01-A03/A03-I1; do not invoke local issuer helpers in AWS tasks.

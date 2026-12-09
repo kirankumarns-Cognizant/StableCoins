@@ -207,7 +207,7 @@ Source: [delivery plan](21-AGENTIC-STABLECOIN-DELIVERY-PLAN.md),
 
 | ID | Status | Remaining work and closure criteria |
 |---|---|---|
-| A01 | DEFERRED | After Codespaces acceptance, validate application AWS deployment/operations using the accepted ECS Fargate, API Gateway, Aurora PostgreSQL, EventBridge/SQS and CDK architecture. Confirm SSO directory Region/permission set and deployment prerequisites; exercise health, identity, alarms, retries/DLQ and recovery. Existing IaC is not deployment evidence. Sources: delivery plan Step 10 and architecture. |
+| A01 | IN PROGRESS - AWS foundations | Owner authorized AWS test preparation and a dedicated VPC on 9 December 2026. Bootstrap success supplied; USD 2000/month project ceiling recorded. A01-N1 tracks the new network stage. Accepted Fargate/API Gateway/Aurora/EventBridge/SQS/CDK architecture remains; application runtime deployment, identity, alarms, DLQ and connected acceptance are pending. Existing IaC and bootstrap are not application acceptance. |
 | A02 | DEFERRED | Plan/deploy Besu validators/RPC in containers on EC2 as requested, separately from application services. Validate private networking, RPC authentication/authorization, permissioning, TLS, storage/backups, node identities, monitoring and quorum/recovery. Single-host demo is not institutional consortium resilience. Depends B10 and deployment design review. |
 | A03 | DEFERRED | Validate deployed Secrets Manager/KMS/IAM credential delivery and rotation; avoid secrets in Git, config, logs or database. Institutional MPC/HSM/custody is a later production evolution, not a completed POC claim. |
 | A04 | DEFERRED | Optional Kubernetes deployment evaluation, including Amazon EKS for AWS. ECS Fargate remains the accepted application deployment target under ADR-006; Kubernetes is excluded from the initial POC. Closure requires a documented decision to retain ECS Fargate or, if Kubernetes is selected, an accepted superseding ADR and updated repository contract before implementation, followed by deployment, security, persistence, recovery and operational acceptance evidence for the agreed scope. Recording this option does not authorize a platform migration. |
@@ -576,3 +576,21 @@ IN PROGRESS - 8 December 2026. Besu creation now labels the token input Benefici
 ### A03-I1 - Repeatable AWS issuer environment preparation
 
 OPEN; AWS implementation deferred with A01-A03. Owner requirement, 8 December 2026: source deployment must include a versioned runbook and supported provisioning/deployment commands for dedicated issuer identities, Secrets Manager/KMS/IAM delivery, explicit per-mint and supply limits, chain/account permissions, private gas, exact contract artifact/deployment, verified issuer memberships, database/messaging/configuration, observer startup, approved mint acceptance and restart/restore. The 100/1000 values are demo deployment inputs; contract limits are immutable. [Environment preparation runbook](AWS-ISSUER-ENVIRONMENT-PREPARATION.md) now records existing local commands and the AWS acceptance contract. Current setup.cjs is local Compose only; do not relabel it as AWS support. Close only with implemented/versioned AWS commands executed in us-west-2 from fresh prerequisites and safely repeated against retained state, with least-privilege secret access, exact identity/limits, one mint, journal/reconciliation and isolated recovery evidence. Documentation alone does not close A03-I1 or authorize AWS resources, key generation, deployment or financial execution. Coordinate I03-A1, I04-A1, I08-A1, D06 and D11.
+
+
+### A01-N1 - Isolated AWS test network and cost controls
+
+IN PROGRESS, 9 December 2026. Owner supplied successful CDK bootstrap in us-west-2
+and set a maximum USD 2000 monthly budget. Additive network stack/entry point and
+routing tests prepared; AWS deployment is not yet observed. Close only after
+published revision, selected account/CIDR and organization constraints, reviewed
+NAT cost choice, budget alerts, deployed route/isolation and service connectivity
+evidence, logging and teardown procedure. Account-wide VPC bootstrap policy is an
+initial network-stage permission, not final resource-scoped application IAM.
+Track broader runtime/issuer activation and state migration under A01-A03/A03-I1.
+See [network preparation](AWS-NETWORK-PREPARATION.md).
+
+
+### A01-VAL1 - Shared configuration resolution in infrastructure tests
+
+OPEN, 9 December 2026. Two existing infrastructure Jest suites fail to resolve services/config/read-connections.cjs in the Windows checkout despite the file being readable. Dedicated network tests, TypeScript and offline network synthesis pass. Resolve and rerun the complete infrastructure suite before claiming broader infrastructure validation; do not change production routing to hide a test resolver failure.
