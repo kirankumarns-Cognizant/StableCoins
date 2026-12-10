@@ -649,3 +649,28 @@ A01-ECS1 closure, 10 December 2026: owner observed stablecoins-testing-cluster A
 ### A01-DB1 - Isolated Aurora PostgreSQL foundation
 
 VALIDATION REQUIRED, 10 December 2026. Owner observed Aurora PostgreSQL 16.15 available/orderable as db.serverless in us-west-2 with supported minimum zero. Added guarded caller-deployed stablecoins-testing-db with one private writer, exact data subnet group, deny-client-access SG, forced TLS, encrypted storage, RDS-managed admin secret, retained logs/DB/supporting resources, deletion/termination protection, seven-day backups and 0-2 ACU/900-second pause settings. Local TypeScript, four suites/19 tests and final focused Aurora tests/packaged six-resource synthesis passed. Close with published managed validation, rechecked exact subnet metadata/isolation, reviewed scope, successful deployment, intended VPC/private writer/encryption/TLS parameter/scaling/secret metadata/backup/protection evidence. No IAM policy or running app changes. Client networking/users/least-privileged secret delivery, Flyway, accounting concurrency, connection/pause/resume behavior, upgrade maintenance, budgets/alarms and isolated restore remain A01/A03 runtime acceptance. Scaling cap is not a total cost cap; retained resources can continue costing after stack removal. No existing database adoption or Codespaces state migration is implied.
+
+
+A01-DB1: CLOSED for Aurora infrastructure scope, 10 December 2026, after observed creation and all private-writer/encryption/backup/protection/scaling/managed-secret/TLS/SG metadata acceptance. Runtime connections/users/migrations/restore remain separate. A01-COST1 remains PROPOSED for reviewed idle/resume controls, with preservation of DB/chain/wallet/release-image state and repeated resume/quota/cost evidence required before closure; no idle resources have been removed.
+
+### A03-NET1 - Private database client security groups
+
+VALIDATION REQUIRED, 10 December 2026. Implemented guarded caller-deployed StableCoinsRuntimeNetwork: seven closed-inbound client groups (six services and one controlled migration-task identity), outbound TCP5432 only to accepted Aurora SG plus any-IPv4 TCP443, and seven DB ingress rules restricted to exact source SGs/TCP5432. No IAM, secret grants, DB users/tasks or replacement. Local TypeScript, five focused suites/22 tests and packaged 14-resource synthesis passed. Close with published exact-revision managed validation, actual expected diff/deployment, seven source/destination group pairs and observed no public DB ingress or extra access. Future tasks must attach the intended SG; service/ALB ports, IAM/secrets and SQL grants remain reviewed runtime work. Stage 2 stays IN PROGRESS until all its access/configuration acceptance passes; stage 3 remains NOT STARTED.
+
+
+## AWS infrastructure closure tracker
+
+Owner-requested progress view, 10 December 2026. Keep these eight stages updated after observed completion, and show the updated tracker to the owner when a stage closes. This is a summary of existing A01-A03 work and acceptance records in this central backlog, not an additional implementation queue. Compilation, synthesis and deployment alone do not close stages that require connected verification.
+
+| Stage | Outstanding activity / closure scope | Status | Existing backlog reference |
+| --- | --- | --- | --- |
+| 1 | Aurora deployment and infrastructure verification: private writer, encryption, managed credentials, backups, scaling and TLS settings. | COMPLETED | A01-DB1; observed metadata, TLS and SG checks passed. Application connections/restore remain stages 3/8. |
+| 2 | Runtime access: service security groups, IAM roles, Secrets Manager access and application configuration. | IN PROGRESS | A01/A03; administrator-secret metadata verified; A03-NET1 network code prepared. Service-specific access, IAM/credential delivery and application configuration remain unverified. |
+| 3 | Database initialization: application users, permissions, Flyway migrations and connection tests. | NOT STARTED | A01/A03; depends on reviewed runtime/migration access. |
+| 4 | Messaging: EventBridge, SQS, dead-letter queues and service permissions. | NOT STARTED | A01/A03; existing source definitions are not AWS deployment/consumer acceptance. |
+| 5 | Six backend services: Fargate definitions, health checks, service communication and logs. | NOT STARTED | A01/A03; accepted empty ECS cluster and published images do not establish running services. |
+| 6 | Application access: internal load balancer, API Gateway, authentication and frontend hosting. | NOT STARTED | A01/A03; preserve ADR-009 and internal-only Visa boundary. |
+| 7 | Besu on AWS: persistent chain storage, protected wallets, private RPC and required AWS runtime adaptations. | NOT STARTED | A02/A03, including issuer environment preparation A03-I1; implementation and connected acceptance remain. |
+| 8 | Operational acceptance: alarms, budget alerts, backup/restore, restart recovery and an end-to-end application journey. Issuer/minting acceptance follows dedicated setup. | NOT STARTED | A01-A03/D11/A03-I1; include tracked A01-COST1 cost-control disposition without implying idle automation already exists. |
+
+Stage labels express verified progress rather than estimated effort. Preserve the eight-stage scope; explain any new dependency or scope change through the authoritative backlog/ADR process.

@@ -1701,3 +1701,16 @@ Sources: [Aurora auto-pause](https://docs.aws.amazon.com/AmazonRDS/latest/Aurora
 Learned: 10 December 2026. RDS can generate and rotate its master password through Secrets Manager, encrypted with KMS, so the value need not appear in deployment code. A secret ARN is a reference, not the password. Administrative credentials support controlled provisioning; application access should have reviewed database privileges and scoped secret delivery. A database security group governs network reachability, TLS protects transport, and database grants govern data operations: none replaces the others. Provisioning a private encrypted database alone therefore does not prove a service can connect or that accounting/migrations are correct.
 
 Sources: [RDS-managed credentials](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-secrets-manager.html); [ADR-007](../adr/ADR-007-SHARED-SCHEMA-LOGICAL-OWNERSHIP.md); docs/AWS-AURORA-PREPARATION.md.
+
+
+## Does KmsKeyId=null mean a Secrets Manager secret is unencrypted?
+
+Learned: 10 December 2026. No. DescribeSecret omits KmsKeyId when a secret uses the AWS-managed aws/secretsmanager key. A query can display that omitted field as null. The call returns metadata, not the secret value. RDS ownership and enabled rotation describe lifecycle management; they do not grant service access or prove database users exist.
+
+Source: [AWS DescribeSecret API, KmsKeyId](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html).
+
+## What does allowing a source security group into Aurora authorize?
+
+Learned: 10 December 2026. A destination SG rule referencing a client SG permits matching private network traffic from resources using that client group, on the specified protocol/port. It does not grant a database password, IAM permission or SQL privilege. Task SG attachment, routes, TLS and database authorization must also be correct. A TCP443 rule to any IPv4 address restricts the port, not the remote domain or AWS account. Project example: per-service TCP5432 rules provide the network foundation; separate secret delivery and database users still require acceptance.
+
+Sources: [AWS security-group referencing](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html); docs/AWS-RUNTIME-ACCESS-PREPARATION.md.

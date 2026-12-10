@@ -941,3 +941,10 @@ Use [ECS cluster preparation](AWS-ECS-CLUSTER-PREPARATION.md), tracked A01-ECS1.
 ### Private Aurora database foundation
 
 Use [Aurora preparation](AWS-AURORA-PREPARATION.md), tracked A01-DB1/A03. Preserve existing databases and the accepted image digests. Pull versioned code, validate the exact revision in CodeBuild (no image rebuild), recheck data subnets/routes, synth/diff/review the six resources and deploy only StableCoinsTestDatabase using authorized caller credentials. RDS manages the admin password; never print/commit secret values or inject the admin credential into every service. This step intentionally has no client ingress. Observe actual private writer/encryption/scaling/backup/protection/secret metadata before closure; later service-specific networking/users/migrations/restore acceptance remains separate.
+
+
+### Runtime database network access and progress reporting
+
+Follow [runtime network access preparation](AWS-RUNTIME-ACCESS-PREPARATION.md), A03-NET1 under stage 2. Pull and validate the published revision in the existing CodeBuild project, then review/deploy only StableCoinsRuntimeNetwork from CloudShell. Expect seven private client SGs and seven exact DB source-group TCP5432 rules; review HTTPS egress scope and exclude credentials/tasks/DB replacement. Existing DB outbound rules stay unchanged. Role/secret delivery, application configuration and migrations remain subsequent work.
+
+Owner requests the eight-stage closure tracker be updated whenever a stage completes; its single current register is [the central backlog](40-IMPLEMENTATION-BACKLOG.md#aws-infrastructure-closure-tracker). Compilation or a network rule alone must not close runtime access or imply database connection success.
