@@ -71,10 +71,11 @@ test('publishes six revision-tagged images, observes digests and protects authen
   expect(builds).toHaveLength(6);
   expect(builds.every(c => c.args.includes('--pull') && c.args.includes('--no-cache'))).toBe(true);
   const smokeChecks = h.calls.filter(c => c.command === 'docker' && c.args[0] === 'run');
-  expect(smokeChecks).toHaveLength(6);
+  expect(smokeChecks).toHaveLength(7);
+  expect(smokeChecks.filter(c => c.args.includes('package-check'))).toHaveLength(1);
   for (const check of smokeChecks) {
     expect(check.args).toEqual(expect.arrayContaining(['--network', 'none', '--read-only', '--cap-drop', 'ALL']));
-    const image = check.args[check.args.indexOf('sh') + 1];
+    const image = check.args[check.args.indexOf('--entrypoint') + 2];
     expect(h.calls.indexOf(check)).toBeLessThan(h.calls.findIndex(c => c.command === 'docker' && c.args[0] === 'push' && c.args[1] === image));
   }
   expect(pushes).toHaveLength(6);
@@ -100,4 +101,12 @@ test.each([{ buildFails: true }, { smokeFails: true }, { denied: true }])('failu
   expect(() => h.api.buildImages(env, h.execute, () => {})).toThrow();
   expect(h.calls.some(c => c.command === 'docker' && c.args[0] === 'push')).toBe(false);
   expect(h.cleanup).toHaveLength(1);
+});
+
+test('publish-init builds only the payment operational image with offline package verification', () => {
+  const h = harness();
+  const results = h.api.buildImages({ ...env, BUILD_MODE: 'publish-init' }, h.execute, () => {});
+  expect(results.map((r: any) => r.service)).toEqual(['payment-service']);
+  expect(h.calls.filter(c => c.command === 'docker' && c.args[0] === 'build')).toHaveLength(1);
+  expect(h.calls.some(c => c.args.includes('package-check'))).toBe(true);
 });

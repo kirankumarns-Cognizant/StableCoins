@@ -93,3 +93,6 @@ scripts/generate-test-wallets/src/**/wallets/*
 
 # Hardhat configuration is source, not generated JavaScript.
 !/infrastructure/besu/issuer/hardhat.config.js
+
+# Public AWS RDS trust bundle only; private key patterns stay ignored.
+!services/payment-service/bootstrap-assets/us-west-2-bundle.pem

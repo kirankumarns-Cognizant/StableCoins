@@ -16,7 +16,7 @@ function verifySource(env = process.env, execute = run) {
   const revision = env.EXPECTED_SOURCE_REVISION;
   if (!/^[a-f0-9]{40}$/.test(revision || '') || env.CODEBUILD_RESOLVED_SOURCE_VERSION !== revision)
     throw Error('EXACT_SOURCE_REVISION_REQUIRED');
-  if (!['validate', 'publish'].includes(env.BUILD_MODE)) throw Error('BUILD_MODE_INVALID');
+  if (!['validate', 'publish', 'publish-init'].includes(env.BUILD_MODE)) throw Error('BUILD_MODE_INVALID');
   if ((env.AWS_REGION || REGION) !== REGION) throw Error('BUILD_REGION_MISMATCH');
   if (execute('git', ['rev-parse', 'HEAD']).trim() !== revision)
     throw Error('CHECKED_OUT_REVISION_MISMATCH');
@@ -52,7 +52,7 @@ function buildImages(env = process.env, execute = run, emit = console.log) {
     execute('docker', ['login', '--username', 'AWS', '--password-stdin', REGISTRY],
       { input: password, env: dockerEnv });
     const results = [];
-    for (const service of SERVICES) {
+    for (const service of (env.BUILD_MODE === 'publish-init' ? ['payment-service'] : SERVICES)) {
       let digest = digestFor(service);
       const reused = digest !== null;
       const image = `${REGISTRY}/stablecoins-test/${service}:${revision}`;
@@ -67,6 +67,12 @@ function buildImages(env = process.env, execute = run, emit = console.log) {
           'test "$(id -u)" -ne 0; test -r /app/app.jar; command -v wget; ' +
           'java -XshowSettings:properties -version 2>&1 | grep -Eq "java.specification.version = 21$"; ' +
           'cat /etc/alpine-release; apk info -v; java -version'],
+        { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
+        if (service === 'payment-service') execute('docker', ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+          '--security-opt', 'no-new-privileges', '--entrypoint', 'java', image, '-XX:-UsePerfData',
+          '-Dlogback.configurationFile=/app/db-migrations/logback.xml',
+          '-Dloader.main=com.cognizant.stablecoins.payment.bootstrap.DatabaseInitialization',
+          '-cp', '/app/app.jar', 'org.springframework.boot.loader.launch.PropertiesLauncher', 'package-check'],
         { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
         execute('docker', ['push', image], { env: dockerEnv, stdio: ['ignore', 'inherit', 'inherit'] });
         digest = digestFor(service);

@@ -49,6 +49,14 @@ USER appuser
 
 COPY --from=build /app/payment-service/target/*.jar app.jar
 
+COPY payment-service/src/main/resources/db/migration /app/db-migrations/payment-service
+COPY compliance-quote-service/src/main/resources/db/migration /app/db-migrations/compliance-quote-service
+COPY blockchain-service/src/main/resources/db/migration /app/db-migrations/blockchain-service
+COPY settlement-ledger-service/src/main/resources/db/migration /app/db-migrations/settlement-ledger-service
+COPY reconciliation-service/src/main/resources/db/migration /app/db-migrations/reconciliation-service
+COPY visa-simulator/src/main/resources/db/migration /app/db-migrations/visa-simulator
+COPY payment-service/bootstrap-assets/ /app/db-migrations/
+
 EXPOSE 8080
 
 # Container-aware JVM flags:
