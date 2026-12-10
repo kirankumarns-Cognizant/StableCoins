@@ -14,7 +14,7 @@ phases:
     on-failure: ABORT
     commands:
       - cd "$CODEBUILD_SRC_DIR/infrastructure" && npx tsc --noEmit
-      - cd "$CODEBUILD_SRC_DIR/infrastructure" && npm test -- --runInBand test/runtime-network.test.ts test/aurora.test.ts test/ecs-cluster.test.ts test/backend-build.test.ts test/backend-images.test.ts test/source-connection.test.ts test/container-registry.test.ts test/network-stack.test.ts test/network-bootstrap-access.test.ts test/existing-vpc-network.test.ts test/existing-vpc-preflight.test.ts
+      - cd "$CODEBUILD_SRC_DIR/infrastructure" && npm test -- --runInBand test/runtime-credentials.test.ts test/runtime-network.test.ts test/aurora.test.ts test/ecs-cluster.test.ts test/backend-build.test.ts test/backend-images.test.ts test/source-connection.test.ts test/container-registry.test.ts test/network-stack.test.ts test/network-bootstrap-access.test.ts test/existing-vpc-network.test.ts test/existing-vpc-preflight.test.ts
       - cd "$CODEBUILD_SRC_DIR/services" && bash ./mvnw -B --no-transfer-progress test
   build:
     on-failure: ABORT

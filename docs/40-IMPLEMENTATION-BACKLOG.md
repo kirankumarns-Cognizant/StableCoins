@@ -665,7 +665,7 @@ Owner-requested progress view, 10 December 2026. Keep these eight stages updated
 | Stage | Outstanding activity / closure scope | Status | Existing backlog reference |
 | --- | --- | --- | --- |
 | 1 | Aurora deployment and infrastructure verification: private writer, encryption, managed credentials, backups, scaling and TLS settings. | COMPLETED | A01-DB1; observed metadata, TLS and SG checks passed. Application connections/restore remain stages 3/8. |
-| 2 | Runtime access: service security groups, IAM roles, Secrets Manager access and application configuration. | IN PROGRESS | A01/A03; administrator-secret metadata verified; A03-NET1 network code prepared. Service-specific access, IAM/credential delivery and application configuration remain unverified. |
+| 2 | Runtime access: service security groups, IAM roles, Secrets Manager access and application configuration. | IN PROGRESS | A01/A03; A03-NET1 network rules deployed and verified. A03-IAM1 IAM/credential code prepared; deployment and application configuration remain pending. |
 | 3 | Database initialization: application users, permissions, Flyway migrations and connection tests. | NOT STARTED | A01/A03; depends on reviewed runtime/migration access. |
 | 4 | Messaging: EventBridge, SQS, dead-letter queues and service permissions. | NOT STARTED | A01/A03; existing source definitions are not AWS deployment/consumer acceptance. |
 | 5 | Six backend services: Fargate definitions, health checks, service communication and logs. | NOT STARTED | A01/A03; accepted empty ECS cluster and published images do not establish running services. |
@@ -674,3 +674,9 @@ Owner-requested progress view, 10 December 2026. Keep these eight stages updated
 | 8 | Operational acceptance: alarms, budget alerts, backup/restore, restart recovery and an end-to-end application journey. Issuer/minting acceptance follows dedicated setup. | NOT STARTED | A01-A03/D11/A03-I1; include tracked A01-COST1 cost-control disposition without implying idle automation already exists. |
 
 Stage labels express verified progress rather than estimated effort. Preserve the eight-stage scope; explain any new dependency or scope change through the authoritative backlog/ADR process.
+
+A03-NET1: CLOSED for network configuration acceptance, 10 December 2026. Owner verified all 22 expected rules across the seven runtime clients and Aurora SG: paired TCP5432 client egress/DB ingress, seven TCP443 egress rules and the existing DB outbound placeholder; no extra ingress or IPv6. No task connection executed.
+
+### A03-IAM1 - ECS identities and generated service database credentials
+
+VALIDATION REQUIRED, 10 December 2026. Added guarded caller-deployed StableCoinsRuntimeCredentials with fourteen ECS-only account/region-restricted roles, six retained generated service database credentials and seven retained 14-day log groups. Per-service execution grants restrict image pulls, logs and secret reads; ordinary task roles have no AWS grants yet. Controlled migration task can read only the observed administrator secret and six generated service credentials; migration execution has no secret access. No runtime PassRole/deployment, secret write or signing grants. Local compile, six focused suites/27 tests and packaged 27-resource synth passed. Closure requires published exact-revision CodeBuild validation, reviewed expected IAM diff, actual successful deployment, fourteen trust/policy checks and six secret metadata checks without disclosing values. Task attachment/configuration, coordinated service-secret rotation, SQL user grants and connected TLS/migration tests remain required under A03/stage 3 before runtime access is accepted. Stage 2 IN PROGRESS; stage 3 NOT STARTED.

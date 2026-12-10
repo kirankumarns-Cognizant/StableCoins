@@ -19,7 +19,8 @@
     "backend-build:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/backend-build.ts\" --output cdk.backend-build.out",
     "cluster:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/ecs-cluster.ts\" --output cdk.cluster.out",
     "database:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/aurora.ts\" --output cdk.database.out",
-    "runtime-network:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-network.ts\" --output cdk.runtime-network.out"
+    "runtime-network:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-network.ts\" --output cdk.runtime-network.out",
+    "runtime-credentials:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-credentials.ts\" --output cdk.runtime-credentials.out"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
