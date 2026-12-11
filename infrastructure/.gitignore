@@ -34,3 +34,5 @@ cdk.runtime-network.out/
 cdk.runtime-credentials.out/
 
 cdk.database-init.out/
+
+cdk.messaging.out/

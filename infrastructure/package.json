@@ -21,7 +21,9 @@
     "database:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/aurora.ts\" --output cdk.database.out",
     "runtime-network:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-network.ts\" --output cdk.runtime-network.out",
     "runtime-credentials:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-credentials.ts\" --output cdk.runtime-credentials.out",
-    "database-init:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/database-initialization.ts\" --output cdk.database-init.out"
+    "database-init:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/database-initialization.ts\" --output cdk.database-init.out",
+    "messaging:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-messaging.ts\" --output cdk.messaging.out",
+    "messaging:check": "node scripts/messaging-check.cjs"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

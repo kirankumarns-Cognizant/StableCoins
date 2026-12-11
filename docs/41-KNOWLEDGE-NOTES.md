@@ -851,6 +851,8 @@ USDC funding. A ledger receiver checks the incoming event against the committed
 funding record before allocating tokens in the application ledger. Accounting
 allocation is separate from the actual on-chain token transfer.
 
+Follow-up learned: 11 December 2026. EventBridge selects destinations by event source/type; each owner SQS queue buffers delivery for independent processing. An EventBridge delivery DLQ captures failures before a target queue accepts the event, while a consumer DLQ captures messages that repeatedly fail after receipt. These are different failure boundaries. TLS-only queue policies, producer permission to put an event on a specific bus/source, and consumer permission to poll only owned queues are separate controls. A successful isolated diagnostic route proves transport for that lane, not application processing, accounting or blockchain execution. Standard queues can redeliver, so receiver idempotency remains necessary. Sources: [EventBridge delivery DLQs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html), [SQS DLQs](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html), [EventBridge queue policies](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html).
+
 Sources: [transactional messaging ADR](../adr/ADR-004-EVENTBRIDGE-SQS.md),
 [outbox dispatcher](../services/payment-service/src/main/java/com/cognizant/stablecoins/payment/outbox/OutboxDispatcher.java),
 [private funding handler](../services/settlement-ledger-service/src/main/java/com/cognizant/stablecoins/ledger/besu/BesuFundingHandler.java),
