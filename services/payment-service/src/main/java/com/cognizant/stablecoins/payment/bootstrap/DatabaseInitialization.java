@@ -42,13 +42,18 @@ public final class DatabaseInitialization {
                 Class.forName("org.postgresql.Driver");
                 event("INITIALIZATION_PACKAGE_VALID", "NO_DATABASE_ACCESS"); return;
             }
-            if (args.length != 0) fail("UNKNOWN_ARGUMENTS");
+            boolean networkOnly = args.length == 1 && args[0].equals("network-check");
+            if (args.length != 0 && !networkOnly) fail("UNKNOWN_ARGUMENTS");
             Thread deadline = new Thread(() -> { try { Thread.sleep(900000); event("DATABASE_INITIALIZATION_FAILED", "DEADLINE"); Runtime.getRuntime().halt(1); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); } });
             deadline.setDaemon(true); deadline.start();
             var env = System.getenv();
             if (!"us-west-2".equals(env.get("AWS_REGION")) || !HOST.equals(env.get("DB_HOST")) ||
                 !"stablecoins".equals(env.get("DB_NAME")) || !"stablecoins-testing-db".equals(env.get("DB_INIT_CONFIRMATION")) ||
                 !env.getOrDefault("SOURCE_REVISION", "").matches("[a-f0-9]{40}")) fail("TARGET_NOT_CONFIRMED");
+            if (networkOnly) {
+                networkCheck(HOST, 5432, 15000);
+                return;
+            }
             String mode = env.getOrDefault("DB_INIT_MODE", "verify");
             if (!Set.of("apply", "verify").contains(mode)) fail("INVALID_MODE");
             Path root = Path.of("/app/db-migrations");
@@ -91,7 +96,104 @@ public final class DatabaseInitialization {
     }
     static Connection connect(String url, Credential credential) throws SQLException {
         Properties p = new Properties(); p.setProperty("user", credential.username); p.setProperty("password", credential.password);
-        return DriverManager.getConnection(url, p);
+        event("DATABASE_CONNECTION_PHASE", "DRIVER_LOOKUP");
+        try {
+            DriverManager.getDriver(url);
+        } catch (SQLException error) {
+            connectionDiagnostic(error, "JDBC_DRIVER_UNAVAILABLE");
+            throw error;
+        }
+        event("DATABASE_CONNECTION_PHASE", "CONNECT");
+        try {
+            Connection connection = DriverManager.getConnection(url, p);
+            event("DATABASE_CONNECTION_PHASE", "CONNECTED");
+            return connection;
+        } catch (SQLException error) {
+            connectionDiagnostic(error, connectionFailureCode(error));
+            throw error;
+        }
+    }
+    /** DNS and TCP only; called before constructing the AWS secret client. */
+    static void networkCheck(String host, int port, int timeoutMillis) throws SQLException {
+        try {
+            event("DATABASE_NETWORK_PHASE", "DNS_LOOKUP");
+            var addresses = java.net.InetAddress.getAllByName(host);
+            event("DATABASE_NETWORK_PHASE", "DNS_RESOLVED");
+            try (var socket = new java.net.Socket()) {
+                socket.connect(new java.net.InetSocketAddress(addresses[0], port), timeoutMillis);
+                event("DATABASE_NETWORK_SUCCEEDED", "TCP_CONNECTED");
+            }
+        } catch (java.io.IOException error) {
+            var failure = new SQLException("NETWORK_CHECK_FAILED", "08001", error);
+            connectionDiagnostic(failure, connectionFailureCode(failure));
+            throw failure;
+        }
+    }
+    static void connectionDiagnostic(SQLException error, String code) {
+        event("DATABASE_CONNECTION_DIAGNOSTIC", code);
+        Throwable cause = error;
+        var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        for (int i = 0; i < 16 && cause.getCause() != null && seen.add(cause); i++) cause = cause.getCause();
+        String description = switch (code) {
+            case "JDBC_DRIVER_UNAVAILABLE" -> "No registered JDBC driver accepts the connection URL.";
+            case "TLS_CERTIFICATE_FAILURE" -> "The TLS certificate could not be validated.";
+            case "TLS_NEGOTIATION_FAILED" -> "The TLS handshake or peer verification failed.";
+            case "DNS_LOOKUP_FAILED" -> "The database hostname could not be resolved.";
+            case "NETWORK_ROUTE_FAILED" -> "The client could not route to the database.";
+            case "TCP_CONNECTION_FAILED" -> "The TCP connection could not be established.";
+            case "SOCKET_TIMEOUT" -> "A connection or socket operation timed out.";
+            case "CONNECTION_FILE_UNAVAILABLE" -> "A file required for the connection could not be opened.";
+            case "CONNECTION_ACCESS_DENIED" -> "The runtime denied access required for the connection.";
+            case "DATABASE_AUTHENTICATION_FAILED" -> "The database rejected authentication or authorization.";
+            case "SOCKET_IO_FAILED", "CONNECTION_IO_FAILED" -> "An input or output operation failed during connection.";
+            default -> "Connection failed without a recognized cause; inspect exception types and SQL state.";
+        };
+        String state = error.getSQLState();
+        try {
+            System.out.println(JSON.writeValueAsString(Map.of(
+                "status", "DATABASE_CONNECTION_EXCEPTION", "exceptionType", error.getClass().getName(),
+                "causeType", cause.getClass().getName(), "description", description,
+                "sqlState", state != null && state.matches("[A-Z0-9]{5}") ? state : "UNKNOWN")));
+        } catch (java.io.IOException ignored) {
+            event("DATABASE_CONNECTION_DIAGNOSTIC", "DIAGNOSTIC_SERIALIZATION_FAILED");
+        }
+    }
+    /** Fixed categories only: exception messages can contain credentials, URLs or SQL. */
+    static String connectionFailureCode(Throwable error) {
+        var causes = new ArrayList<Throwable>();
+        var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        var pending = new ArrayDeque<Throwable>();
+        if (error != null) pending.add(error);
+        while (!pending.isEmpty() && causes.size() < 16) {
+            Throwable cause = pending.removeFirst();
+            if (!seen.add(cause)) continue;
+            causes.add(cause);
+            if (cause.getCause() != null) pending.addLast(cause.getCause());
+            if (cause instanceof SQLException sql && sql.getNextException() != null) pending.addLast(sql.getNextException());
+        }
+        // Prefer the specific cause to its generic JDBC/SSL wrapper.
+        for (Throwable cause : causes) {
+            if (cause instanceof java.security.cert.CertificateException ||
+                cause instanceof java.security.cert.CertPathValidatorException ||
+                cause instanceof java.security.cert.CertPathBuilderException) return "TLS_CERTIFICATE_FAILURE";
+        }
+        for (Throwable cause : causes) {
+            if (cause instanceof java.net.UnknownHostException) return "DNS_LOOKUP_FAILED";
+            if (cause instanceof java.net.NoRouteToHostException) return "NETWORK_ROUTE_FAILED";
+            if (cause instanceof java.net.ConnectException) return "TCP_CONNECTION_FAILED";
+            if (cause instanceof java.net.SocketTimeoutException) return "SOCKET_TIMEOUT";
+            if (cause instanceof java.io.FileNotFoundException || cause instanceof NoSuchFileException) return "CONNECTION_FILE_UNAVAILABLE";
+            if (cause instanceof AccessDeniedException || cause instanceof SecurityException) return "CONNECTION_ACCESS_DENIED";
+        }
+        for (Throwable cause : causes) {
+            if (cause instanceof javax.net.ssl.SSLException) return "TLS_NEGOTIATION_FAILED";
+            if (cause instanceof java.net.SocketException) return "SOCKET_IO_FAILED";
+        }
+        for (Throwable cause : causes) {
+            if (cause instanceof SQLException sql && sql.getSQLState() != null && sql.getSQLState().startsWith("28")) return "DATABASE_AUTHENTICATION_FAILED";
+            if (cause instanceof java.io.IOException) return "CONNECTION_IO_FAILED";
+        }
+        return "CONNECTION_FAILURE_UNCLASSIFIED";
     }
     static void initialize(String url, Credential admin, List<Credential> users, Path root, Map<String,List<String>> ownership, boolean apply) throws Exception {
         try (Connection c = connect(url, admin)) {

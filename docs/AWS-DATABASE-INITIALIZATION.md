@@ -158,3 +158,53 @@ storage, logs, secrets and the existing NAT can still incur charges.
 Sources: ADR-007; [Aurora TLS](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.SSL.html);
 [pgJDBC TLS verification](https://jdbc.postgresql.org/documentation/ssl/);
 [PostgreSQL SCRAM](https://www.postgresql.org/docs/16/sasl-authentication.html).
+
+## Diagnosing a connection failure before migrations
+
+Tracked under A03-DBINIT1. A successful psql query from a CloudShell VPC
+environment proves that client's connection, authentication and TLS. It does not
+prove the Fargate task's network attachment or JDBC client behavior. The console
+query editor uses RDS Data API, a different path; do not enable it as a workaround
+for a failing direct PostgreSQL connection.
+
+The initializer emits DATABASE_CONNECTION_PHASE with DRIVER_LOOKUP, CONNECT and
+CONNECTED as those operations occur. A connection failure adds a fixed diagnostic
+code and a JSON exception record containing only exception/cause class names,
+validated SQL state and a fixed safe description. Raw exception messages, stack
+traces, connection URLs, usernames and passwords are never diagnostic fields.
+Unknown causes still report safe type metadata with CONNECTION_FAILURE_UNCLASSIFIED.
+DRIVER_LOOKUP checks driver selection without opening another connection; the
+original SQLException is rethrown and the task still fails. There is no automatic
+retry, TLS downgrade, password reset, grant change or migration behavior change.
+
+| Diagnostic | Investigate |
+|---|---|
+| JDBC_DRIVER_UNAVAILABLE | Packaged alternate launcher JDBC driver discovery |
+| DNS_LOOKUP_FAILED / NETWORK_ROUTE_FAILED | Task DNS and actual network attachment |
+| TCP_CONNECTION_FAILED / SOCKET_TIMEOUT | Task path, database readiness and connection timeout |
+| CONNECTION_FILE_UNAVAILABLE / CONNECTION_ACCESS_DENIED | Container file availability and runtime permissions |
+| TLS_CERTIFICATE_FAILURE / TLS_NEGOTIATION_FAILED | JDBC trust bundle, certificates, hostname and TLS setup |
+| DATABASE_AUTHENTICATION_FAILED | Selected database identity and existing secret binding |
+| CONNECTION_FAILURE_UNCLASSIFIED | Safe exception and cause types; do not infer a root cause from 08001 alone |
+
+The explicit network-check argument resolves the accepted database hostname and
+opens/closes one TCP socket on port 5432 with a 15-second connect timeout. It exits
+before constructing the Secrets Manager client or accessing JDBC/migrations.
+DATABASE_NETWORK_SUCCEEDED / TCP_CONNECTED means transport connectivity only;
+it does not verify PostgreSQL authentication, TLS or SQL access. DNS failures and
+TCP failures use the same safe diagnostic classification. The existing launcher
+accepts network-check as a mode and supplies that argument with verify as the
+fallback environment mode, while preserving its account/revision/image/role
+guards, private subnets, migration SG, count=1 and explicit attempt identity.
+
+Use the existing exact-revision CodeBuild validate then publish-init workflow for
+this change. Review the fresh payment image scan and digest, and synth/diff/update
+the task-only stack before testing. First launch network-check with the reviewed
+source revision and a distinct explicit attempt, then inspect that task's status
+and log. After transport passes, use explicit verify mode: on the
+observed empty database, CONNECTED followed by PREFLIGHT and DATABASE_NOT_INITIALIZED
+is the expected successful-connection diagnostic outcome (task exit remains 1).
+Only an explicitly reviewed apply followed by successful separate verification
+can complete database initialization. Reuse each requested operation's saved ID
+for status/log checks; never implicitly restart a failed task. The VPC CloudShell
+home is ephemeral, so keep the persistent deployment checkout in ordinary CloudShell.

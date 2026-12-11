@@ -34,3 +34,13 @@ test.each(['account','digest','active'])('refuses %s drift before launching',bad
  const f=fixture(bad);expect(()=>f.run()).toThrow();expect(f.calls.some(c=>c.args[1]==='run-task')).toBe(false);
 });
 test('rejects ambiguous mode before any command',()=>{const f=fixture();expect(()=>f.run('auto')).toThrow('EXPLICIT_MODE_REVISION_ATTEMPT_REQUIRED');expect(f.calls).toHaveLength(0);});
+
+test('network-only launch selects a credential-free argument and preserves safe fallback mode and private networking',()=>{
+ const f=fixture();expect(f.run('network-check').mode).toBe('network-check');
+ const call=f.calls.find(c=>c.args[0]==='ecs'&&c.args[1]==='run-task');
+ const value=(key:string)=>call.args[call.args.indexOf(key)+1];
+ expect(JSON.parse(value('--overrides')).containerOverrides).toEqual([{name:'database-initialization',environment:[{name:'DB_INIT_MODE',value:'verify'}],command:['network-check']}]);
+ const network=JSON.parse(value('--network-configuration')).awsvpcConfiguration;
+ expect(network.assignPublicIp).toBe('DISABLED');expect(network.securityGroups).toEqual(['sg-0681732a6d783a9e0']);
+ expect(f.calls.some(c=>c.args[0]==='secretsmanager')).toBe(false);
+});
