@@ -42,6 +42,9 @@ USER appuser
 
 COPY --from=build /app/reconciliation-service/target/*.jar app.jar
 
+# Public RDS CA bundle for runtime verify-full Aurora connections.
+COPY payment-service/bootstrap-assets/us-west-2-bundle.pem /app/rds-ca.pem
+
 EXPOSE 8084
 
 ENTRYPOINT ["java", \

@@ -23,7 +23,9 @@
     "runtime-credentials:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/runtime-credentials.ts\" --output cdk.runtime-credentials.out",
     "database-init:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/database-initialization.ts\" --output cdk.database-init.out",
     "messaging:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-messaging.ts\" --output cdk.messaging.out",
-    "messaging:check": "node scripts/messaging-check.cjs"
+    "messaging:check": "node scripts/messaging-check.cjs",
+    "services:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-services.ts\" --output cdk.services.out",
+    "services:release": "node scripts/runtime-release.cjs"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
