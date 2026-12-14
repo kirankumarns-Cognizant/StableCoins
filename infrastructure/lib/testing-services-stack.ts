@@ -6,6 +6,7 @@ import { Construct } from 'constructs';
 import { BACKEND_IMAGES } from './container-registry-stack';
 import { INIT_SECRETS } from './database-initialization-stack';
 import { MESSAGING_BUS, QUEUE_OWNERS, messagingQueueName, MessagingQueue } from './testing-messaging-contract';
+import { TestingApiAccess } from './testing-api-access';
 
 export type BackendService = typeof BACKEND_IMAGES[number];
 export interface RuntimeRelease { sourceRevision: string; images: Record<BackendService, string>; }
@@ -23,6 +24,7 @@ export function validateRuntimeRelease(value: RuntimeRelease, revision: string):
 export interface TestingServicesProps extends cdk.StackProps {
   targetAccount: string; sourceRevision: string; release: RuntimeRelease;
   workloadState?: string; activationConfirmation?: string;
+  apiAccess?: string; accessConfirmation?: string;
 }
 
 /** Staged by default. Running state starts six real service processes and must be explicit. */
@@ -36,6 +38,10 @@ export class TestingServicesStack extends cdk.Stack {
     if (!['stopped', 'running'].includes(state)) throw Error('SERVICES_STATE_INVALID');
     if (state === 'running' && props.activationConfirmation !== 'stablecoins-testing-cluster')
       throw Error('SERVICES_ACTIVATION_CONFIRMATION_REQUIRED');
+    const apiAccess = props.apiAccess ?? 'disabled';
+    if (!['disabled', 'regional'].includes(apiAccess)) throw Error('SERVICES_API_ACCESS_INVALID');
+    if (apiAccess === 'regional' && props.accessConfirmation !== 'stablecoins-testing-cluster')
+      throw Error('SERVICES_API_ACCESS_CONFIRMATION_REQUIRED');
     super(scope, id, { ...props, env: { account: props.targetAccount, region: 'us-west-2' },
       analyticsReporting: false, terminationProtection: true, synthesizer: new cdk.CliCredentialsStackSynthesizer() });
     cdk.Tags.of(this).add('Project', 'StableCoins'); cdk.Tags.of(this).add('Environment', 'test');
@@ -53,6 +59,7 @@ export class TestingServicesStack extends cdk.Stack {
     });
     const issuer = 'https://cognito-idp.us-west-2.amazonaws.com/us-west-2_GHIZSiqQY';
     const urls: Record<string, string> = {};
+    const access = apiAccess === 'regional' ? new TestingApiAccess(this, 'ApiAccess', RUNTIME_GROUPS, RUNTIME_PORTS, BACKEND_IMAGES) : undefined;
     BACKEND_IMAGES.forEach((service, index) => {
       const port = RUNTIME_PORTS[index];
       urls[service] = `http://${service}.${RUNTIME_DNS}:${port}`;
@@ -101,15 +108,18 @@ export class TestingServicesStack extends cdk.Stack {
             'awslogs-region': 'us-west-2', 'awslogs-stream-prefix': 'service' } },
         }],
       });
-      new ecs.CfnService(this, service + 'Service', {
+      const ecsService = new ecs.CfnService(this, service + 'Service', {
         serviceName: 'stablecoins-testing-' + service, cluster: 'stablecoins-testing-cluster', taskDefinition: task.ref,
         desiredCount: state === 'running' ? 1 : 0, platformVersion: '1.4.0', enableExecuteCommand: false,
         capacityProviderStrategy: [{ capacityProvider: 'FARGATE', weight: 1 }],
         deploymentConfiguration: { deploymentCircuitBreaker: { enable: true, rollback: true }, minimumHealthyPercent: 100, maximumPercent: 200 },
         serviceRegistries: [{ registryArn: registry.attrArn }],
+        ...(access && index < 5 ? { loadBalancers: [{ targetGroupArn: access.targetGroups[index].ref,
+          containerName: service, containerPort: port }], healthCheckGracePeriodSeconds: 150 } : {}),
         networkConfiguration: { awsvpcConfiguration: { assignPublicIp: 'DISABLED',
           subnets: ['subnet-02caba1e30eba8830', 'subnet-07aa4b42296be359a'], securityGroups: [RUNTIME_GROUPS[index]] } },
       });
+      if (access && index < 5) for (const rule of access.rules) ecsService.addDependency(rule);
     });
     new cdk.CfnOutput(this, 'SourceRevision', { value: props.sourceRevision });
     new cdk.CfnOutput(this, 'WorkloadState', { value: state });

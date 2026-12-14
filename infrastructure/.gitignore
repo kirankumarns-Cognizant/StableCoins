@@ -39,3 +39,6 @@ cdk.messaging.out/
 
 cdk.services.out/
 runtime-release.*.json
+
+cdk.web.out/
+web-release.*.json

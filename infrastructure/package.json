@@ -25,7 +25,9 @@
     "messaging:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-messaging.ts\" --output cdk.messaging.out",
     "messaging:check": "node scripts/messaging-check.cjs",
     "services:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-services.ts\" --output cdk.services.out",
-    "services:release": "node scripts/runtime-release.cjs"
+    "services:release": "node scripts/runtime-release.cjs",
+    "web:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-web.ts\" --output cdk.web.out",
+    "web:release": "node scripts/frontend-release.cjs"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
