@@ -27,7 +27,8 @@
     "services:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-services.ts\" --output cdk.services.out",
     "services:release": "node scripts/runtime-release.cjs",
     "web:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-web.ts\" --output cdk.web.out",
-    "web:release": "node scripts/frontend-release.cjs"
+    "web:release": "node scripts/frontend-release.cjs",
+    "runtime:inspect": "node scripts/runtime-inspect.cjs"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

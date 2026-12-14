@@ -116,3 +116,83 @@ separate. No initialization or migration rerun is required by this stack.
 Rollback to stopped uses CDK with workloadState=stopped and the same reviewed
 manifest; it stops tasks but preserves database, queues, secrets and chain state.
 It is not an automated idle scheduler and does not remove the NAT gateway.
+
+
+## Read-only runtime inspection while application access is blocked
+
+A03-RUN1 permits independent runtime evidence collection while A03-WEB1 waits
+for the organization API Gateway decision. Use runtime:inspect with the accepted
+runtime-release manifest, not the infrastructure checkout revision. The helper
+has an AWS read-operation allowlist and never creates, updates, starts, stops,
+receives/deletes messages, retrieves credentials or submits business events.
+It follows current service task IDs rather than historical pasted task IDs.
+It reads role/secret references, not their credential values, and reduces log
+messages to counts and startup markers without printing messages or exceptions.
+
+Save the sanitized report in ordinary CloudShell home and print a compact view:
+
+```bash
+cd "$HOME/StableCoins-AWS/infrastructure" &&
+npm run --silent runtime:inspect -- \
+  runtime-release.cf820760766e88553dc9fbad0c7045c339805d31.json \
+  > "$HOME/.stablecoins-runtime-inspection.json" &&
+python3 - "$HOME/.stablecoins-runtime-inspection.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as handle:
+    report = json.load(handle)
+print(report['status'], '| stack:', report['stackStatus'])
+print('SERVICE | TASK CHECKS | STARTED | DB POOL | LISTENER STARTS | RECENT ERRORS | FLOW FLAG | MEMBERSHIP CONFIG')
+for service in report['services']:
+    for task in service.get('tasks', []):
+        print(service['service'],
+              'PASS' if all(task['checks'].values()) else 'REVIEW',
+              task['startup']['applicationStarted'],
+              task['startup']['databasePoolStarted'],
+              task['startup']['listenerStarts'],
+              task['recent']['errors'],
+              task['declaredFeatures']['paymentFlow'],
+              task['membershipConfiguration'], sep=' | ')
+    if service['findings']:
+        print('REVIEW:', service['service'], ', '.join(service['findings']))
+print('Functional acceptance:', report['applicationAcceptance'])
+print('Sanitized detail report:', sys.argv[1])
+PY
+```
+
+Rerunning obtains a fresh snapshot and replaces only this local report. It never
+restarts an unhealthy or failed task. A permissions/network failure stops the
+inspection; it is not resource absence. First 200 and latest 100 returned events
+are bounded windows that may overlap; missing startup markers or zero error
+counts do not establish complete history or successful message processing.
+Hikari/JPA markers are observations rather than proof of current SQL-session
+identity, ownership permissions, TLS session parameters or full query coverage.
+Reconciliation uses JDBC and has no JPA initialization requirement.
+
+Feature values are explicit task-environment declarations, not guessed effective
+application values. NOT_SET must be interpreted against the accepted source and
+any external configuration. Membership configuration presence is not proof of
+valid subjects, customer IDs or roles. Do not print membership contents or reuse
+Codespaces localhost/profile settings to work around a denied deployment.
+RUNTIME_SNAPSHOT_COLLECTED means inspection completed, not stage 2/5 closure.
+
+### Connected acceptance evidence boundaries
+
+The current acceptance queue stays in A03-RUN1/A03-WEB1 in the central backlog.
+Use this matrix to distinguish what each evidence type can establish:
+
+| Evidence | What it establishes | Additional connected evidence required |
+| --- | --- | --- |
+| Healthy exact-digest task and correct task bindings | Reviewed runtime is active with intended configuration references | SQL identity/permissions and service functionality |
+| Database pool/JPA startup | Relevant startup initialization was observed | Per-service SQL access, ownership boundaries and live TLS evidence |
+| SQS listener startup | Listener container initialized | Scoped receive/acknowledgement, idempotency and error/DLQ handling in approved functional acceptance |
+| Configured issuer/client/scope | Intended authentication settings exist | Signature, expiry, client/scope and customer/role rejection tests |
+| No explicit customer membership setting | An application authorization prerequisite needs review | Approved server-owned subject/customer/role bindings; never authorization bypass |
+| Flow/execution flags absent or disabled | Business capability is not yet accepted as active | Coordinated configuration review and explicit functional activation |
+
+Before enabling payment-flow components, review both flow and execution gates,
+existing workers/outbox records, customer membership and public/internal caller
+boundaries. execution=false is not a universal read-only promise for every
+consumer. Keep testnet, private Besu, issuer, AI and manual ledger writes at
+reviewed defaults; no automatic activation, test payments, seeding or migrations
+are part of this inspector. API/frontend deployment remains blocked pending the
+organization decision; do not substitute an ALB-only or other bypass topology.
