@@ -196,3 +196,69 @@ consumer. Keep testnet, private Besu, issuer, AI and manual ledger writes at
 reviewed defaults; no automatic activation, test payments, seeding or migrations
 are part of this inspector. API/frontend deployment remains blocked pending the
 organization decision; do not substitute an ALB-only or other bypass topology.
+
+
+## Recorded demo memberships on ECS - 15 December 2026
+
+A03-RUN1: the owner cannot reopen Codespaces. Read-only Cognito checks matched
+all six recorded Oregon subjects, enabled and confirmed. The existing migration
+helper records their two customer memberships and payment roles. The owner
+prepared `.local/aws-runtime-memberships.json` using those exact mappings;
+MEMBERSHIP_CANDIDATE_READY is local file preparation, not deployed authorization.
+Only memberships are recovered. Do not infer the unavailable private routing,
+wallet, bank, beneficiary or provider overrides from the illustrative defaults.
+
+The optional `membershipConfig` context reads that candidate. The stack accepts
+only its app/access/memberships structure, all six recorded subjects, their
+recorded customer IDs and exact payment roles. Unknown settings, changed
+customers, extra users and issuer privileges fail synthesis. Explicit
+`membershipConfirmation=stablecoins-testing-cluster` is required. The same
+canonical JSON goes into the six backend task environments through
+SPRING_APPLICATION_JSON; no subject mapping is returned in stack outputs.
+These mappings are server-side access configuration, not credentials. Principals
+with task-definition/template read permission can see them. Never add tokens,
+passwords, personal attributes or other private settings to this candidate.
+
+This changes task definitions and rolls running tasks on deployment. The
+accepted runtime image digests, own roles/secrets, network, database, migration
+settings and all feature defaults remain unchanged. No image publication is
+needed. It creates no Cognito user, customer row, policy record or financial
+operation. Membership registration alone does not accept customer prerequisites,
+routing policies, authorization behavior or business workflows.
+
+First pull the published implementation and validate that exact checkout in the
+existing managed CodeBuild validate mode. Preserve the exact build ID and check
+that same build on reruns; failed or denied work must not trigger another start.
+Only after managed validation succeeds, synthesize/diff the candidate:
+
+```bash
+cd "$HOME/StableCoins-AWS/infrastructure" &&
+TMPDIR="$HOME/.stablecoins-tmp" npm run services:cdk -- diff StableCoinsTestServices \
+  -c targetAccount=640237069320 \
+  -c sourceRevision=cf820760766e88553dc9fbad0c7045c339805d31 \
+  -c imageManifest=runtime-release.cf820760766e88553dc9fbad0c7045c339805d31.json \
+  -c workloadState=running \
+  -c activationConfirmation=stablecoins-testing-cluster \
+  -c membershipConfig=../.local/aws-runtime-memberships.json \
+  -c membershipConfirmation=stablecoins-testing-cluster \
+  --change-set=false
+```
+
+This is a review command, not deployment. Expected changes are six task-definition
+replacements for membership configuration, their ECS service references, and
+MembershipState=recorded-demo-configured. Review the full diff; no image, IAM,
+network, workflow or API Gateway change is intended. Keep the full diff private
+if it contains identity mappings; share a summary without subjects. Do not
+include apiAccess=regional while its SCP blocker is unresolved. If the platform
+has separately approved and deployed API access by then, stop and reconcile the
+new desired state rather than removing existing access through omitted context.
+
+After the reviewed deployment, inspect its exact stack status plus current
+six-service counts, task health, image agreement and bounded logs using the
+existing inspector. Its CONFIGURATION_REFERENCE_REQUIRES_REVIEW indicator is not
+proof that Spring bound the memberships or that API authorization passed.
+Require connected allowed/denied customer/role tests before A03-RUN1 closure.
+Retain both membership context arguments on subsequent service deployments to
+preserve this configuration. Omission deliberately restores the unconfigured
+state; review that as an access revocation, never an incidental default.
+A03-WEB1 remains blocked; this is not a policy workaround.

@@ -987,3 +987,8 @@ Follow docs/AWS-APPLICATION-ACCESS-PREPARATION.md and A03-WEB1. Preserve accepte
 ## Independent runtime checks during API policy review
 
 While A03-WEB1 is blocked on the organization API Gateway policy, continue A03-RUN1 using the read-only runtime:inspect section of docs/AWS-BACKEND-SERVICES-PREPARATION.md. Preserve the accepted runtime image manifest; no new image build or AWS deployment is required for this inspection helper. Run from ordinary CloudShell, save only its sanitized output, and inspect current task IDs. Failed reads do not authorize creation or retries. Flow/membership settings remain subject to coordinated configuration and connected acceptance; do not flip flags, seed users/data or submit events merely to obtain startup evidence. Resume the access deployment only after an approved policy-compliant path is confirmed. Never delete the rolled-back services stack to work around the deny.
+
+
+## Continue with unavailable Codespaces configuration
+
+For A03-RUN1 follow the recorded-membership section of docs/AWS-BACKEND-SERVICES-PREPARATION.md. Six matching Cognito subjects support recovery of recorded demo memberships, not unavailable private routing/wallet/provider settings. Keep candidate files ignored. Exact-source managed validation precedes diff review and any task rollout. Use membershipConfig plus membershipConfirmation explicitly and preserve them in future service deployments. Do not enable financial workers, infer policy/customer data, recreate users or add issuer roles. Current API Gateway SCP blocker remains; no regional access retry is part of this work. Keep accepted runtime image manifest separate from the new infrastructure checkout revision.

@@ -19,14 +19,7 @@ const settings = {
   IDENTITY_TOKEN_URI: login + '/oauth2/token',
   ROUTING_AGENT_ENABLED: 'false',
 };
-const subjects = [
-  ['247824c8-3061-70d6-0d45-6955c0015bb6', '18d1b330-c071-707d-09da-71f04692cbfb', 'a', false],
-  ['34888428-6031-70b4-4976-83af1d3c9c8b', 'f84133c0-b0b1-70af-8fa5-916b0ff50c69', 'a', true],
-  ['c47804e8-8011-7069-bec0-261bdc17db22', '1871d330-0091-7084-c14f-b9930b0569bd', 'a', true],
-  ['64380428-6071-7008-3f64-e174f45151bb', '3821c3e0-a0e1-70e1-cb85-858ea69bfd71', 'b', false],
-  ['e40874d8-7061-7043-4ca5-406dfc6d7e71', '18010300-30d1-709b-789a-153387f9257e', 'b', true],
-  ['247804d8-60c1-7041-4c1e-29e421671681', '58513350-e0c1-70d5-df55-0cd33ed7ed83', 'b', true],
-];
+const subjects = require('../infrastructure/lib/oregon-demo-subjects.json');
 
 function replaceProperties(text, values, environment = false) {
   const lines = text.split(/\r?\n/).filter(line => {

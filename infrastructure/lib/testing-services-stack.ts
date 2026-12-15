@@ -7,6 +7,7 @@ import { BACKEND_IMAGES } from './container-registry-stack';
 import { INIT_SECRETS } from './database-initialization-stack';
 import { MESSAGING_BUS, QUEUE_OWNERS, messagingQueueName, MessagingQueue } from './testing-messaging-contract';
 import { TestingApiAccess } from './testing-api-access';
+import { validatedDemoMembershipJson } from './testing-memberships';
 
 export type BackendService = typeof BACKEND_IMAGES[number];
 export interface RuntimeRelease { sourceRevision: string; images: Record<BackendService, string>; }
@@ -25,6 +26,7 @@ export interface TestingServicesProps extends cdk.StackProps {
   targetAccount: string; sourceRevision: string; release: RuntimeRelease;
   workloadState?: string; activationConfirmation?: string;
   apiAccess?: string; accessConfirmation?: string;
+  membershipConfiguration?: unknown; membershipConfirmation?: string;
 }
 
 /** Staged by default. Running state starts six real service processes and must be explicit. */
@@ -42,6 +44,12 @@ export class TestingServicesStack extends cdk.Stack {
     if (!['disabled', 'regional'].includes(apiAccess)) throw Error('SERVICES_API_ACCESS_INVALID');
     if (apiAccess === 'regional' && props.accessConfirmation !== 'stablecoins-testing-cluster')
       throw Error('SERVICES_API_ACCESS_CONFIRMATION_REQUIRED');
+    const hasMemberships = props.membershipConfiguration !== undefined;
+    if (hasMemberships && props.membershipConfirmation !== 'stablecoins-testing-cluster')
+      throw Error('SERVICES_MEMBERSHIP_CONFIRMATION_REQUIRED');
+    if (!hasMemberships && props.membershipConfirmation !== undefined)
+      throw Error('SERVICES_MEMBERSHIP_CONFIGURATION_REQUIRED');
+    const membershipJson = hasMemberships ? validatedDemoMembershipJson(props.membershipConfiguration) : undefined;
     super(scope, id, { ...props, env: { account: props.targetAccount, region: 'us-west-2' },
       analyticsReporting: false, terminationProtection: true, synthesizer: new cdk.CliCredentialsStackSynthesizer() });
     cdk.Tags.of(this).add('Project', 'StableCoins'); cdk.Tags.of(this).add('Environment', 'test');
@@ -82,6 +90,7 @@ export class TestingServicesStack extends cdk.Stack {
         ROUTING_AGENT_ENABLED: 'false', BESU_PRIVATE_DEMO_ENABLED: 'false', BESU_FUNDING_EVENTS_ENABLED: 'false',
         SOURCE_REVISION: props.sourceRevision,
       };
+      if (membershipJson !== undefined) environment.SPRING_APPLICATION_JSON = membershipJson;
       for (const key of Object.keys(QUEUE_OWNERS) as MessagingQueue[]) {
         if (key !== 'messaging-check') environment['SQS_' + key.replace(/-/g, '_').toUpperCase() + '_QUEUE_NAME'] = messagingQueueName(key);
       }
@@ -123,6 +132,7 @@ export class TestingServicesStack extends cdk.Stack {
     });
     new cdk.CfnOutput(this, 'SourceRevision', { value: props.sourceRevision });
     new cdk.CfnOutput(this, 'WorkloadState', { value: state });
+    new cdk.CfnOutput(this, 'MembershipState', { value: hasMemberships ? 'recorded-demo-configured' : 'unconfigured' });
     new cdk.CfnOutput(this, 'ServiceUrls', { value: JSON.stringify(urls) });
     new cdk.CfnOutput(this, 'ImageDigests', { value: JSON.stringify(props.release.images) });
   }
