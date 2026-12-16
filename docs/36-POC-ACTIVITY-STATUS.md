@@ -2318,3 +2318,13 @@ factory assertions reject both declared and ambient payment-signer reuse before
 secret access. Logs remain local. A03-I1 and I04 remain in progress; this is not
 AWS deployment or connected mint acceptance. Next prepare the exact-source
 managed-validation increment; retain issuer-disabled current runtime.
+
+
+## 16 December 2026 - Docker Hub rate limit blocks managed issuer tests
+
+Owner supplied failed CodeBuild contexts/log tail for8c59e4fb-9651-4029-8e29-be7d423886a7 at431be43. Docker Hub HTTP429 prevented postgres:16-alpine container fetches for three payment DB suites; later modules were not executed. Actual build duration was about5m31s, not the chat waiting interval. Preparing the existing ECR Public-compatible fixture pattern for all six issuer-gate DB suites; Docker acceptance still requires a fresh managed build. No deployment or mint. A03-I1 remains in progress.
+
+Fixture repair validation: scoped Java test compilation succeeded on 16 December
+2026; Docker/SQL execution remains for CodeBuild. No integration pass inferred.
+All assertions and validation gates retained. Initial local sandbox/compiler and
+PowerShell invocation failures were resolved; final compile log is local-only.

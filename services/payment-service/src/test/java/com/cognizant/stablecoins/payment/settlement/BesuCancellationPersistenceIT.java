@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 /** PostgreSQL owner storage and account atomicity. External owner proofs are fixtures; full distributed acceptance is separate. */
 @Testcontainers
 class BesuCancellationPersistenceIT {
- @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>("postgres:16-alpine");
+ @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("public.ecr.aws/docker/library/postgres:16-alpine").asCompatibleSubstituteFor("postgres"));
  static JdbcTemplate jdbc;static TransactionTemplate tx;static Flyway flyway;
  final ObjectMapper mapper=new ObjectMapper().findAndRegisterModules();
  record Seed(SettlementExecutionClaim claim,BesuCancellationReads.Request request,UUID account){}

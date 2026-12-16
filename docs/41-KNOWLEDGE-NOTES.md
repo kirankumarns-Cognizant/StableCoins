@@ -1787,3 +1787,21 @@ material in memory. Institutional MPC/HSM/custody is a separate production desig
 not something that ordinary Secrets Manager storage automatically supplies.
 
 Sources: [AWS Secrets Manager best practices](https://docs.aws.amazon.com/secretsmanager/latest/userguide/best-practices.html); [AWS secret encryption](https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html); ADR-018.
+
+
+## Why can database integration tests fail before any assertion runs?
+
+Learned: 16 December 2026. Testcontainers first obtains a database container image
+and starts a disposable database. Registry authentication, download limits or
+network errors can stop that setup before the test code executes. HTTP429 from
+a registry is a rate-limit response; it does not establish that SQL, migrations
+or business rules failed. A failed setup is still a failed validation gate.
+
+A compatible image from another approved registry can remove that dependency on
+the original registry. The project already uses the Docker Official PostgreSQL
+image through ECR Public with Testcontainers' explicit compatibility declaration.
+Keep the same PostgreSQL version and all assertions, then rerun the real database
+tests. Compilation alone does not demonstrate container startup or SQL behavior.
+
+Sources: project DatabaseInitializationIT; Testcontainers PostgreSQLContainer and
+DockerImageName.asCompatibleSubstituteFor API usage in the versioned test fixtures.

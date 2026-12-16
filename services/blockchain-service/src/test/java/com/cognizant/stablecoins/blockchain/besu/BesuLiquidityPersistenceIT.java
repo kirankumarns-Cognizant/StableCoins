@@ -19,7 +19,7 @@ import static com.cognizant.stablecoins.blockchain.besu.BesuLiquidityStoreTest.*
 /** Real PostgreSQL locking/rollback and V7/V8/V9/V10/V11 constraints. Owner claim projections are storage fixtures; no chain or approval authority acceptance. */
 @Testcontainers
 class BesuLiquidityPersistenceIT {
-    @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>("postgres:16-alpine");
+    @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("public.ecr.aws/docker/library/postgres:16-alpine").asCompatibleSubstituteFor("postgres"));
     static JdbcTemplate jdbc;
     static TransactionTemplate tx;
     static final Clock CLOCK=Clock.fixed(NOW,ZoneOffset.UTC);

@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.*;
 /** Exercises the versioned SQL on disposable PostgreSQL, never the retained application database. */
 @Testcontainers
 class IssuerCustomerSetupIT {
-    @Container static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+    @Container static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("public.ecr.aws/docker/library/postgres:16-alpine").asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("stablecoins");
     static JdbcTemplate jdbc; static String setup;
     static final UUID CUSTOMER = UUID.fromString("11111111-1111-1111-1111-111111111111");

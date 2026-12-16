@@ -153,3 +153,16 @@ permissions nor reserve/supply reconciliation.
   granted by setup. Redemption APIs, customer signing consent, approval/payout
   orchestration, payable accounting and redemption reconciliation are still I05.
 - The Compose setup is non-root Linux/local only. The optional AWS_PRIVATE_DEMO runtime uses scoped Secrets Manager references rather than mounted signing files; no AWS deployment or public token issuance is enabled by adding this code. POSIX file modes still require connected Linux validation for local setup.
+
+
+## Managed PostgreSQL fixture image source
+
+The six issuer-gate PostgreSQL integration suites use
+public.ecr.aws/docker/library/postgres:16-alpine as a declared compatible
+substitute for postgres, matching the existing DatabaseInitializationIT fixture.
+This avoids Docker Hub's unauthenticated pull quota on CodeBuild's shared egress.
+It changes only disposable test-container sourcing. Every database assertion and
+the fresh, nonempty, zero-failure/error/skip report requirement remains mandatory.
+If the mirror cannot be fetched, validation fails rather than falling back to a
+retained database or skipping Docker tests. Run a new exact-source validation
+attempt after a published fix; do not automatically restart the old failed build.

@@ -751,3 +751,26 @@ under I04, durable AWS Besu/provisioning/setup, permissions/secret/key review,
 private browser access under proposed ADR-019, real connected mint/accounting/
 reconciliation and restart/restore evidence. No burning, mint or AWS resource
 change was performed. Do not mark I04/A03-I1 complete from this adapter increment.
+
+
+## 16 December 2026 - Managed PostgreSQL image pull failure
+
+A03-I1 managed validation build8c59e4fb-9651-4029-8e29-be7d423886a7 FAILED in
+PRE_BUILD at exact431be43. Owner log shows Docker Hub HTTP429 unauthenticated
+pull-rate limit for postgres:16-alpine. Affected payment DB suites could not
+start; downstream reactor modules were skipped, so no integrated acceptance is
+established. Build ran06:34:33-06:40:03UTC (12:04:33-12:10:03IST), about5m31s.
+Change the six issuer-gate PostgreSQL fixtures to the ECR Public Docker Official
+Image compatible substitute already used by DatabaseInitializationIT. Preserve
+all test selection, assertions, report freshness and zero-skip gates. Do not
+blindly restart the failed build or weaken validation. No runtime image, Aurora,
+issuer activation or financial operation is changed by the test-fixture repair.
+
+16 December 2026 fixture-fix validation: Java test-compile passed across payment,
+blockchain and settlement-ledger modules after switching six disposable Postgres
+fixtures to the existing ECR Public-compatible image source. Tests were not run
+locally because Docker is unavailable; this is compilation evidence only. Initial
+sandbox compiler-resource failure and a PowerShell option-quoting mistake were
+resolved before the successful 1m31s compilation. Publish the narrow fixture fix
+and run a fresh exact-source managed validation attempt; prior failed build is
+retained as failure evidence. No business runtime code or acceptance gate changed.

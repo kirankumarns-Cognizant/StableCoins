@@ -27,7 +27,7 @@ import static com.cognizant.stablecoins.ledger.besu.BesuAccountingTestData.*;
 @Transactional(propagation=Propagation.NOT_SUPPORTED)
 @Import({LedgerPostingService.class,AccountingProperties.class,AccountingPolicy.class,BesuAccountingPolicy.class,BesuAccountingService.class})
 class BesuCancellationAccountingPersistenceIT {
- @Container static PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>("postgres:16-alpine");
+ @Container static PostgreSQLContainer<?> postgres=new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("public.ecr.aws/docker/library/postgres:16-alpine").asCompatibleSubstituteFor("postgres"));
  @DynamicPropertySource static void database(DynamicPropertyRegistry r){r.add("spring.datasource.url",postgres::getJdbcUrl);r.add("spring.datasource.username",postgres::getUsername);r.add("spring.datasource.password",postgres::getPassword);}
  @Autowired JdbcTemplate jdbc;@Autowired LedgerPostingService ledger;@Autowired BesuAccountingService accounting;@Autowired PlatformTransactionManager manager;
  @MockBean BesuAccountingStore originals;

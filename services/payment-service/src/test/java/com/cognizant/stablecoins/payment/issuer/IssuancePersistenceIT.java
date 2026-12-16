@@ -8,7 +8,7 @@ import java.math.*;import java.time.*;import java.sql.Timestamp;import java.util
 import static org.assertj.core.api.Assertions.*;
 @Testcontainers class IssuancePersistenceIT {
 
- @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>("postgres:16-alpine");
+ @Container static final PostgreSQLContainer<?> POSTGRES=new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("public.ecr.aws/docker/library/postgres:16-alpine").asCompatibleSubstituteFor("postgres"));
  static JdbcTemplate jdbc;static TransactionTemplate tx;
  @BeforeAll static void schema(){var ds=new DriverManagerDataSource(POSTGRES.getJdbcUrl(),POSTGRES.getUsername(),POSTGRES.getPassword());
   int n=0;for(var module:List.of("payment-service","compliance-quote-service","blockchain-service","settlement-ledger-service","reconciliation-service")){
