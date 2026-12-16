@@ -14,6 +14,7 @@ export const API_SERVICE_ROUTES = [
   { index: 3, paths: ['/api/v1/ledger', '/api/v1/ledger/*'] },
   { index: 2, paths: ['/api/v1/blockchain', '/api/v1/blockchain/*'] },
   { index: 1, paths: ['/api/v1/quotes', '/api/v1/quotes/*'] },
+  { index: 0, paths: ['/api/v1/issuer', '/api/v1/issuer/*'] },
   { index: 0, paths: ['/api/v1/payments', '/api/v1/payments/*'] },
 ];
 export const ACCESS_SUBNETS = ['subnet-02caba1e30eba8830', 'subnet-07aa4b42296be359a'];

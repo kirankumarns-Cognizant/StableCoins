@@ -27,7 +27,7 @@ test('regional ingress stays private with exact link-to-ALB-to-five-service SG p
     const p = service.Properties; expect(p.DesiredCount).toBe(1);
     if (p.ServiceName.endsWith('visa-simulator')) { expect(p.LoadBalancers).toBeUndefined(); continue; }
     expect(p.LoadBalancers).toHaveLength(1); expect(p.HealthCheckGracePeriodSeconds).toBe(150);
-    expect(service.DependsOn).toHaveLength(7);
+    expect(service.DependsOn).toHaveLength(8);
   }
   for (const type of ['AWS::IAM::Policy', 'AWS::IAM::Role', 'AWS::SecretsManager::Secret', 'AWS::RDS::DBCluster', 'AWS::Cognito::UserPoolClient'])
     expect(resources(t, type)).toHaveLength(0);
@@ -57,4 +57,19 @@ test('JWT is mandatory, validates known clients, requires access-token scopes an
 test('adding access preserves task definitions, financial flags and digest bindings exactly', () => {
   const enabled = synth(), baseline = synth({ apiAccess: 'disabled', accessConfirmation: undefined });
   expect(resources(enabled, 'AWS::ECS::TaskDefinition')).toEqual(resources(baseline, 'AWS::ECS::TaskDefinition'));
+});
+
+
+test('issuer APIs route to the existing payment owner without activating issuer capabilities', () => {
+  const t = synth();
+  const rule = resources(t, 'AWS::ElasticLoadBalancingV2::ListenerRule')
+    .find(r => r.Properties.Conditions[0].PathPatternConfig.Values.includes('/api/v1/issuer/*'));
+  expect(rule.Properties.Conditions[0].PathPatternConfig.Values).toEqual(['/api/v1/issuer', '/api/v1/issuer/*']);
+  const paymentTarget = Object.entries<any>(t.Resources).find(([, r]) =>
+    r.Type === 'AWS::ElasticLoadBalancingV2::TargetGroup' && r.Properties.Port === 8080)![0];
+  expect(rule.Properties.Actions).toEqual([{ Type: 'forward', TargetGroupArn: { Ref: paymentTarget } }]);
+  for (const task of resources(t, 'AWS::ECS::TaskDefinition')) {
+    const env = task.Properties.ContainerDefinitions[0].Environment;
+    expect(env.some((entry: any) => /ISSUER.*ENABLED/.test(entry.Name))).toBe(false);
+  }
 });

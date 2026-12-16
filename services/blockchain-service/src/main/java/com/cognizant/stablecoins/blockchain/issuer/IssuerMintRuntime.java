@@ -16,8 +16,29 @@ public final class IssuerMintRuntime implements AutoCloseable {
  private final BesuRpc rpc;private final IssuerSettings settings;private final Set<String> validators;
  private final java.util.function.Supplier<WalletSigningService> signerFactory;private WalletSigningService signer;
  public IssuerMintRuntime(Environment env,IssuerSettings settings){
-  this(new BesuHttpRpc(required(env,"rpc-url")),settings,Set.of(required(env,"validators").toLowerCase(Locale.ROOT).split(",")),
-   ()->new BesuKeystoreSigningService(Path.of(required(env,"keystore-file")),Path.of(required(env,"password-file")),settings.identity().minter(),env.getProperty("blockchain.wallet-address")));
+  this(new BesuHttpRpc(rpcEndpoint(env)),settings,Set.of(required(env,"validators").toLowerCase(Locale.ROOT).split(",")),
+   signerFactory(env,settings));
+ }
+ static String rpcEndpoint(Environment env){
+  String endpoint=required(env,"rpc-url");
+  if(IssuerRuntimePolicy.aws(env)){
+   try{
+    var uri=java.net.URI.create(endpoint);String host=uri.getHost();
+    boolean internal=host!=null&&host.endsWith(".stablecoins-testing.internal");
+    if(host!=null&&host.matches("10\\.1\\.[0-9]{1,3}\\.[0-9]{1,3}")){
+     var octets=host.split("\\.");internal=Integer.parseInt(octets[2])<=255&&Integer.parseInt(octets[3])<=255;
+    }
+    boolean port=("http".equals(uri.getScheme())&&uri.getPort()==8545)||
+      ("https".equals(uri.getScheme())&&(uri.getPort()==-1||uri.getPort()==443||uri.getPort()==8545));
+    if(!internal||!port||uri.getUserInfo()!=null||uri.getQuery()!=null||uri.getFragment()!=null||
+      !(uri.getPath().isEmpty()||uri.getPath().equals("/")))throw new IllegalArgumentException();
+   }catch(Exception ignored){throw IssuerContract.invalid("AWS_PRIVATE_RPC_REQUIRED");}
+  }
+  return endpoint;
+ }
+ private static java.util.function.Supplier<WalletSigningService> signerFactory(Environment env,IssuerSettings settings){
+  if(IssuerRuntimePolicy.aws(env))return AwsIssuerSigningService.factory(env,settings.identity().minter(),env.getProperty("blockchain.wallet-address"));
+  return ()->new BesuKeystoreSigningService(Path.of(required(env,"keystore-file")),Path.of(required(env,"password-file")),settings.identity().minter(),env.getProperty("blockchain.wallet-address"));
  }
  IssuerMintRuntime(BesuRpc rpc,IssuerSettings settings,Set<String> validators,java.util.function.Supplier<WalletSigningService> signer){
   this.rpc=rpc;this.settings=settings;this.validators=Set.copyOf(validators);signerFactory=signer;

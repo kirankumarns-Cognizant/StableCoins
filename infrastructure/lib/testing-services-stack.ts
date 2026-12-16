@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as discovery from 'aws-cdk-lib/aws-servicediscovery';
 import { Construct } from 'constructs';
 import { BACKEND_IMAGES } from './container-registry-stack';
@@ -8,6 +9,7 @@ import { INIT_SECRETS } from './database-initialization-stack';
 import { MESSAGING_BUS, QUEUE_OWNERS, messagingQueueName, MessagingQueue } from './testing-messaging-contract';
 import { TestingApiAccess } from './testing-api-access';
 import { validatedDemoMembershipJson } from './testing-memberships';
+import { prepareAwsIssuerRuntime } from './testing-issuer-runtime';
 
 export type BackendService = typeof BACKEND_IMAGES[number];
 export interface RuntimeRelease { sourceRevision: string; images: Record<BackendService, string>; }
@@ -27,6 +29,7 @@ export interface TestingServicesProps extends cdk.StackProps {
   workloadState?: string; activationConfirmation?: string;
   apiAccess?: string; accessConfirmation?: string;
   membershipConfiguration?: unknown; membershipConfirmation?: string;
+  issuerConfiguration?: unknown; issuerState?: string; issuerConfirmation?: string; issuerMintConfirmation?: string;
 }
 
 /** Staged by default. Running state starts six real service processes and must be explicit. */
@@ -50,9 +53,33 @@ export class TestingServicesStack extends cdk.Stack {
     if (!hasMemberships && props.membershipConfirmation !== undefined)
       throw Error('SERVICES_MEMBERSHIP_CONFIGURATION_REQUIRED');
     const membershipJson = hasMemberships ? validatedDemoMembershipJson(props.membershipConfiguration) : undefined;
+    const hasIssuer = props.issuerConfiguration !== undefined;
+    if (!hasIssuer && [props.issuerState, props.issuerConfirmation, props.issuerMintConfirmation].some(v => v !== undefined))
+      throw Error('SERVICES_ISSUER_CONFIGURATION_REQUIRED');
+    if (hasIssuer && (!hasMemberships || props.issuerConfirmation !== 'stablecoins-testing-cluster'))
+      throw Error('SERVICES_ISSUER_CONFIRMATION_REQUIRED');
+    const issuer = hasIssuer ? prepareAwsIssuerRuntime(props.issuerConfiguration, props.membershipConfiguration,
+      props.issuerState ?? 'observer', [...RUNTIME_GROUPS, 'sg-0d2eb79ce52cfc6be', 'sg-0681732a6d783a9e0']) : undefined;
+    if (issuer?.state === 'mint-enabled' && props.issuerMintConfirmation !== issuer.contract)
+      throw Error('SERVICES_ISSUER_MINT_CONFIRMATION_REQUIRED');
+    if (issuer && issuer.state !== 'mint-enabled' && props.issuerMintConfirmation !== undefined)
+      throw Error('SERVICES_ISSUER_MINT_CONFIRMATION_UNEXPECTED');
     super(scope, id, { ...props, env: { account: props.targetAccount, region: 'us-west-2' },
       analyticsReporting: false, terminationProtection: true, synthesizer: new cdk.CliCredentialsStackSynthesizer() });
     cdk.Tags.of(this).add('Project', 'StableCoins'); cdk.Tags.of(this).add('Environment', 'test');
+    if (issuer) {
+      new iam.CfnPolicy(this, 'IssuerSignerAccess', { policyName: 'IssuerSignerAccess',
+        roles: ['stablecoins-testing-blockchain-service-task'], policyDocument: { Version: '2012-10-17', Statement: [
+          { Effect: 'Allow', Action: ['secretsmanager:GetSecretValue'], Resource: [issuer.keystoreArn, issuer.passwordArn] },
+          { Effect: 'Allow', Action: ['kms:Decrypt'], Resource: issuer.kmsArn,
+            Condition: { StringEquals: { 'kms:ViaService': 'secretsmanager.us-west-2.amazonaws.com',
+              'kms:EncryptionContext:SecretARN': [issuer.keystoreArn, issuer.passwordArn] } } }
+        ] } });
+      new ec2.CfnSecurityGroupIngress(this, 'IssuerRpcIn', { groupId: issuer.rpcGroup,
+        sourceSecurityGroupId: RUNTIME_GROUPS[2], ipProtocol: 'tcp', fromPort: issuer.rpcPort, toPort: issuer.rpcPort });
+      new ec2.CfnSecurityGroupEgress(this, 'IssuerRpcOut', { groupId: RUNTIME_GROUPS[2],
+        destinationSecurityGroupId: issuer.rpcGroup, ipProtocol: 'tcp', fromPort: issuer.rpcPort, toPort: issuer.rpcPort });
+    }
     const namespace = new discovery.CfnPrivateDnsNamespace(this, 'ServiceNamespace', {
       name: RUNTIME_DNS, vpc: 'vpc-0280aee6a1fe315c2', description: 'Private StableCoins testing service addresses',
     });
@@ -65,7 +92,7 @@ export class TestingServicesStack extends cdk.Stack {
       groupId: RUNTIME_GROUPS[0], destinationSecurityGroupId: RUNTIME_GROUPS[5], ipProtocol: 'tcp', fromPort: 8086, toPort: 8086,
       description: 'Private Visa destination only',
     });
-    const issuer = 'https://cognito-idp.us-west-2.amazonaws.com/us-west-2_GHIZSiqQY';
+    const identityIssuer = 'https://cognito-idp.us-west-2.amazonaws.com/us-west-2_GHIZSiqQY';
     const urls: Record<string, string> = {};
     const access = apiAccess === 'regional' ? new TestingApiAccess(this, 'ApiAccess', RUNTIME_GROUPS, RUNTIME_PORTS, BACKEND_IMAGES) : undefined;
     BACKEND_IMAGES.forEach((service, index) => {
@@ -82,7 +109,7 @@ export class TestingServicesStack extends cdk.Stack {
         DB_POOL_SIZE: '2', SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: '0',
         SPRING_FLYWAY_ENABLED: 'false', SPRING_JPA_HIBERNATE_DDL_AUTO: 'validate',
         EVENTBRIDGE_BUS_NAME: MESSAGING_BUS, LOCALSTACK_URL: '',
-        IDENTITY_PROVIDER: 'COGNITO', IDENTITY_ISSUER_URI: issuer, IDENTITY_JWK_SET_URI: issuer + '/.well-known/jwks.json',
+        IDENTITY_PROVIDER: 'COGNITO', IDENTITY_ISSUER_URI: identityIssuer, IDENTITY_JWK_SET_URI: identityIssuer + '/.well-known/jwks.json',
         IDENTITY_CLIENT_ID: '7u19f3qbnaot6mf8f0tv7295fo', IDENTITY_SERVICE_CLIENT_ID: '2168jq8fqbnurpa15frr2j7ljj',
         IDENTITY_SERVICE_SCOPE: 'stablecoins/internal',
         IDENTITY_TOKEN_URI: 'https://stablecoins-640237069320-demo-usw2.auth.us-west-2.amazoncognito.com/oauth2/token',
@@ -91,6 +118,7 @@ export class TestingServicesStack extends cdk.Stack {
         SOURCE_REVISION: props.sourceRevision,
       };
       if (membershipJson !== undefined) environment.SPRING_APPLICATION_JSON = membershipJson;
+      if (issuer && index < 5) environment.SPRING_APPLICATION_JSON = index === 2 ? issuer.blockchainJson : issuer.json;
       for (const key of Object.keys(QUEUE_OWNERS) as MessagingQueue[]) {
         if (key !== 'messaging-check') environment['SQS_' + key.replace(/-/g, '_').toUpperCase() + '_QUEUE_NAME'] = messagingQueueName(key);
       }
@@ -133,6 +161,7 @@ export class TestingServicesStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'SourceRevision', { value: props.sourceRevision });
     new cdk.CfnOutput(this, 'WorkloadState', { value: state });
     new cdk.CfnOutput(this, 'MembershipState', { value: hasMemberships ? 'recorded-demo-configured' : 'unconfigured' });
+    new cdk.CfnOutput(this, 'IssuerState', { value: issuer?.state ?? 'disabled' });
     new cdk.CfnOutput(this, 'ServiceUrls', { value: JSON.stringify(urls) });
     new cdk.CfnOutput(this, 'ImageDigests', { value: JSON.stringify(props.release.images) });
   }

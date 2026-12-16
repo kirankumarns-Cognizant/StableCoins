@@ -1768,3 +1768,22 @@ Learned: 15 December 2026. The application image can stay the same while each ru
 Cognito authentication establishes who signed in. The application's server-owned membership mapping separately determines which customer and actions that identity can access. Finding a confirmed Cognito user does not reconstruct a missing customer/role mapping. Recovering memberships also does not recover private routing policies or create business records. Deployment configuration remains an authorization boundary and must not be supplied by browser requests.
 
 Sources: [Spring Boot externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html); [project verified access design](26-RECOMMENDATION-APPROVAL-AND-ACCESS.md); scripts/configure-oregon-demo.cjs; services/platform-security CustomerMembershipProperties/VerifiedCustomerAccess.
+
+
+## Why separate issuer signing authority from a payment wallet?
+
+Learned: 16 December 2026. A payment wallet authorizes spending tokens it owns;
+a minter authorizes creation of new supply under a token contract's rules. These
+powers have different consequences. Reusing one key broadens what a compromise
+can do. Separate keys and narrowly scoped task roles allow the application to
+assign each capability explicitly. A configured public address identifies the
+expected signer; it does not contain or prove possession of its private key.
+
+AWS Secrets Manager can hold an encrypted keystore and its password as separate
+secrets. IAM limits who can fetch them, and KMS policies can restrict decryption
+to Secrets Manager with the expected secret encryption context. This protects
+secret delivery but an application that decrypts the keystore still holds signing
+material in memory. Institutional MPC/HSM/custody is a separate production design,
+not something that ordinary Secrets Manager storage automatically supplies.
+
+Sources: [AWS Secrets Manager best practices](https://docs.aws.amazon.com/secretsmanager/latest/userguide/best-practices.html); [AWS secret encryption](https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html); ADR-018.

@@ -2307,3 +2307,14 @@ Validation, 15 December 2026: installed TypeScript compilation passed; three inf
 
 
 Standalone membership-enabled CDK synthesis and Bash guide syntax passed. Synthesized 21 resources and six membership bindings with workflow flags unchanged. Local fixture image digests were synthetic; no AWS resource or runtime image change was performed.
+
+
+## 16 December 2026 - Issuer AWS adapter local validation
+
+Prepared explicit issuer/payment signing identity separation and default-off
+scoped AWS runtime configuration. TypeScript, 28 affected infrastructure tests,
+20 focused Java tests and three runner tests passed; no Java skips. The final
+factory assertions reject both declared and ambient payment-signer reuse before
+secret access. Logs remain local. A03-I1 and I04 remain in progress; this is not
+AWS deployment or connected mint acceptance. Next prepare the exact-source
+managed-validation increment; retain issuer-disabled current runtime.

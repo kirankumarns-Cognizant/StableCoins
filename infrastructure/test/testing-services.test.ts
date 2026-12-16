@@ -129,3 +129,64 @@ test('configures only the recorded memberships and preserves images, roles, netw
     expect(stripped).toEqual(baseline.Resources[id]);
   }
 });
+
+function issuerFixture(): any {
+  const memberships = recordedMemberships();
+  const subjects = Object.keys(memberships.app.access.memberships).filter(s => memberships.app.access.memberships[s]['customer-id'].startsWith('11111111'));
+  const addr = (digit: string) => '0x' + digit.repeat(40);
+  return { memberships, config: {
+    customerId: '11111111-1111-1111-1111-111111111111', customerActor: subjects[0], legacyPaymentSigner: addr('9'),
+    issuerMemberships: { [subjects[0]]: ['ISSUER_OPERATOR', 'ISSUER_CUSTOMER'], [subjects[1]]: ['ISSUER_APPROVER'], [subjects[2]]: ['ISSUER_APPROVER'] },
+    identity: { chainId: 20261125, genesisHash: '0x' + 'a'.repeat(64), codeHash: '0x' + 'b'.repeat(64), contract: addr('2'), minter: addr('3'), customerWallet: addr('4') },
+    policy: { maximumOperationUsd: '100.00', maximumOutstandingUsd: '1000.00', policyVersion: 'test-1', maximumGasWei: '1000000000', simulatedScreeningResult: 'REJECTED' },
+    signer: { keystoreSecretArn: 'arn:aws:secretsmanager:us-west-2:640237069320:secret:stablecoins/testing/issuer/minter/keystore-Ab1234', passwordSecretArn: 'arn:aws:secretsmanager:us-west-2:640237069320:secret:stablecoins/testing/issuer/minter/password-Cd5678', kmsKeyArn: 'arn:aws:kms:us-west-2:640237069320:key/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' },
+    rpc: { url: 'http://besu.stablecoins-testing.internal:8545', securityGroupId: 'sg-aaaaaaaaaaaaaaaaa', validators: ['5', '6', '7', '8'].map(addr) }
+  } };
+}
+function issuerTemplate(extra = {}): any {
+  const f = issuerFixture();
+  return template({ membershipConfiguration: f.memberships, membershipConfirmation: 'stablecoins-testing-cluster',
+    issuerConfiguration: f.config, issuerConfirmation: 'stablecoins-testing-cluster', ...extra });
+}
+test('issuer observer keeps signing off and isolates signer secrets and permissions to blockchain task', () => {
+  const t = issuerTemplate();
+  expect(t.Outputs.IssuerState.Value).toBe('observer');
+  const policy = resources(t, 'AWS::IAM::Policy');
+  expect(policy).toHaveLength(1);
+  expect(policy[0].Properties.Roles).toEqual(['stablecoins-testing-blockchain-service-task']);
+  const statements = policy[0].Properties.PolicyDocument.Statement;
+  expect(statements[0].Resource).toEqual(Object.values(issuerFixture().config.signer).slice(0, 2));
+  expect(statements[1].Condition.StringEquals['kms:ViaService']).toBe('secretsmanager.us-west-2.amazonaws.com');
+  for (const task of resources(t, 'AWS::ECS::TaskDefinition')) {
+    const c = task.Properties.ContainerDefinitions[0];
+    const json = c.Environment.find((v: any) => v.Name === 'SPRING_APPLICATION_JSON').Value;
+    const settings = JSON.parse(json).app.issuer;
+    if (c.Name === 'visa-simulator') { expect(settings).toBeUndefined(); continue; }
+    expect(settings['workers-enabled']).toBe(false);
+    expect(settings['submission-enabled']).toBe(false);
+    expect(settings['simulated-screening-result']).toBe('REJECTED');
+    expect(Boolean(settings['keystore-secret-arn'])).toBe(c.Name === 'blockchain-service');
+  }
+  const rpcIn = resources(t, 'AWS::EC2::SecurityGroupIngress').find(r => r.Properties.FromPort === 8545).Properties;
+  expect(rpcIn).toMatchObject({ GroupId: 'sg-aaaaaaaaaaaaaaaaa', SourceSecurityGroupId: RUNTIME_GROUPS[2], ToPort: 8545 });
+  expect(rpcIn.CidrIp).toBeUndefined();
+});
+test('issuer activation requires exact confirmation and rejects unsafe deployment configuration', () => {
+  expect(() => issuerTemplate({ issuerState: 'mint-enabled' })).toThrow('SERVICES_ISSUER_MINT_CONFIRMATION_REQUIRED');
+  expect(() => issuerTemplate({ issuerConfirmation: undefined })).toThrow('SERVICES_ISSUER_CONFIRMATION_REQUIRED');
+  expect(issuerTemplate({ issuerState: 'mint-enabled', issuerMintConfirmation: issuerFixture().config.identity.contract }).Outputs.IssuerState.Value).toBe('mint-enabled');
+  const mutations = [
+    (c: any) => { delete c.legacyPaymentSigner; },
+    (c: any) => { c.legacyPaymentSigner = c.identity.minter.toUpperCase().replace('0X', '0x'); },
+    (c: any) => { delete c.policy.simulatedScreeningResult; },
+    (c: any) => { c.policy.simulatedScreeningResult = 'PASS'; },
+    (c: any) => { c.rpc.url = 'https://example.com'; },
+    (c: any) => { c.rpc.securityGroupId = RUNTIME_GROUPS[2]; },
+    (c: any) => { c.signer.keystoreSecretArn = c.signer.keystoreSecretArn.replace('640237069320', '123456789012'); },
+    (c: any) => { c.identity.minter = c.identity.customerWallet; },
+    (c: any) => { c.policy.maximumOperationUsd = '1001.00'; },
+    (c: any) => { Object.values<any>(c.issuerMemberships)[0].push('ISSUER_ADMIN'); },
+  ];
+  for (const mutate of mutations) { const f = issuerFixture(); mutate(f.config);
+    expect(() => issuerTemplate({ issuerConfiguration: f.config })).toThrow('SERVICES_ISSUER_CONFIGURATION_INVALID'); }
+});

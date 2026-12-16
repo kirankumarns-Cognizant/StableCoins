@@ -54,6 +54,7 @@
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>eventbridge</artifactId>
         </dependency>
+        <dependency><groupId>software.amazon.awssdk</groupId><artifactId>secretsmanager</artifactId></dependency>
         <!-- Jackson time module -->
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>

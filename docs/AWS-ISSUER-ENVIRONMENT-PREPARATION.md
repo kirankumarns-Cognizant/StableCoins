@@ -163,3 +163,14 @@ fresh documented environment, then rerun safely against retained state, with
 IAM/secret delivery, limits, identity, permissions, original-hash recovery and
 restore evidence. I04-A1 additionally requires the actual connected issuance
 journey. Neither item closes from documentation or successful local tests alone.
+
+
+## AWS runtime adapter increment - 16 December 2026
+
+The optional adapter and exact structured configuration are described in
+[AWS issuer runtime configuration](AWS-ISSUER-RUNTIME-CONFIGURATION.md).
+It is not a provisioning tool: persistent AWS Besu, reviewed signer identities,
+KMS/secrets, contract deployment, policy/role setup and connected acceptance remain
+A03-I1 prerequisites. Default startup remains issuer-disabled. The local Compose
+setup helper must not be used as an AWS equivalent. Burning stays excluded until
+the requested issuance milestone is accepted.

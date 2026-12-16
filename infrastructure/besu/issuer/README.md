@@ -14,7 +14,7 @@ an ephemeral Hardhat network and disposable PostgreSQL containers, not the
 retained Besu wallets, chain or application database. Docker-dependent tests must
 execute without skips; a compile alone is insufficient.
 
-The versioned runner executes the complete command list below and verifies that all five Failsafe XML reports are fresh, nonempty and contain no skips/failures/errors. It does not start the retained application or chain. Preview with --plan; run the batch with:
+The versioned runner executes the complete command list below and verifies that all six Failsafe and four required Surefire XML reports are fresh, nonempty and contain no skips/failures/errors. It does not start the retained application or chain. Preview with --plan; run the batch with:
 
 ~~~bash
 node infrastructure/besu/issuer/validate.cjs
@@ -33,13 +33,13 @@ npm --prefix frontend test &&
 npm --prefix frontend run build &&
 ./services/mvnw -f services/pom.xml \
   -pl payment-service,compliance-quote-service,blockchain-service,settlement-ledger-service,reconciliation-service -am \
-  '-Dtest=Issuer*Test,CustomerAndServiceAccessTest,PaymentAccessSecurityTest,AccessTokenValidationTest,MessagingConnectionTest,BesuFundingTransportTest' \
+  '-Dtest=Issuer*Test,AwsIssuerSigningServiceTest,CustomerAndServiceAccessTest,PaymentAccessSecurityTest,AccessTokenValidationTest,MessagingConnectionTest,BesuFundingTransportTest' \
   '-Dsurefire.failIfNoSpecifiedTests=false' \
-  '-Dit.test=IssuancePersistenceIT,IssuerLedgerPersistenceIT,BesuCancellationPersistenceIT,BesuLiquidityPersistenceIT,BesuCancellationAccountingPersistenceIT' \
+  '-Dit.test=IssuerCustomerSetupIT,IssuancePersistenceIT,IssuerLedgerPersistenceIT,BesuCancellationPersistenceIT,BesuLiquidityPersistenceIT,BesuCancellationAccountingPersistenceIT' \
   '-Dfailsafe.failIfNoSpecifiedTests=false' verify
 ~~~
 
-Expect four PostgreSQL issuance intake cases and five issuer ledger cases,
+Expect four customer-reference cases, four PostgreSQL issuance intake cases and five issuer ledger cases,
 plus the 37 previously demonstrated recovery cases, with zero failures, errors and skips. These are owner-storage tests with explicit
 external-owner fixtures, not a live multi-service mint. Retained-chain permission,
 restart/unknown recovery, UI approvals and exact live reconciliation still require
@@ -78,7 +78,7 @@ configured; payment roles alone cannot mint or approve issuance.
 For the environment input matrix, exact local command sequence and required AWS
 preparation/acceptance contract, see
 [issuer environment preparation and AWS handover](../../../docs/AWS-ISSUER-ENVIRONMENT-PREPARATION.md).
-The current Compose setup helper is local-only; the AWS equivalent remains
+The Compose setup helper remains local-only. An explicitly gated AWS signing/runtime adapter is available in source; the complete AWS setup equivalent remains
 tracked as A03-I1 and must be implemented/rehearsed before AWS activation.
 
 The commands below change the retained private environment and are a separate,
@@ -152,5 +152,4 @@ permissions nor reserve/supply reconciliation.
   this non-upgradeable token has a later redemption path. The burn role is not
   granted by setup. Redemption APIs, customer signing consent, approval/payout
   orchestration, payable accounting and redemption reconciliation are still I05.
-- Current setup is non-root Linux/local only. No AWS deployment or public token
-  issuance is enabled. POSIX file modes require connected Linux validation.
+- The Compose setup is non-root Linux/local only. The optional AWS_PRIVATE_DEMO runtime uses scoped Secrets Manager references rather than mounted signing files; no AWS deployment or public token issuance is enabled by adding this code. POSIX file modes still require connected Linux validation for local setup.

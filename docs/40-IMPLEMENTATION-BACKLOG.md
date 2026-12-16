@@ -729,3 +729,25 @@ Validation, 15 December 2026: installed TypeScript compilation passed; three inf
 
 
 Standalone membership-enabled CDK synthesis and Bash guide syntax passed. Synthesized 21 resources and six membership bindings with workflow flags unchanged. Local fixture image digests were synthetic; no AWS resource or runtime image change was performed.
+
+
+## 16 December 2026 - A03-I1 signer separation and managed gate
+
+A03-I1 is IN PROGRESS (superseding its earlier OPEN/deferred status following the
+owner's explicit AWS mint implementation request). Optional default-off AWS
+runtime/signing configuration is prepared. Java requires a reviewed nonzero
+legacy-payment-signer reference and rejects issuer/payment signer reuse before
+secret access; local runtime behavior remains isolated. CDK requires explicit
+simulated screening outcome and cluster/contract activation confirmations.
+Focused Java tests passed20 with no skips; five affected infrastructure suites
+passed28; TypeScript and three validation-runner tests passed. These are local
+checks only. Versioned customer-only setup has four compiled Docker integration
+cases, not locally executed. Managed validation must execute these and existing
+issuer database/security gates before application activation. Documentation:
+AWS-ISSUER-RUNTIME-CONFIGURATION.md and AWS-MINTING-ACCEPTANCE.md.
+
+Remaining closure: managed exact-source tests, complete pre-mint refund/rescreening
+under I04, durable AWS Besu/provisioning/setup, permissions/secret/key review,
+private browser access under proposed ADR-019, real connected mint/accounting/
+reconciliation and restart/restore evidence. No burning, mint or AWS resource
+change was performed. Do not mark I04/A03-I1 complete from this adapter increment.
