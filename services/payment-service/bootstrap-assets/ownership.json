@@ -30,7 +30,12 @@
     "payment_processed_event",
     "routing_recommendation",
     "routing_decision",
-    "routing_audit"
+    "routing_audit",
+    "issuer_refund_request",
+    "issuer_refund_approval",
+    "issuer_refund_confirmation",
+    "issuer_rescreen_request",
+    "issuer_screening_approval"
   ],
   "compliance-quote-service": [
     "compliance_check",
@@ -38,7 +43,8 @@
     "compliance_processed_event",
     "compliance_flow_quote",
     "compliance_execution_validation",
-    "issuer_screening"
+    "issuer_screening",
+    "issuer_screening_review"
   ],
   "blockchain-service": [
     "besu_signed_submission",
@@ -77,7 +83,8 @@
     "reconciliation",
     "reconciliation_detail",
     "issuer_reconciliation",
-    "issuer_reconciliation_finding"
+    "issuer_reconciliation_finding",
+    "issuer_refund_reconciliation"
   ],
   "visa-simulator": [
     "visa_liquidity_pocket",

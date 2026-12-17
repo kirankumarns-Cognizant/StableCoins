@@ -2328,3 +2328,23 @@ Fixture repair validation: scoped Java test compilation succeeded on 16 December
 2026; Docker/SQL execution remains for CodeBuild. No integration pass inferred.
 All assertions and validation gates retained. Initial local sandbox/compiler and
 PowerShell invocation failures were resolved; final compile log is local-only.
+
+
+## 17 December 2026 - Unsigned mint recovery local validation
+
+Implemented I04-A2 unsigned simulated refund/rescreening across existing owners:
+immutable request/two independent approvals/confirmation, transaction and DB
+signing fences, source-bound compensating ledger journals and refund reconciliation,
+append-only screening reviews with fresh issuance approvals, and existing issuer UI
+controls. Original instructions, deposit references and posted entries are retained.
+No signed/unknown/reverted submission is refunded, and no expired mint instruction
+is revived. Historical refunds preserve original policy/accounting evidence.
+
+Local focused Java regression passed34 tests, zero skips; all79 frontend tests and
+production build passed; only the pre-existing UI effect lint warning remains.
+Three validation-runner tests passed. New PostgreSQL cases compile but have not
+executed locally (no Docker). The managed gate requires eight DB suites/minimum74
+cases plus five fresh unit reports. I04-A2/I04/A03-I1 remain in progress until fresh
+managed and connected acceptance. No AWS change or mint/burn was performed.
+Guide: ISSUER-UNSIGNED-RECOVERY.md. Prepare a distinct exact-source validation
+revision; e839c6e images contain the prior adapter, not this recovery increment.

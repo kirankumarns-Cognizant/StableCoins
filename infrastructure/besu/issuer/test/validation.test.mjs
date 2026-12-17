@@ -10,8 +10,8 @@ test('managed plan reuses frontend validation but retains contract and all datab
  assert.equal(plan.commands.length,5);
  assert.equal(plan.commands.some(([,args])=>args.includes('frontend')),false);
  const java=plan.commands.at(-1)[1];
- assert.ok(java.some(arg=>arg.includes('AwsIssuerSigningServiceTest')));
+ assert.ok(java.some(arg=>arg.includes('AwsIssuerSigningServiceTest')));assert.ok(java.some(arg=>arg.includes('Issuer*Test')));
  const integration=java.find(arg=>arg.startsWith('-Dit.test='));
- for(const name of ['IssuerCustomerSetupIT','IssuancePersistenceIT','IssuerLedgerPersistenceIT','BesuCancellationPersistenceIT','BesuLiquidityPersistenceIT','BesuCancellationAccountingPersistenceIT'])assert.ok(integration.includes(name));
+ for(const name of ['IssuerCustomerSetupIT','IssuancePersistenceIT','IssuerLedgerPersistenceIT','IssuerScreeningPersistenceIT','IssuerRefundReconciliationIT','BesuCancellationPersistenceIT','BesuLiquidityPersistenceIT','BesuCancellationAccountingPersistenceIT'])assert.ok(integration.includes(name));
  assert.throws(()=>validation.main(['--managed','--managed']),/USAGE/);
 })

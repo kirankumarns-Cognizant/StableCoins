@@ -43,13 +43,15 @@ public final class IssuerContract {
  public record Line(String account,String asset,@com.fasterxml.jackson.annotation.JsonFormat(shape=com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) BigDecimal debit,@com.fasterxml.jackson.annotation.JsonFormat(shape=com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) BigDecimal credit){
   public Line {int scale=switch(asset){case "USD"->2;case "IDEMOUSD"->6;case "BESU_GAS"->18;default->throw invalid("ASSET_INVALID");};debit=debit.setScale(scale,RoundingMode.UNNECESSARY);credit=credit.setScale(scale,RoundingMode.UNNECESSARY);if(debit.signum()<0||credit.signum()<0||(debit.signum()>0)==(credit.signum()>0))throw invalid("LINE_INVALID");}
  }
- public record Journal(UUID journalId,Instruction instruction,String type,List<Line> lines,String transactionHash,@com.fasterxml.jackson.annotation.JsonFormat(shape=com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) BigInteger feeWei){
-  public Journal {Objects.requireNonNull(journalId);Objects.requireNonNull(instruction);lines=List.copyOf(lines);if(!lines.equals(entries(instruction,type,feeWei)))throw invalid("JOURNAL_TEMPLATE_CHANGED");if(type.equals("DEPOSIT")){if(transactionHash!=null||feeWei!=null)throw invalid("DEPOSIT_IS_SIMULATED");}else{transactionHash=hash(transactionHash);if(feeWei==null||feeWei.signum()<=0)throw invalid("RECEIPT_FEE_REQUIRED");}}
+ public record Journal(UUID journalId,Instruction instruction,String type,List<Line> lines,String transactionHash,@com.fasterxml.jackson.annotation.JsonFormat(shape=com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) BigInteger feeWei,@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) String recoverySourceHash){
+  public Journal {Objects.requireNonNull(journalId);Objects.requireNonNull(instruction);lines=List.copyOf(lines);if(!lines.equals(entries(instruction,type,feeWei)))throw invalid("JOURNAL_TEMPLATE_CHANGED");if(type.equals("DEPOSIT")||type.equals("REFUND")){if(transactionHash!=null||feeWei!=null)throw invalid("DEPOSIT_IS_SIMULATED");if(type.equals("REFUND")&&(recoverySourceHash==null||!recoverySourceHash.matches("[0-9a-f]{64}")))throw invalid("REFUND_SOURCE_REQUIRED");if(type.equals("DEPOSIT")&&recoverySourceHash!=null)throw invalid("REFUND_SOURCE_UNEXPECTED");}else{if(recoverySourceHash!=null)throw invalid("REFUND_SOURCE_UNEXPECTED");transactionHash=hash(transactionHash);if(feeWei==null||feeWei.signum()<=0)throw invalid("RECEIPT_FEE_REQUIRED");}}
+  public Journal(UUID id,Instruction i,String type,List<Line> lines,String hash,BigInteger fee){this(id,i,type,lines,hash,fee,null);}
  }
  public static List<Line> entries(Instruction i,String type,@com.fasterxml.jackson.annotation.JsonFormat(shape=com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) BigInteger feeWei){
   String debit,credit,asset;BigDecimal value=i.amount();
   switch(type){
    case "DEPOSIT"->{debit="ISSUER_SIM_RESERVE";credit="ISSUER_PENDING_DEPOSIT";asset="USD";}
+   case "REFUND"->{debit="ISSUER_PENDING_DEPOSIT";credit="ISSUER_SIM_RESERVE";asset="USD";}
    case "ISSUANCE"->{debit="ISSUER_PENDING_DEPOSIT";credit="ISSUER_OUTSTANDING_LIABILITY";asset="USD";}
    case "TOKEN_ISSUANCE"->{debit="ISSUER_CIRCULATING_UNITS_CONTROL";credit="ISSUER_ISSUED_UNITS_CONTROL";asset="IDEMOUSD";}
    case "MINT_GAS"->{debit="ISSUER_GAS_EXPENSE_CONTROL";credit="ISSUER_GAS_CLEARING_CONTROL";asset="BESU_GAS";value=new BigDecimal(Objects.requireNonNull(feeWei)).movePointLeft(18);}

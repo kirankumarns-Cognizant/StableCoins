@@ -1805,3 +1805,29 @@ tests. Compilation alone does not demonstrate container startup or SQL behavior.
 
 Sources: project DatabaseInitializationIT; Testcontainers PostgreSQLContainer and
 DockerImageName.asCompatibleSubstituteFor API usage in the versioned test fixtures.
+
+
+## How do a pre-mint refund and token burning differ?
+
+Learned: 17 December 2026. Before a token is issued, a qualified deposit can remain
+a pending obligation. An authorized simulated refund settles that obligation by
+debiting pending-deposit liability and crediting simulated reserve cash. It does
+not destroy tokens, because this operation has not issued them. Burning belongs
+to the later redemption lifecycle and requires evidence about existing token
+custody, supply reduction and the resulting fiat payable. Never label an unsigned
+refund as a burn or reverse a real blockchain fee merely because issuance failed.
+
+A signature changes the recovery boundary: signed transaction data may already
+be usable for broadcast. A timeout is not proof of no execution. Retain and
+observe the original hash instead of automatically refunding or minting again.
+The project's unsigned recovery takes a common transaction lock with signing so
+only one path can win; a deposit reference is not recycled after refund.
+
+Rescreening refreshes a compliance decision, not the customer's mint instruction.
+Earlier decisions and approvals remain evidence. An amount, wallet or deadline
+must not change silently; a new screening review requires fresh approval of the
+same still-valid instruction. An expired authorization stays expired.
+
+Sources: ADR-018 sections3/5/6; IssuerRecovery/IssuerReads contract types and the
+versioned owner migrations; ISSUER-UNSIGNED-RECOVERY.md. Fiat/screening examples
+above describe labelled POC simulation, not live bank settlement.

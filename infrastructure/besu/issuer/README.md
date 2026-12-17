@@ -14,7 +14,7 @@ an ephemeral Hardhat network and disposable PostgreSQL containers, not the
 retained Besu wallets, chain or application database. Docker-dependent tests must
 execute without skips; a compile alone is insufficient.
 
-The versioned runner executes the complete command list below and verifies that all six Failsafe and four required Surefire XML reports are fresh, nonempty and contain no skips/failures/errors. It does not start the retained application or chain. Preview with --plan; run the batch with:
+The versioned runner executes the complete command list below and verifies that all eight Failsafe and five required Surefire XML reports are fresh, nonempty and contain no skips/failures/errors. It does not start the retained application or chain. Preview with --plan; run the batch with:
 
 ~~~bash
 node infrastructure/besu/issuer/validate.cjs
@@ -35,11 +35,11 @@ npm --prefix frontend run build &&
   -pl payment-service,compliance-quote-service,blockchain-service,settlement-ledger-service,reconciliation-service -am \
   '-Dtest=Issuer*Test,AwsIssuerSigningServiceTest,CustomerAndServiceAccessTest,PaymentAccessSecurityTest,AccessTokenValidationTest,MessagingConnectionTest,BesuFundingTransportTest' \
   '-Dsurefire.failIfNoSpecifiedTests=false' \
-  '-Dit.test=IssuerCustomerSetupIT,IssuancePersistenceIT,IssuerLedgerPersistenceIT,BesuCancellationPersistenceIT,BesuLiquidityPersistenceIT,BesuCancellationAccountingPersistenceIT' \
+  '-Dit.test=IssuerCustomerSetupIT,IssuancePersistenceIT,IssuerLedgerPersistenceIT,IssuerScreeningPersistenceIT,IssuerRefundReconciliationIT,BesuCancellationPersistenceIT,BesuLiquidityPersistenceIT,BesuCancellationAccountingPersistenceIT' \
   '-Dfailsafe.failIfNoSpecifiedTests=false' verify
 ~~~
 
-Expect four customer-reference cases, four PostgreSQL issuance intake cases and five issuer ledger cases,
+Expect four customer-reference, sixteen issuance/recovery, nine issuer ledger, three screening-review and five refund-reconciliation cases,
 plus the 37 previously demonstrated recovery cases, with zero failures, errors and skips. These are owner-storage tests with explicit
 external-owner fixtures, not a live multi-service mint. Retained-chain permission,
 restart/unknown recovery, UI approvals and exact live reconciliation still require
@@ -137,8 +137,14 @@ permissions nor reserve/supply reconciliation.
 
 - Rejected/expired/unsigned operations retain their pending simulated deposit
   liability. Unknown transactions retain the original hash and obligation. This
-  batch exposes those states; an authorized pre-mint refund/rescreening workflow
-  is still tracked under I04 and cannot be replaced with SQL edits or another deposit.
+  batch implements an authorized unsigned refund/rescreening workflow under I04-A2.
+  Refund intent fences signing immediately; two independent refund approvals
+  authorize a deterministic simulated refund, then ledger-owned compensation
+  and refund reconciliation. Rescreening retains the instruction deadline and
+  earlier decisions, and requires two new issuance approvals. Expired instructions
+  cannot be revived. SIGNED/attempted/unknown/reverted submissions are excluded
+  from this unsigned recovery branch; retain their original hash and obligation.
+  No SQL edits or replacement deposit stand in for refund evidence.
 - A reverted mint records actual gas and retains the deposit obligation; no token
   liability or successful issuance report is invented. Unresolved prior issuance
   blocks another operation sharing the signer until reviewed reconciliation.
@@ -154,10 +160,9 @@ permissions nor reserve/supply reconciliation.
   orchestration, payable accounting and redemption reconciliation are still I05.
 - The Compose setup is non-root Linux/local only. The optional AWS_PRIVATE_DEMO runtime uses scoped Secrets Manager references rather than mounted signing files; no AWS deployment or public token issuance is enabled by adding this code. POSIX file modes still require connected Linux validation for local setup.
 
-
 ## Managed PostgreSQL fixture image source
 
-The six issuer-gate PostgreSQL integration suites use
+The eight issuer-gate PostgreSQL integration suites use
 public.ecr.aws/docker/library/postgres:16-alpine as a declared compatible
 substitute for postgres, matching the existing DatabaseInitializationIT fixture.
 This avoids Docker Hub's unauthenticated pull quota on CodeBuild's shared egress.

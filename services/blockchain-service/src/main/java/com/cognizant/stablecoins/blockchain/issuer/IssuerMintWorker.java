@@ -28,7 +28,7 @@ public class IssuerMintWorker {
  }
  void process(UUID id){
   var i=reads.instruction(id);settings.require(i);
-  if(reads.exists("issuer_mint_receipt",id))return;
+  if(reads.exists("issuer_mint_receipt",id)||reads.refundRequested(id))return;
   var rows=jdbc.queryForList("select status from issuer_mint_submission where operation_id=?",id);
   if(rows.isEmpty()){
    if(!enabled())return;
@@ -59,11 +59,11 @@ public class IssuerMintWorker {
  }
  private boolean enabled(){return env.getProperty("app.issuer.submission-enabled",Boolean.class,false);}
  private void authority(IssuerContract.Instruction i){
-  settings.require(i);reads.approved(i,java.time.Instant.now());
+  reads.lockOperation(i.operationId());settings.require(i);reads.approved(i,java.time.Instant.now());
   var memberships=Binder.get(env).bind("app.access",CustomerMembershipProperties.class).orElseGet(CustomerMembershipProperties::new).getMemberships();
   requireMember(memberships,i.requester(),i.customerId(),Role.ISSUER_OPERATOR);
   requireMember(memberships,i.customerActor(),i.customerId(),Role.ISSUER_CUSTOMER);
-  for(var actor:jdbc.queryForList("select actor_id from issuer_approval where operation_id=?",String.class,i.operationId()))requireMember(memberships,actor,i.customerId(),Role.ISSUER_APPROVER);
+  for(var approval:reads.approvalEvidence(i))requireMember(memberships,(String)approval.get("actor_id"),i.customerId(),Role.ISSUER_APPROVER);
  }
  private static void requireMember(Map<String,CustomerMembershipProperties.Membership> all,String actor,UUID customer,Role role){var m=all.get(actor);if(m==null||!customer.equals(m.customerId())||!m.roles().contains(role))throw IssuerContract.invalid("CURRENT_ISSUER_MEMBERSHIP_REQUIRED");}
  private void lock(){jdbc.update("insert into issuer_signer_scope(scope_key) values(?) on conflict do nothing",scope);jdbc.queryForList("select scope_key from issuer_signer_scope where scope_key=? for update",scope);}

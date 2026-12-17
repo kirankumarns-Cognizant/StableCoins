@@ -2,8 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'../../..');
-const expected=[['payment-service','IssuerCustomerSetupIT',4],['payment-service','IssuancePersistenceIT',4],['settlement-ledger-service','IssuerLedgerPersistenceIT',5],['payment-service','BesuCancellationPersistenceIT',5],['blockchain-service','BesuLiquidityPersistenceIT',29],['settlement-ledger-service','BesuCancellationAccountingPersistenceIT',3]];
-const unitExpected=[['platform-flow','IssuerContractTest',7],['platform-flow','IssuerRuntimePolicyTest',4],['blockchain-service','AwsIssuerSigningServiceTest',6],['payment-service','IssuerAccessSecurityTest',1]];
+const expected=[['payment-service','IssuerCustomerSetupIT',4],['payment-service','IssuancePersistenceIT',16],['settlement-ledger-service','IssuerLedgerPersistenceIT',9],['compliance-quote-service','IssuerScreeningPersistenceIT',3],['reconciliation-service','IssuerRefundReconciliationIT',5],['payment-service','BesuCancellationPersistenceIT',5],['blockchain-service','BesuLiquidityPersistenceIT',29],['settlement-ledger-service','BesuCancellationAccountingPersistenceIT',3]];
+const unitExpected=[['platform-flow','IssuerContractTest',7],['platform-flow','IssuerRuntimePolicyTest',4],['platform-flow','IssuerRecoveryTest',6],['blockchain-service','AwsIssuerSigningServiceTest',6],['payment-service','IssuerAccessSecurityTest',8]];
 function commands(managed=false){const list = [
  ['npm',['--prefix','infrastructure/besu','ci','--ignore-scripts','--no-fund']],
  ['npm',['--prefix','infrastructure/besu/issuer','ci','--ignore-scripts','--no-fund']],

@@ -774,3 +774,22 @@ sandbox compiler-resource failure and a PowerShell option-quoting mistake were
 resolved before the successful 1m31s compilation. Publish the narrow fixture fix
 and run a fresh exact-source managed validation attempt; prior failed build is
 retained as failure evidence. No business runtime code or acceptance gate changed.
+
+
+## 17 December 2026 - I04-A2 unsigned mint recovery implementation
+
+Owner requested completion of minting implementation/testing without another
+approval pause. Implemented append-only simulated refund requests with two
+independent approvals, operation-level signing/refund fences, exact confirmation,
+immutable ledger compensation and refund reconciliation. Added controlled
+screening reviews with fresh approval sets; preserve original instruction deadline
+and all earlier evidence. No signed/unknown/reverted submission is refunded by
+this branch; retain the original obligation/hash under I04. Historical unsigned
+refunds can settle after issuance-limit/policy changes without reauthorizing mint.
+Guide: ISSUER-UNSIGNED-RECOVERY.md. Burning remains excluded.
+
+I04-A2 remains IN PROGRESS until fresh managed PostgreSQL race/migration/atomicity
+and source-binding tests pass, then connected UI/accounting/reconciliation evidence
+is collected. Eight mandatory DB suites now require minimum74 cases, and five
+explicit unit reports must pass with zero skips. A03-I1 provisioning/private AWS
+acceptance remains unfinished; source implementation is not a deployed feature.

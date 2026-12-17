@@ -9,3 +9,14 @@ export function validateIssuerDeposit(body:IssuerDeposit,maximum:string,now=Date
  if(body.simulatedDepositConfirmed!==true)throw new Error('Confirm the simulated deposit')
  return {...body}
 }
+
+export type IssuerRecoveryAction='refund'|'refund-approval'|'rescreen'
+export type IssuerRecoveryEvidence={instruction:{operationId:string};fingerprint:string;canRequestRefund?:boolean;canApproveRefund?:boolean;canRequestRescreen?:boolean;refundRequests?:{fingerprint:string}[]}
+export function issuerRecoveryCommand(action:IssuerRecoveryAction,evidence:IssuerRecoveryEvidence){
+ const id=evidence.instruction.operationId
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!/^[0-9a-f]{64}$/.test(evidence.fingerprint))throw new Error('Recovery evidence is invalid')
+ if(action==='refund'&&evidence.canRequestRefund===true)return {path:`/${id}/refunds`,body:{fingerprint:evidence.fingerprint,reason:'CUSTOMER_CANCELLED',simulatedRefundConfirmed:true}}
+ if(action==='rescreen'&&evidence.canRequestRescreen===true)return {path:`/${id}/rescreenings`,body:{fingerprint:evidence.fingerprint}}
+ if(action==='refund-approval'&&evidence.canApproveRefund===true&&evidence.refundRequests?.length===1&&/^[0-9a-f]{64}$/.test(evidence.refundRequests[0].fingerprint))return {path:`/${id}/refund-approvals`,body:{fingerprint:evidence.refundRequests[0].fingerprint}}
+ throw new Error('This recovery action is not available for the selected operation')
+}
