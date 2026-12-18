@@ -1942,3 +1942,31 @@ verifies existing state; repeating an installation is a separate operation.
 
 Sources: [Docker client/server architecture](https://docs.docker.com/engine/);
 project verification design in infrastructure/besu/aws/README.md (18 December2026).
+
+
+## Why save a filesystem UUID before formatting a cloud disk?
+
+Learned:19 December2026 (IST). An EBS volume ID identifies the cloud disk; a
+filesystem UUID identifies the filesystem created inside it. An NVMe device name
+is a host mapping, so project setup binds the accepted volume serial rather than
+assuming a device name will always identify the same disk.
+
+Saving an intended UUID before formatting gives recovery a specific identity to
+look for if the command result is lost. If the disk already contains that expected
+filesystem, the operator can inspect it and record the observed completion. An
+uncertain result alone is no reason to format again. A saved intent is not proof
+that formatting succeeded; an independent disk probe supplies that evidence.
+
+XFS supports choosing the new filesystem UUID. Its formatter normally refuses
+recognized existing filesystem/partition metadata; forcing overwrite defeats that
+additional safeguard. Formatting creates filesystem structures. Mounting is a
+separate operation that attaches the filesystem to a directory. Neither action
+alone establishes a working blockchain or durable application recovery.
+
+Project example (design): a guarded one-time XFS creation saves a UUID before
+writing and compares on-disk UUID/type/label afterward. Actual environment
+acceptance remains in the activity history and A02-H2-S1, not this learning note.
+
+Sources: [xfsprogs mkfs.xfs manual](https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html);
+[util-linux blkid manual source](https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/master/misc-utils/blkid.8.adoc);
+project ADR-020 and infrastructure/besu/aws/README.md.

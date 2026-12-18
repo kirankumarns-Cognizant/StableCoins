@@ -251,3 +251,39 @@ that time, not that storage, persistence, a blockchain or minting is operational
 Review the live result before preparing separately guarded initialization with a
 durable UUID intent, non-forcing format, explicit mount and safe replay/restart.
 A02-H2-S1 remains open until connected storage and persistence acceptance.
+
+
+## Explicit filesystem creation (A02-H2-S1)
+
+After the connected read-only preflight, `chain-storage-initialize.py` adds one
+bounded write stage. It is separate from the immutable preflight source and pins
+that helper by SHA256; the preflight pins its accepted toolchain companion.
+Publish and managed-validate all three exact source files before use. This stage
+creates XFS only on the accepted 100-GiB data volume. It never mounts a filesystem,
+changes fstab, starts Docker/Besu, creates wallets or enables minting.
+
+The `initialize` mode requires the exact accepted preflight fingerprint via
+--confirm, repeats the host/fresh-device checks, validates the pinned installed
+xfsprogs version plus formatter ownership and RPM integrity, and shares the
+accepted exclusive host-tool lock. Before mkfs it creates root-only storage state
+and durably saves/read-backs a random UUID intent. Then it repeats live topology,
+root exclusion, block-device and signature probes. It invokes mkfs.xfs once with
+that UUID and the 12-character label sc-besu-data, without -f. Existing storage
+state always refuses initialize, including an empty or interrupted state directory.
+It observes the exact on-disk UUID/type/label via low-level blkid before recording
+FORMAT_COMPLETE. lsblk topology remains required; a missing cached FS field does
+not replace the authoritative blkid probe or permit a mismatching reported value.
+
+On any uncertain outcome, preserve /var/lib/stablecoins/chain-storage and report
+the entire error. Never delete state or rerun mkfs. The `verify` mode only observes
+existing state and disk identity. If it confirms the saved UUID after an interrupted
+format, a separately invoked `complete` can persist FORMAT_COMPLETE by observation
+alone. Neither recovery mode invokes mkfs. A pending journal file stops recovery
+for diagnosis; it is never overwritten. Initialization and replay tests use fake
+block devices/commands; Linux tests cover durable state/permissions only, not real
+host formatting. Connected creation, independent verification, later mounting and
+restart/persistence acceptance remain distinct gates under A02-H2-S1.
+
+Sources: [xfsprogs mkfs.xfs manual](https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html)
+(UUID, label and overwrite options); [util-linux blkid manual source](https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/master/misc-utils/blkid.8.adoc)
+(low-level probing and machine-readable metadata).

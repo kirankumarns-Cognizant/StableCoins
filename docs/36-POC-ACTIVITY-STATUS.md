@@ -2923,3 +2923,80 @@ unittest.TestCase.run; renamed it and reran successfully. No runtime side effect
 Publication, exact-source managed validation and live preflight are separate
 pending gates. A02-H2-S1/parent A02-H2 remain IN PROGRESS; tools T1 accepted only;
 chain/TLS/issuer/mint/recovery remain pending. Burning remains deferred.
+
+
+### 19 December 2026, 01:30 IST - read-only storage preflight published
+
+Published five-file commit b72259fcc1f89a3d09f77be9f14bb7e2c036412a on main;
+remote/tree/commit verified through non-force Git Data API publication. Parent
+419d8ecefc4fd1194b129a2248a35c794551457e. Exact isolated publication source also
+ran58 tests:54 passed,4 Linux-only skipped. Python3.9 grammar and manifest blob
+hashes verified. chain-storage-plan.py SHA256
+b3c788df8a0f8b95b74f2cc52cc8e677e96d138ecebcf20063e08f3f95f3155f;
+unchanged pinned host-toolchain.py SHA256
+20dfbdbd7f64823396d3da78ae774c7ff24b9bf8dc510860f8fe3051526961dc.
+
+No AWS build requested or running; no host setup operation running. Owner remains
+inside accepted host SSM at sh-5.2. Next ONE action: exit to ordinary CloudShell
+and share resulting prompt. Then separately exact source pull, identity if needed,
+start/reuse managed validate saved ~/.stablecoins-build-b72259f-validate, poll same
+build. Only after managed success reopen SSM and run hash-verified read-only
+preflight with both exact companion sources. No initialization exists in this
+commit; review live preflight before implementing/reviewing guarded format/mount.
+Storage S1/parent H2 IN PROGRESS; runtime tools T1 CLOSED. Mint disabled; burning deferred.
+
+
+### 19 December 2026, 01:44 IST - storage preflight managed validation succeeded
+
+Owner confirmed CloudShell pull at exact b72259fcc1f89a3d09f77be9f14bb7e2c036412a
+and AWS account640237069320. Build stablecoins-test-backend-build:f10b138e-690d-4727-90a0-eae114b65fbd
+SUCCEEDED/COMPLETED with that exact resolved revision. Supplied status confirms
+the managed validation gate; raw per-test counts were not supplied. Build ended;
+no host setup operation running. Connected storage preflight has not run; volume
+remains unformatted/unmounted by this workflow. Next ONE operator action in
+ordinary CloudShell: open SSM to i-0edc4eea9a8efa5ee and report sh-5.2 prompt.
+Then separately use hash-verified two-source read-only preflight. No formatting,
+Docker start, chain or issuer activation. A02-H2-S1 and parent H2 remain open;
+runtime tools T1 accepted; mint disabled and burning deferred.
+
+
+### 19 December 2026, 01:53 IST - connected chain-storage preflight passed
+
+Owner supplied CHAIN_STORAGE_PREFLIGHT_PASSED from exact b72259f hash-verified
+sources. Context binds accepted instance, 100-GiB data volume and separate root
+volume; fingerprint f03cc186ac49fe28cb4253f7062753e0541a7a91835dce82803c948e10151da3.
+Toolchain fingerprint remains523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0.
+Data currently /dev/nvme1n1, root /dev/nvme0n1; root-owned block major259/minor4,
+no children/FSTYPE/UUID/mounts/signatures. util-linux2.37.4-1.amzn2023.0.7 and
+xfsprogs6.12.0-3.amzn2023.0.3 reported. Proposed XFS at /srv/stablecoins/besu with
+nodev,nosuid,noexec. readOnlytrue, initializationImplementedfalse,
+dataVolumeModifiedfalse, dockerStartedfalse, mintEnabledfalse. Process completed;
+owner remains at sh-5.2. No host setup operation or build running.
+
+Read-only preflight gate accepted, not storage initialization/persistence closure.
+Next implementation increment is guarded filesystem creation only, with durable
+UUID intent before non-forcing mkfs and observe-only recovery after unknown
+outcomes; mounting/node activation remain separate. Publish and managed-validate
+before presenting an explicit host format command. A02-H2-S1/H2 remain IN PROGRESS;
+T1 accepted; issuer/mint/recovery remain pending and burning deferred.
+
+
+### 19 December 2026 IST - bounded filesystem initialization prepared
+
+Prepared separate chain-storage-initialize.py with pinned immutable preflight and
+toolchain companions. Requires the accepted live fingerprint; validates formatter
+version/owner/RPM integrity; shares exclusive host-tool lock; saves and read-backs
+a durable root-only UUID intent before a single non-forcing mkfs. Rechecks disk
+identity/topology/root exclusion and direct signatures immediately before format;
+checks authoritative blkid UUID/type/label after. Existing state refuses another
+initialize. Separate verify is observe-only; complete can record an already
+observed exact UUID without reformatting. Unknown/pending state is preserved.
+No mounting/fstab/daemon/node/wallet/issuer/mint operation exists in this increment.
+
+Local suite79 tests:73 passed,6 Linux-only skipped on Windows. One initial new test
+expected an earlier error string after an intentionally unknown format; actual
+safe refusal was FILESYSTEM_PROBE_MISMATCH. Corrected expectation and reran; no
+real formatting or host mutation occurs in tests. Python3.9/source pin checks are
+included. Publication/managed validation/explicit host creation remain pending.
+Owner remains in SSM sh-5.2 with no host operation or build running. Connected
+read-only preflight is accepted only; storage/mount/persistence gates remain open.
