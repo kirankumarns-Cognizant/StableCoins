@@ -196,3 +196,32 @@ Keep the original journal and persistent masks on failure; share the exact new
 mismatch diagnostic. Do not remove the journal, reinstall or unmask to bypass it.
 Publish/managed validation and successful connected completion are separate gates;
 A02-H2 remains open for storage, image/node bootstrap, restart and later acceptance.
+
+## Node alternatives ghost path verification (A02-H2)
+
+AL2023 uses /usr/lib/node_modules -> /etc/alternatives/node_modules ->
+/usr/lib/nodejs22/lib/node_modules for the installed Node22 alternative. The RPM
+records the generic path as ghost directory metadata, while the installed path is
+a root-owned symlink. This yields the observed .M....... g finding without a
+reported binary-content change. Do not chmod or replace that managed link.
+
+Verifier v3 permits exactly one finding for nodejs22: .M....... g at precisely
+/usr/lib/node_modules, with RPM exit1. It then independently verifies both exact
+symlink targets and root user/group ownership; all ancestor/target directories
+must be real directories, root-owned/group-root and not writable by group/others.
+This path validation also runs when RPM reports no finding. Every other finding,
+extra/duplicate line, wrong path/flag/package, inconsistent RPM exit/output,
+changed link/target, untrusted ownership or writable directory still stops.
+Accepted raw finding and actual path metadata are recorded in verification
+evidence. Docker integrity remains strict, and Node binary ownership/version,
+all package pins, Docker binary hashes, service masks/activity and journal/context/
+transaction guards remain. Completion still never installs or starts anything.
+
+Command failures now report bounded stdout and stderr plus exit code. The earlier
+stderr-only message hid RPM's stdout findings; it did not mean no finding existed.
+Publish and validate this exact revision before an explicit complete attempt;
+old failed attempts remain recorded and the original STARTED intent is preserved.
+This verifier correction is not storage/chain/issuer acceptance.
+
+Sources: [AL2023 Node alternatives](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html),
+[RPM verification flags](https://rpm.org/docs/latest/man/rpm.8).

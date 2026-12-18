@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 SCRIPT = Path(__file__).with_name("host-toolchain.py")
 spec = importlib.util.spec_from_file_location("host_toolchain", SCRIPT)
@@ -25,6 +27,18 @@ class FakeHost:
         self.fail_install = False
         self.package_active = False
         self.bad_integrity = set()
+        self.integrity_reports = {"nodejs22": ".M.......  g /usr/lib/node_modules"}
+        self.integrity_codes = {}
+        self.paths = {path: {"type": "directory", "uid": 0, "gid": 0, "mode": 0o755}
+                      for path in ("/", "/usr", "/usr/lib", "/etc", "/etc/alternatives",
+                                   "/usr/lib/nodejs22", "/usr/lib/nodejs22/lib",
+                                   "/usr/lib/nodejs22/lib/node_modules")}
+        self.paths["/usr/lib/node_modules"] = {
+            "type": "symlink", "uid": 0, "gid": 0, "mode": 0o777,
+            "target": "/etc/alternatives/node_modules"}
+        self.paths["/etc/alternatives/node_modules"] = {
+            "type": "symlink", "uid": 0, "gid": 0, "mode": 0o777,
+            "target": "/usr/lib/nodejs22/lib/node_modules"}
         self.owners = {"/usr/bin/docker": "docker", "/usr/bin/dockerd": "docker",
                        "/usr/bin/node-22": "nodejs22"}
         # Independent captured host fixture, not derived from the verifier's pins.
@@ -48,7 +62,8 @@ class FakeHost:
             if args[1] == "-V":
                 if args[-1] in self.bad_integrity:
                     raise m.Refusal("RPM_INTEGRITY_FAILED: " + args[-1])
-                return 0, ""
+                report = self.integrity_reports.get(args[-1], "")
+                return self.integrity_codes.get(args[-1], 1 if report else 0), report
             if args[1] == "-qf":
                 return 0, self.owners[args[-1]]
             if args[-1] == "system-release":
@@ -87,7 +102,7 @@ class BootstrapTests(unittest.TestCase):
         self.host = FakeHost()
         self.bootstrap = m.Bootstrap(self.host.run, lambda: self.host.ident,
                                      self.source, self.root / "state", lambda *a, **kw: None,
-                                     lambda path: self.host.hashes[path])
+                                     lambda path: self.host.hashes[path], lambda path: self.host.paths[path])
         # Replace only durable filesystem writing for portable Windows tests.
         # Production write ordering/fsync is exercised separately on Linux.
         self.records = []
@@ -331,6 +346,85 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(record, (self.bootstrap.state_dir / "operation.json").read_bytes())
         self.assertEqual(len(self.records), 2)
 
+    def test_only_exact_node_ghost_report_is_accepted(self):
+        fingerprint = self.started()
+        reports = (".M.......    /usr/lib/node_modules", ".M.......  c /usr/lib/node_modules",
+                   ".M...UG..  g /usr/lib/node_modules", ".M.......  g /usr/lib/other",
+                   "..5......    /usr/bin/node-22", "missing g /usr/lib/node_modules",
+                   ".M.......  g /usr/lib/node_modules\n..5...... /usr/bin/node-22",
+                   ".M.......  g /usr/lib/node_modules\n.M.......  g /usr/lib/node_modules")
+        for report in reports:
+            with self.subTest(report=report):
+                self.host.integrity_reports["nodejs22"] = report
+                with self.assertRaisesRegex(m.Refusal, "RPM_INTEGRITY_FAILED"):
+                    self.complete(fingerprint)
+                self.assertEqual(len(self.records), 1)
+
+    def test_ghost_exception_cannot_apply_to_docker(self):
+        fingerprint = self.started()
+        self.host.integrity_reports["docker"] = ".M.......  g /usr/lib/node_modules"
+        with self.assertRaisesRegex(m.Refusal, "RPM_INTEGRITY_FAILED: docker"):
+            self.complete(fingerprint)
+        self.assertEqual(len(self.records), 1)
+
+    def test_alternative_wrong_target_type_or_ownership_refused(self):
+        fingerprint = self.started()
+        changes = (("target", "/tmp/modules"), ("type", "directory"), ("uid", 1000), ("gid", 1000))
+        for link in ("/usr/lib/node_modules", "/etc/alternatives/node_modules"):
+            for key, value in changes:
+                with self.subTest(link=link, key=key):
+                    original = self.host.paths[link][key]
+                    self.host.paths[link][key] = value
+                    with self.assertRaisesRegex(m.Refusal, "NODE_MODULE_ALTERNATIVE_MISMATCH"):
+                        self.complete(fingerprint)
+                    self.host.paths[link][key] = original
+                    self.assertEqual(len(self.records), 1)
+
+    def test_every_alternative_directory_must_remain_trusted(self):
+        fingerprint = self.started()
+        for directory, metadata in self.host.paths.items():
+            if metadata["type"] != "directory":
+                continue
+            for key, value in (("mode", 0o777), ("uid", 1000), ("gid", 1000), ("type", "symlink")):
+                with self.subTest(directory=directory, key=key):
+                    original = metadata[key]
+                    metadata[key] = value
+                    with self.assertRaisesRegex(m.Refusal, "UNTRUSTED_NODE_MODULE_DIRECTORY"):
+                        self.complete(fingerprint)
+                    metadata[key] = original
+                    self.assertEqual(len(self.records), 1)
+
+    def test_no_rpm_finding_does_not_bypass_alternative_checks(self):
+        fingerprint = self.started()
+        self.host.integrity_reports["nodejs22"] = ""
+        self.host.paths["/usr/lib/node_modules"]["target"] = "/tmp/other"
+        with self.assertRaisesRegex(m.Refusal, "NODE_MODULE_ALTERNATIVE_MISMATCH"):
+            self.complete(fingerprint)
+        self.assertEqual(len(self.records), 1)
+
+    def test_observed_ghost_finding_and_link_evidence_recorded(self):
+        result = self.complete(self.started())
+        integrity = result["verification"]["packageIntegrity"]["nodejs22"]
+        self.assertEqual(integrity["status"], "VERIFIED_MANAGED_ALTERNATIVE")
+        self.assertEqual(integrity["rpmFinding"], ".M.......  g /usr/lib/node_modules")
+        self.assertEqual(integrity["managedPathEvidence"]["/etc/alternatives/node_modules"]["target"],
+                         "/usr/lib/nodejs22/lib/node_modules")
+        self.assertFalse(result["packageTransactionRepeated"])
+
+    def test_rpm_success_with_finding_is_inconsistent(self):
+        fingerprint = self.started()
+        self.host.integrity_codes["nodejs22"] = 0
+        with self.assertRaisesRegex(m.Refusal, "RPM_VERIFICATION_INCONSISTENT"):
+            self.complete(fingerprint)
+
+    def test_command_failure_includes_stdout_stderr_and_exit_code(self):
+        failure = SimpleNamespace(returncode=2, stdout="RPM detailed stdout", stderr="RPM stderr")
+        with patch.object(m.subprocess, "run", return_value=failure):
+            with self.assertRaises(m.Refusal) as context:
+                m.command(["/usr/bin/rpm", "-V", "nodejs22"])
+        for detail in ("exit=2", "RPM detailed stdout", "RPM stderr"):
+            self.assertIn(detail, str(context.exception))
+
     def test_historic_policy_fingerprint_preserved(self):
         self.assertEqual(self.plan()["fingerprint"],
                          "523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0")
@@ -371,6 +465,17 @@ class LinuxStateTests(unittest.TestCase):
             link.symlink_to(path)
             with self.assertRaisesRegex(m.Refusal, "SYMLINK_REFUSED"):
                 m.protected(link)
+
+    def test_path_metadata_reads_link_itself_and_its_target_separately(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target"
+            target.mkdir(mode=0o755)
+            link = Path(directory) / "link"
+            link.symlink_to(target)
+            evidence = m.path_metadata(link)
+            self.assertEqual(evidence["type"], "symlink")
+            self.assertEqual(evidence["target"], str(target))
+            self.assertEqual(m.path_metadata(target)["type"], "directory")
 
     @unittest.skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root lock guard")
     def test_overlapping_operation_lock_refuses_without_journal_change(self):

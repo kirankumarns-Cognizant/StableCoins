@@ -34,7 +34,7 @@ UNITS = ("docker.service", "docker.socket")
 # Observed against the exact Amazon Linux RPM: rpm -V passed, both binaries
 # belong to docker, and actual SHA256s match its recorded file digests.
 # RPM/engine and bundled CLI versions are distinct identities, not interchangeable.
-VERIFIER_ID = "al2023-docker25.0.18-cli25.0.14-v2"
+VERIFIER_ID = "al2023-component-and-node-alternatives-v3"
 EXECUTABLES = {
     "/usr/bin/docker": {
         "package": "docker", "version": "Docker version 25.0.14, build 0bab007",
@@ -46,6 +46,28 @@ EXECUTABLES = {
     },
     "/usr/bin/node-22": {"package": "nodejs22", "version": "v22.24.0"},
 }
+
+# Generic Node module paths are alternatives-managed ghost metadata in AL2023.
+# Only the observed exact report and this root-owned path chain are acceptable.
+NODE_MODULE_LINKS = {
+    "/usr/lib/node_modules": "/etc/alternatives/node_modules",
+    "/etc/alternatives/node_modules": "/usr/lib/nodejs22/lib/node_modules",
+}
+NODE_MODULE_DIRECTORIES = (
+    "/", "/usr", "/usr/lib", "/etc", "/etc/alternatives", "/usr/lib/nodejs22",
+    "/usr/lib/nodejs22/lib", "/usr/lib/nodejs22/lib/node_modules",
+)
+
+
+def path_metadata(path):
+    info = Path(path).lstat()
+    kind = ("symlink" if stat.S_ISLNK(info.st_mode) else
+            "directory" if stat.S_ISDIR(info.st_mode) else "other")
+    result = {"type": kind, "uid": info.st_uid, "gid": info.st_gid,
+              "mode": stat.S_IMODE(info.st_mode)}
+    if kind == "symlink":
+        result["target"] = os.readlink(path)
+    return result
 
 
 def binary_sha256(path):
@@ -73,7 +95,8 @@ def command(args, allowed=(0,)):
     result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, check=False, timeout=1800)
     require(result.returncode in allowed,
-            "COMMAND_FAILED: " + " ".join(args) + "\n" + result.stderr[-4000:])
+            "COMMAND_FAILED: " + " ".join(args) + " exit=" + str(result.returncode) +
+            "\nstdout:\n" + result.stdout[-4000:] + "\nstderr:\n" + result.stderr[-4000:])
     return result.returncode, result.stdout.strip()
 
 
@@ -111,10 +134,11 @@ def dnf_command():
 class Bootstrap:
     def __init__(self, run=command, get_identity=identity,
                  provenance=PROVENANCE, state_dir=STATE_DIR, secure=protected,
-                 hash_file=binary_sha256):
+                 hash_file=binary_sha256, read_metadata=path_metadata):
         self.run, self.get_identity = run, get_identity
         self.provenance, self.state_dir, self.secure = provenance, state_dir, secure
         self.hash_file = hash_file
+        self.read_metadata = read_metadata
 
     def inventory(self):
         versions = {}
@@ -189,6 +213,37 @@ class Bootstrap:
                                "dnf|dnf-3|dnf5|yum|rpm|rpmkeys|microdnf"], (0, 1))
         require(code == 1 and not pids, "PACKAGE_TRANSACTION_ACTIVE: " + pids)
 
+    def node_module_alternative(self):
+        evidence = {}
+        for directory in NODE_MODULE_DIRECTORIES:
+            actual = self.read_metadata(directory)
+            require(actual["type"] == "directory" and actual["uid"] == 0 and
+                    actual["gid"] == 0 and actual["mode"] & 0o022 == 0,
+                    "UNTRUSTED_NODE_MODULE_DIRECTORY: " + directory)
+            evidence[directory] = actual
+        for link, target in NODE_MODULE_LINKS.items():
+            actual = self.read_metadata(link)
+            require(actual["type"] == "symlink" and actual["uid"] == 0 and
+                    actual["gid"] == 0 and actual.get("target") == target,
+                    "NODE_MODULE_ALTERNATIVE_MISMATCH: " + link)
+            evidence[link] = actual
+        return evidence
+
+    def package_integrity(self, package):
+        code, report = self.run(["/usr/bin/rpm", "-V", package], (0, 1))
+        if code == 0:
+            require(not report, "RPM_VERIFICATION_INCONSISTENT: " + package + " " + report)
+            result = {"status": "PASSED"}
+        else:
+            findings = [line.split() for line in report.splitlines()]
+            require(package == "nodejs22" and
+                    findings == [[".M.......", "g", "/usr/lib/node_modules"]],
+                    "RPM_INTEGRITY_FAILED: " + package + "\n" + report)
+            result = {"status": "VERIFIED_MANAGED_ALTERNATIVE", "rpmFinding": report}
+        if package == "nodejs22":
+            result["managedPathEvidence"] = self.node_module_alternative()
+        return result
+
     def verify(self):
         require(self.inventory() == POLICY["packages"], "INSTALLED_VERSION_MISMATCH")
         self.no_package_transaction()
@@ -196,9 +251,7 @@ class Bootstrap:
         for unit in UNITS:
             _, state = self.run(["/usr/bin/systemctl", "is-enabled", unit], (0, 1))
             require(state == "masked", "PERSISTENT_DOCKER_MASK_REQUIRED: " + unit)
-        for package in POLICY["packages"]:
-            _, report = self.run(["/usr/bin/rpm", "-V", package])
-            require(not report, "RPM_INTEGRITY_OUTPUT: " + package + " " + report)
+        integrity = {package: self.package_integrity(package) for package in POLICY["packages"]}
         evidence = {}
         for executable, expected in EXECUTABLES.items():
             _, owner = self.run(["/usr/bin/rpm", "-qf", "--qf", "%{NAME}", executable])
@@ -216,7 +269,7 @@ class Bootstrap:
             evidence[executable] = actual
         self.no_package_transaction()
         return {"verifier": VERIFIER_ID, "verifierSourceSha256": binary_sha256(__file__),
-                "rpmIntegrity": "PASSED", "executables": evidence}
+                "rpmIntegrity": "VERIFIED", "packageIntegrity": integrity, "executables": evidence}
 
     def complete(self, instance, volume, confirmation):
         # A separate operator action verifies existing state; it cannot install,

@@ -901,3 +901,33 @@ Component verifier correction local validation:28 portable tests passed,3 Linux
 checks skipped locally, no failures. Historic fingerprint preserved. Managed
 Linux validation and explicit connected complete still required before accepting
 toolchain; A02-H2 remains IN PROGRESS for storage/node/bootstrap/restart criteria.
+
+Component-verifier correction2af56eb2e26d10a1af0a7fb273fa6f5a3faa581e published,
+exact source/commit/remote verified;28 portable tests passed,3 Linux checks pending
+managed run. Host remains STARTED/masked with no connected complete result. Next
+CloudShell exact-revision validate; then explicit complete, not reinstallation.
+A02-H2 IN PROGRESS; no image publication or database migration needed for this fix.
+
+19 December2026 IST A02-H2: owner confirmed managed build72e20dd0-ad48-4891-86af-c0bf074140c0
+SUCCEEDED at exact2af56eb2. Configured managed correction gate accepted; actual
+host complete not executed. Next open SSM, then separately verify-existing complete
+under original fingerprint/journal. A02-H2 remains IN PROGRESS; no toolchain or
+chain/issuer closure from build alone.
+
+19 December2026 IST A02-H2: new2af56eb2 complete stopped at rpm -V nodejs22.
+Detailed findings omitted by wrapper's stderr-only error rendering; inspect raw
+verification stdout/exit before classifying. Preserve journal and masks; no DNF
+or restart. Include actionable command-failure diagnostics in the reviewed fix;
+reject unreviewed integrity differences. Completion remains unaccepted.
+
+19 December2026 IST A02-H2: Node verification reports only mode/type difference
+on ghost-marked /usr/lib/node_modules. Inspect actual root-owned alternatives
+link chain/target and RPM metadata before any narrowly reviewed treatment; do not
+suppress RPM mode checks globally or mutate alternatives. Completion unaccepted.
+
+19 December2026 IST A02-H2: supplied exact root-owned Node22 alternatives chain and
+RPM ghost directory metadata explain isolated M finding. Prepared v3 exact-report
+and independent link/ancestor/ownership/writability verification; all other RPM
+findings fail. Fixed omitted stdout diagnostics.36 portable tests passed,4 Linux
+checks pending managed run. Publication/managed validation/connected complete
+required; no host journal completion or chain/issuer acceptance yet.

@@ -2694,3 +2694,112 @@ and repeat completion are exercised. Historic fingerprint unchanged. New
 completion not run on host. Source publication, managed Linux gate and explicit
 connected complete result still required. No application/TypeScript/CDK image or
 resource change; no package/volume/service/chain mutation performed by this work.
+
+
+### Component-verifier correction published; managed execution pending
+
+RecordedAtUTC: 2026-12-18T18:23:59.661923+00:00. Exact six-file commit
+2af56eb2e26d10a1af0a7fb273fa6f5a3faa581e published non-force to main, parentf2adf459,
+Git tree/commit/remote verified. Source Python3.9 grammar and exact committed bytes
+match normalized workspace;28 portable tests passed,3 Linux-only checks skipped
+locally. No Java/TypeScript/CDK/resource/image/migration change. Published helper
+SHA2563812a38b20d2c36154155fcaa4f3825beb52f6180064a5603e736240e48b3637.
+Next owner exit current SSM session to ordinary CloudShell and start/reuse exact
+2af56eb managed BUILD_MODE=validate using ~/.stablecoins-build-2af56eb-validate.
+No managed build ID/result yet. Share full ID/status/phase/revision/logs/timestamp
+or error; do not invoke the old install command. After managed success, the new
+hash-verified complete action will verify existing installed state and atomically
+complete journal without DNF or service mutation. Prepared command saved ignored
+.local/validation/aws-besu-toolchain-host-complete-command.txt but NOT EXECUTED.
+Host's original STARTED journal and Docker masks remain preserved; no host repair,
+package install, active publisher/build/deployment known. Besu/issuer/TLS/storage/
+financial/recovery acceptance remains open; A02-H2 IN PROGRESS, burning deferred.
+
+
+### 19 December 2026 (IST) - corrected verifier managed validation succeeded
+
+RecordedAtUTC: 2026-12-18T18:44:23.156032+00:00. Owner confirmed build
+stablecoins-test-backend-build:72e20dd0-ad48-4891-86af-c0bf074140c0 SUCCEEDED/COMPLETED,
+resolved source2af56eb2e26d10a1af0a7fb273fa6f5a3faa581e. This accepts the configured
+managed gate; raw per-test counts were not pasted. No host completion result yet.
+Earlier session-location cd attempts failed inside SSM before Git commands ran;
+owner then returned to ordinary CloudShell, updated exact revision, verified account
+640237069320, started saved build and checked it until success. Build is complete;
+no host repair or installation operation running from these commands. Current
+operator prompt infrastructure $ in ordinary CloudShell. Next ONE action only:
+open SSM session to i-0edc4eea9a8efa5ee; wait for prompt confirmation before issuing
+the new hash-verified complete command. Do not use old install or reset journal.
+
+Standing owner preference19 December: provide one small action per reply, specify
+exact shell/prompt, expected output, and what is or is not running. Separate start
+and status commands. Do not combine checkout, identity, build and status actions.
+
+Timestamp correction: assistant's earlier conversions around18:00-18:23UTC were
+30 minutes ahead (for example18Dec18:00:45UTC =18Dec23:30:45IST, not19Dec00:00:45).
+Authoritative user-provided UTC records are unchanged. Saved clock conversions
+must use UTC+05:30 with the correct date rollover.
+
+A02-H2 remains IN PROGRESS. Runtime packages installed, original journal STARTED
+and Docker masked/inactive per last supplied host evidence; not yet accepted by
+corrected complete action. SourceSHA2563812a38b20d2c36154155fcaa4f3825beb52f6180064a5603e736240e48b3637.
+No chain/storage/TLS/issuer/mint activation; burning deferred.
+
+
+### Corrected verifier completion stopped at Node RPM integrity check
+
+RecordedAtUTC: 2026-12-18T18:52:01.339345+00:00. Owner ran new2af56eb2
+hash-verified complete action and supplied TOOLCHAIN_STOPPED with
+COMMAND_FAILED: /usr/bin/rpm -V nodejs22 and no detailed findings. Operator still
+at sh-5.2 prompt. Complete returned before save; original journal remains
+uncompleted (STARTED per prior evidence). No DNF or service/volume mutation is in
+complete. In verifier ordering, exact RPM inventory/no active package transaction,
+Docker inactive/masked and Docker RPM verification passed before Node RPM failure.
+This does not establish the cause of Node's integrity report. Do not ignore RPM
+findings or remove the journal. Installer/complete process ended; SSM remains open.
+
+Next ONE read-only action in current SSM: sudo rpm -V nodejs22, report exit status
+and UTC time; share all output. The command wrapper includes stderr but omits
+stdout on failure, so relevant RPM findings may be missing from the generic
+error. A02-H2 acceptance includes correcting this diagnostic omission alongside
+any evidence-based verification correction, with source/tests/managed validation
+before runtime use. Do not relax integrity rules without inspecting the findings.
+A02-H2 IN PROGRESS; no toolchain completion/chain/TLS/issuer/mint acceptance.
+
+
+### 18 December 2026, 18:53:12 UTC - Node RPM finding isolated to ghost path
+
+Owner supplied rpm -V nodejs22 output exactly .M.......  g /usr/lib/node_modules,
+exit1. RPM documents M as mode (permissions or file type) and g as ghost metadata.
+No binary/content/ownership mismatch is reported in this supplied output. AWS
+AL2023 docs explain generic /usr/lib/node_modules is managed through alternatives.
+Actual path type/owner/link chain/resolved target and installed alternative state
+must still be inspected; do not yet classify this as benign or skip integrity.
+Completion process ended; SSM prompt remains open; original journal uncompleted.
+Next ONE read-only action: namei/readlink of exact path, alternatives --display
+node, and exact RPM-header dump row, with UTC date. No chmod, alternatives --set,
+package reinstall, journal editing or daemon startup. A02-H2 IN PROGRESS.
+
+
+### 18 December 2026, 18:57:07 UTC - exact Node alternatives chain confirmed
+
+Owner's namei/readlink/alternatives/RPM output identifies root-owned symlinks
+/usr/lib/node_modules -> /etc/alternatives/node_modules ->
+/usr/lib/nodejs22/lib/node_modules. All shown ancestor/target directories root:root
+and non-group/other-writable; target exists. Node alternative auto selects
+/usr/bin/node-22. RPM header records generic path as ghost directory mode040000,
+root:root. This explains .M....... g as managed link type versus recorded ghost
+metadata; no filesystem repair or package reinstall is required to address it.
+Session remains open; old complete has ended; no host mutation by diagnostics.
+
+### 19 December 2026 IST - narrow Node ghost-path verifier prepared and locally tested
+
+Verifier v3 permits only exact single .M....... g /usr/lib/node_modules finding
+from nodejs22 exit1 after independent link/root-ownership/directory safety checks;
+no global ghost/mode exclusion. Raw accepted finding/path evidence is recorded.
+Additional/duplicate/content/owner/package/path findings and untrusted link chains
+still refuse. Command failures now include exit code plus bounded stdout/stderr.
+Local Python3.9 grammar/import checks and36 portable tests passed;4 Linux-only
+filesystem/path-metadata/lock checks skipped on Windows, zero failures. Existing
+package/version/hash/mask/journal/transaction/fingerprint guards remain. Managed
+validation and connected complete still pending; no host repair executed. A02-H2
+IN PROGRESS; no chain/TLS/issuer activation, burning deferred.

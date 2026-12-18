@@ -1910,9 +1910,23 @@ check does not establish a running container or a functioning blockchain.
 Source: [AWS AL2023 Node.js documentation](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html).
 
 
+Follow-up learned:19 December2026. RPM verification compares installed paths
+with stored package metadata. M means a permissions or file-type difference;
+5 means a content-digest difference. A g marker identifies a ghost path: its
+metadata is recorded, but its contents are not part of the package payload.
+These findings need different investigations. AL2023 manages generic Node paths,
+including /usr/lib/node_modules, through alternatives. Inspect the actual link
+chain, ownership, selected target and package metadata before deciding whether a
+mode/type finding is an expected managed link or an unexpected change. Do not
+ignore all mode or ghost-path findings merely because one may be explainable.
+
+Sources: [RPM verification output](https://rpm.org/docs/latest/man/rpm.8),
+[RPM ghost-file specification](https://rpm.org/docs/latest/manual/spec.html),
+[AWS AL2023 Node.js](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html).
+
 ## Why can a Docker package, client and daemon report different versions?
 
-Learned:19 December 2026 (IST). Docker uses a client/server design: docker is the
+Learned:18 December 2026 (IST). Docker uses a client/server design: docker is the
 command-line client, while dockerd is the daemon that manages containers. They
 are separate executables. A distribution package is another versioned artifact
 and can bundle components with different upstream version strings. Its version
