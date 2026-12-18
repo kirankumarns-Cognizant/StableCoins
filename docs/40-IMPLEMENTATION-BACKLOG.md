@@ -931,3 +931,57 @@ and independent link/ancestor/ownership/writability verification; all other RPM
 findings fail. Fixed omitted stdout diagnostics.36 portable tests passed,4 Linux
 checks pending managed run. Publication/managed validation/connected complete
 required; no host journal completion or chain/issuer acceptance yet.
+
+19 December2026 IST A02-H2: six-file Node alternatives/diagnostic correction
+419d8ecefc4fd1194b129a2248a35c794551457e published and remote verified.36 portable
+tests passed,4 Linux checks await managed gate; no managed ID/result or new host
+complete yet. Next one-action-at-time exit SSM, exact source update, managed
+validate, then explicit corrected complete. No toolchain/chain/issuer closure.
+
+19 December2026 IST A02-H2: managed build322bdc9d-3e68-4b7d-a61c-465c7b048b5d
+SUCCEEDED at exact419d8ece. Node alternatives/verifier code gate accepted. Host
+complete not yet executed for this source; no runtime-tools acceptance from build
+alone. Next one-step SSM open, then separately hash-verified complete. A02-H2
+remains IN PROGRESS for toolchain completion/storage/node/restart acceptance.
+
+## A02-H2-T1 - AWS runtime tools (bounded milestone)
+
+CLOSED, owner evidence18 December2026,19:29:21UTC (19December00:59:21IST).
+Exact419d8ece source/managed gate and connected TOOLCHAIN_EXISTING_INSTALLATION_VERIFIED
+accept installed pinned Docker/Node RPMs, separate binary identities/digests,
+strict package integrity with independently verified exact Node alternatives,
+original context/fingerprint, atomic COMPLETE journal and inactive/masked Docker.
+No repeated package transaction. This does not close parent A02-H2 or establish
+Docker daemon, container/node/chain, TLS, issuer or financial functionality.
+
+## A02-H2-S1 - Guarded AWS chain storage (within existing A02-H2 scope)
+
+IN PROGRESS (inventory/preparation only). Retained100-GiB EBS identity must bind to
+exact accepted host/provenance/serial and avoid root disk; preserve all signatures
+and refuse unexpected existing data. Publish/test/managed-validate explicit setup
+before execution; review the exact format/mount operation separately. Closure
+requires connected expected filesystem UUID/mount/ownership, retained identity
+markers and safe repeat/restart with no reset/reformat. No automatic formatting,
+mounting or chain startup. Latest complete action reports dataVolumeModified false.
+Next read-only lsblk serial/size/type/filesystem/UUID/mountpoint inventory. Parent
+A02-H2 and A02/A03-I1 node/TLS/issuer/recovery criteria remain IN PROGRESS.
+
+19 December2026 IST A02-H2-S1 inventory: exact data serialvol008eb90fe37e59666
+currently /dev/nvme1n1,100G with no listed partitions/FSTYPE/UUID/mountpoint; root
+serialvol0729bdc484e474c9e is separate nvme0n1. Next read-only signature probe;
+blank lsblk is not authorization to format or evidence that the disk is empty.
+Storage initialization remains unimplemented/unexecuted; IN PROGRESS.
+
+19 December2026 IST A02-H2-S1: wipefs --no-act on exact mapped data device returned
+no signatures/exit0 at19:36:49UTC. No erasure or initialization. Next machine-readable
+serial/byte-size/type/read-only/parent/filesystem/UUID/mount inventory for real
+storage-helper fixtures, then versioned guarded implementation/test/review before
+any format. No recognized signatures is not proof that all disk contents are zero.
+
+
+19 December2026 IST A02-H2-S1: captured full live lsblk JSON as regression fixture.
+Read-only storage preflight prepared;54 portable tests passed,4 Linux-only skipped.
+No formatting/mounting capability implemented. Proposed XFS/mount path/options
+require live preflight review before separately guarded initialization. Source
+publication/managed validation/live preflight pending; storage closure criteria
+unchanged. Runtime-tool T1 remains CLOSED; S1/parent H2 remain IN PROGRESS.

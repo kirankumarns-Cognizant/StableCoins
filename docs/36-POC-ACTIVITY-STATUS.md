@@ -2803,3 +2803,123 @@ filesystem/path-metadata/lock checks skipped on Windows, zero failures. Existing
 package/version/hash/mask/journal/transaction/fingerprint guards remain. Managed
 validation and connected complete still pending; no host repair executed. A02-H2
 IN PROGRESS; no chain/TLS/issuer activation, burning deferred.
+
+
+### 19 December 2026 IST - exact Node alternatives verifier published
+
+RecordedAtUTC: 2026-12-18T19:11:33.070064+00:00. Six-file correction
+419d8ecefc4fd1194b129a2248a35c794551457e published non-force; parent2af56eb2, exact
+Git tree/commit/remote verified. Modified verifier/test/README and activity/backlog/
+knowledge records only; no application/Java/TypeScript/CDK/resource/image/migration
+change.36 portable tests passed,4 Linux-specific tests skipped locally; Python3.9
+syntax and committed normalized bytes checked. Managed validation NOT_STARTED,
+no new build ID or result yet. Host completion NOT_EXECUTED for419d8ece. Original
+STARTED journal and masked/inactive Docker preserved per last supplied evidence;
+no package/daemon/financial operation started by this increment. Publisher ended.
+
+Owner remains at sh-5.2 SSM prompt. Next ONE action: exit to ordinary CloudShell;
+wait for prompt confirmation, then separately pull/main exact419d8ece, confirm
+AWS identity if needed, start/reuse managed validate under saved build record
+~/.stablecoins-build-419d8ec-validate, then separately check same build. After
+managed success reopen SSM and use only the new hash-verified complete helper.
+Do not resend failed2af56eb2 completion command: it rejects the known Node ghost
+path. Prepared new one-line command saved ignored at
+.local/validation/aws-besu-toolchain-host-complete-node-alternatives-command.txt,
+sourceSHA25620dfbdbd7f64823396d3da78ae774c7ff24b9bf8dc510860f8fe3051526961dc.
+Historic fingerprint remains523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0.
+No caller needs to chmod/replace alternatives, reinstall packages, unmask/start
+Docker or erase/edit the journal. A02-H2 remains IN PROGRESS; burning deferred.
+
+
+### 19 December 2026 IST - Node alternatives verifier managed validation succeeded
+
+RecordedAtUTC: 2026-12-18T19:24:32.488086+00:00. Owner confirmed build
+stablecoins-test-backend-build:322bdc9d-3e68-4b7d-a61c-465c7b048b5d SUCCEEDED/COMPLETED,
+resolved source419d8ecefc4fd1194b129a2248a35c794551457e. Pasted status establishes
+configured managed validation success, not raw per-test counts or host completion.
+Owner exited SSM, updated exact revision and confirmed account640237069320 before
+starting this saved build. Build is complete; no host repair running. Current
+operator prompt infrastructure $ in ordinary CloudShell. Next ONE action: open
+SSM to accepted instance and wait for sh-5.2 prompt before new completion command.
+Only use ignored .local/validation/aws-besu-toolchain-host-complete-node-alternatives-command.txt
+for current419d8ece, SHA25620dfbdbd7f64823396d3da78ae774c7ff24b9bf8dc510860f8fe3051526961dc.
+No reinstallation, manual journal completion, alternatives changes or Docker start.
+
+Owner asked which task this completes: build accepts code validation within
+A02-H2 only. Accepted runtime-tool milestone still requires actual corrected
+host complete result with preserved context/fingerprint and masked/inactive Docker.
+A02-H2 remains open for guarded chain storage, image/node bootstrap and restart;
+Besu/TLS/issuer/mint/financial/recovery acceptance remain incomplete. Burning deferred.
+
+
+### 18 December 2026, 19:29:21 UTC - runtime-tool milestone accepted on AWS
+
+Owner supplied TOOLCHAIN_EXISTING_INSTALLATION_VERIFIED at exact419d8ece helper
+sourceSHA25620dfbdbd7f64823396d3da78ae774c7ff24b9bf8dc510860f8fe3051526961dc,
+original fingerprint523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0.
+Verifier v3 reports RPM integrity VERIFIED, Docker PASSED, Node exact managed
+ghost-path finding verified against actual root:root directories and exact
+Node22 symlink chain. Docker CLI25.0.14/build0bab007 and daemon25.0.18/buildeaa0057
+match pinned binary hashes; Nodev22.24.0 matches. No package transaction repeated;
+Docker masked/inactive; dataVolumeModified false; mintEnabled false. Published
+code returns this status only after durable atomic COMPLETE journal save while
+preserving original context/fingerprint and completion evidence. Earlier managed
+build322bdc9d-3e68-4b7d-a61c-465c7b048b5d succeeded at exact419d8ece.
+
+A02-H2-T1 CLOSED for bounded installed/runtime-tool verification only. A02-H2
+remains IN PROGRESS for guarded chain storage, npm/locked JS dependencies where
+needed, image/node/bootstrap identity and restart acceptance. No Docker daemon,
+Besu node, chain, TLS/RPC, wallet, issuer contract or mint was started. Burner
+scope remains deferred. Owner remains at sh-5.2 in open SSM; completion process
+ended; no build/installation/repair operation pending. Next ONE read-only action:
+sudo lsblk inventory with serial/size/type/FSTYPE/UUID/mountpoints before preparing
+explicit guarded storage initialization. Do not format/mount/unmask from inventory.
+
+
+### 18 December 2026, 19:33:52 UTC - chain-storage device inventory
+
+Owner supplied lsblk: root nvme0n1 serialvol0729bdc484e474c9e30G with XFS root
+partition UUIDf843adf6-0fe5-4591-9b06-f919c716caf6 and EFI VFAT1C9B-99EF; intended
+separate data nvme1n1 serialvol008eb90fe37e59666 100G disk, no listed children,
+FSTYPE/UUID/mountpoints blank. This identifies current device mapping; blank lsblk
+fields alone do not prove absence of old signatures/data. No formatting/mount
+has occurred. Next ONE read-only wipefs --no-act inspection on exact currently
+mapped /dev/nvme1n1, with explicit exit code/time. Runtime-tool milestone remains
+accepted; parent A02-H2/S1 storage preparation IN PROGRESS; SSM stays open and no
+setup operation running. No Docker/Besu/issuer activation, burning deferred.
+
+
+### 18 December 2026, 19:36:49 UTC - data-volume signature probe clear
+
+Owner ran sudo wipefs --no-act /dev/nvme1n1: no signature lines, exit0. No recognized
+signatures were found on currently mapped exact100-GiB data volume; this does not
+prove all disk bytes zero. Probe does not erase/format/mount anything. SSM remains
+open at sh-5.2, no setup process running. Runtime tools accepted; storage not yet
+initialized. Next ONE read-only machine-readable lsblk JSON/bytes inventory of
+root and data disks for exact serial/size/read-only/type/parent/FS/UUID/mount fields.
+Use actual JSON as fixture for guarded helper before source publication/managed
+validation; do not manually mkfs/mount or infer safety from device name alone.
+Rootdiskvol0729bdc484e474c9e remains separate; targetvol008eb90fe37e59666 currently
+/dev/nvme1n1,100GiB. A02-H2-S1 IN PROGRESS, parent chain/issuer gates unchanged.
+
+
+### 19 December 2026 IST - machine-readable storage inventory and read-only preflight
+
+Owner supplied full lsblk JSON/byte inventory after the 19:36:49 UTC signature
+probe. Exact data serial vol008eb90fe37e59666 is a writable whole NVMe disk,
+107374182400 bytes, with no listed children/FSTYPE/UUID/mounts. Protected root
+serial vol0729bdc484e474c9e is a distinct 32212254720-byte disk with existing root
+and EFI filesystems. Inventory is captured as a regression fixture, not evidence
+that every byte is zero. No host operation or build is running; SSM remains open.
+
+Prepared chain-storage-plan.py: a read-only preflight using the pinned accepted
+419d8ece toolchain verifier. It checks COMPLETE context, live package/binary/Docker
+state, serial/size/root exclusion, block-device metadata, existing partition/FS/
+mount/signature state, and protected empty planned mount path. It has no format,
+mount or chain-start implementation. XFS/mount settings are proposed output only.
+Local suite executed 58 tests:54 passed,4 Linux-only tests skipped on Windows.
+The first local test harness run failed because a fake command method shadowed
+unittest.TestCase.run; renamed it and reran successfully. No runtime side effect.
+Publication, exact-source managed validation and live preflight are separate
+pending gates. A02-H2-S1/parent A02-H2 remain IN PROGRESS; tools T1 accepted only;
+chain/TLS/issuer/mint/recovery remain pending. Burning remains deferred.

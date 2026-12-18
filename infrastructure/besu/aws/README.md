@@ -225,3 +225,29 @@ This verifier correction is not storage/chain/issuer acceptance.
 
 Sources: [AL2023 Node alternatives](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html),
 [RPM verification flags](https://rpm.org/docs/latest/man/rpm.8).
+
+
+## Read-only chain-storage preflight (A02-H2-S1)
+
+`chain-storage-plan.py` only inspects the accepted host and fresh data volume. It
+has no format, mount, partition, fstab, Docker-start or chain-start operation.
+Deploy it alongside the exact SHA256-pinned `host-toolchain.py` from revision
+419d8ece; both downloaded sources must be hash-checked before execution. It
+requires the original COMPLETE toolchain journal/context and re-verifies package,
+binary and Docker masked/inactive state without rewriting that journal.
+
+The plan selects the 100-GiB whole disk by exact EBS serial, protects the known
+root-volume identity, rejects duplicate/child/root devices, existing partitions,
+filesystem/UUID/mounts, recognized disk signatures and unsafe/nonempty mount paths.
+It reads live block-device ownership/type/major/minor and refuses an existing
+storage setup state directory. Captured operator lsblk JSON is a regression fixture;
+no test writes to a real disk. Preflight proposes XFS at /srv/stablecoins/besu with
+nodev,nosuid,noexec, but does not implement or authorize initialization.
+
+After exact-source managed validation, run this read-only preflight as root in the
+accepted host SSM session with --instance and --volume. Preserve its JSON or exact
+stop reason. CHAIN_STORAGE_PREFLIGHT_PASSED means the inspected checks passed at
+that time, not that storage, persistence, a blockchain or minting is operational.
+Review the live result before preparing separately guarded initialization with a
+durable UUID intent, non-forcing format, explicit mount and safe replay/restart.
+A02-H2-S1 remains open until connected storage and persistence acceptance.
