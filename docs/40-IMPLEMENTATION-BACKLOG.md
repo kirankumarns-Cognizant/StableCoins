@@ -856,3 +856,48 @@ Linux-specific tests2 pending managed execution. Publication/managed validation,
 actual host package verification, npm/locked JS dependencies and Besu digest,
 guarded storage, node startup and restart evidence remain required. No formatting,
 daemon startup or issuer activation; A02-H2 remains IN PROGRESS.
+
+18 December 2026,16:47:22 UTC A02-H2: guarded toolchain seven-file revision
+f2adf459dd53fd2d5e2126cbd10eb8b78bd9dd96 published and remote verified.
+Local Python15/CDK24 tests passed; two Linux tests pending managed validation.
+Managed build not started/reported and host installer not executed. Next ordinary
+CloudShell exact-revision validate, then inspected host plan. No item closure.
+
+18 December 2026,17:02:48 UTC A02-H2: managed build593e4ab1-fd24-44bb-bfb1-9b6657137f02
+SUCCEEDED at exactf2adf459. Configured managed gate accepted; host plan/installation
+not executed. Next exact-blob SHA256-verified plan via authorized SSM, review actual
+context/fingerprint/versions before install. Storage/node/TLS/issuer/restore gates
+unchanged; IN PROGRESS, no chain or financial acceptance inferred.
+
+18 December 2026,17:08:00 UTC A02-H2: exact-revision/hash-connected host plan passed;
+expected identity/release/package pins and no installed runtime/journal confirmed.
+Session closed. Next fingerprint-confirmed guarded runtime installation, then
+actual verified result; no installation result yet. A02-H2 remains IN PROGRESS;
+chain/storage/TLS/issuer and recovery criteria unchanged, mint disabled.
+
+18 December 2026 A02-H2: connected install halted EXECUTABLE_VERSION_MISMATCH.
+Published ordering indicates RPM inventory and inactive/masked unit checks passed,
+but actual executable outputs/which mismatch are unknown. Preserve STARTED journal;
+no automatic or manual reinstallation. Inspect both client versions/RPMs/current
+units/processes/journal before classifying or designing a reviewed repair.
+Toolchain NOT ACCEPTED; A02-H2 IN PROGRESS, no chain/issuer activation.
+
+18 December 2026,17:48:56 UTC A02-H2: RPMpins match; Docker CLI25.0.14 build0bab007
+versus RPM25.0.18; Node22 matches. Docker units masked/inactive, no matching package/
+container process reported, STARTED journal preserved. Require RPM integrity,
+owner/vendor/signature/file digests and daemon version inspection before classifying
+packaged variation or altered executable. No version allowlist relaxation or repair
+yet; toolchain not accepted and A02-H2 IN PROGRESS.
+
+18 December 2026,18:00:45 UTC A02-H2: vendor RPM integrity/file ownership/header
+hashes match actual binaries; package intentionally contains CLI25.0.14 and
+engine25.0.18. Fixed verifier assumption with separate exact outputs/hashes,
+both-package integrity and ownership. Added locked explicit complete action with
+full original journal context/fingerprint, package-activity checks and preserved
+completion evidence; no DNF/service mutation. Local/managed validation and connected
+completion remain separate required gates. No host repair result yet; IN PROGRESS.
+
+Component verifier correction local validation:28 portable tests passed,3 Linux
+checks skipped locally, no failures. Historic fingerprint preserved. Managed
+Linux validation and explicit connected complete still required before accepting
+toolchain; A02-H2 remains IN PROGRESS for storage/node/bootstrap/restart criteria.

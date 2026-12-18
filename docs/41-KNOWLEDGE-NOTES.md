@@ -1908,3 +1908,23 @@ Docker's command-line client and its daemon are also separate: a client version
 check does not establish a running container or a functioning blockchain.
 
 Source: [AWS AL2023 Node.js documentation](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html).
+
+
+## Why can a Docker package, client and daemon report different versions?
+
+Learned:19 December 2026 (IST). Docker uses a client/server design: docker is the
+command-line client, while dockerd is the daemon that manages containers. They
+are separate executables. A distribution package is another versioned artifact
+and can bundle components with different upstream version strings. Its version
+must not automatically be treated as every bundled executable's own version.
+
+Verify each layer independently: intended distribution package/release, package
+file integrity and ownership, expected client and daemon identities, and any
+reviewed binary digest pins. A file matching its installed package metadata does
+not by itself prove absence of vulnerabilities or replace trusted package origin.
+A client --version check does not establish a running server, container or chain.
+A stopped setup can preserve its durable intent while an explicit recovery action
+verifies existing state; repeating an installation is a separate operation.
+
+Sources: [Docker client/server architecture](https://docs.docker.com/engine/);
+project verification design in infrastructure/besu/aws/README.md (18 December2026).

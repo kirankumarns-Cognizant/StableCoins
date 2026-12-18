@@ -23,6 +23,18 @@ class FakeHost:
         self.active = False
         self.masked = False
         self.fail_install = False
+        self.package_active = False
+        self.bad_integrity = set()
+        self.owners = {"/usr/bin/docker": "docker", "/usr/bin/dockerd": "docker",
+                       "/usr/bin/node-22": "nodejs22"}
+        # Independent captured host fixture, not derived from the verifier's pins.
+        self.outputs = {"/usr/bin/docker": "Docker version 25.0.14, build 0bab007",
+                        "/usr/bin/dockerd": "Docker version 25.0.18, build eaa0057",
+                        "/usr/bin/node-22": "v22.24.0"}
+        self.hashes = {
+            "/usr/bin/docker": "24f88d17d7a33c113660d7ce35f6bde5b347da9052e29d1e4f71fd4333e538a8",
+            "/usr/bin/dockerd": "e13042777a340019a2f07985b1f49f30744688f496ec0ccb421dddeb72fc0829",
+        }
         self.release = m.POLICY["systemRelease"]
         self.ident = {"accountId": m.POLICY["account"], "region": m.POLICY["region"],
                       "imageId": m.POLICY["imageId"], "instanceId": INSTANCE,
@@ -30,7 +42,15 @@ class FakeHost:
 
     def run(self, args, allowed=(0,)):
         self.calls.append(args)
+        if args[0].endswith("pgrep"):
+            return (0, "1234") if self.package_active else (1, "")
         if args[0].endswith("rpm"):
+            if args[1] == "-V":
+                if args[-1] in self.bad_integrity:
+                    raise m.Refusal("RPM_INTEGRITY_FAILED: " + args[-1])
+                return 0, ""
+            if args[1] == "-qf":
+                return 0, self.owners[args[-1]]
             if args[-1] == "system-release":
                 return 0, self.release
             version = self.versions[args[-1]]
@@ -48,10 +68,8 @@ class FakeHost:
                 raise m.Refusal("simulated interrupted package transaction")
             self.versions = m.POLICY["packages"].copy()
             return 0, "Complete"
-        if args[0].endswith("node-22"):
-            return 0, "v22.24.0"
-        if args[0].endswith("docker"):
-            return 0, "Docker version 25.0.18, build test"
+        if args[0] in self.outputs:
+            return 0, self.outputs[args[0]]
         raise AssertionError(args)
 
 
@@ -68,7 +86,8 @@ class BootstrapTests(unittest.TestCase):
         self.write_source()
         self.host = FakeHost()
         self.bootstrap = m.Bootstrap(self.host.run, lambda: self.host.ident,
-                                     self.source, self.root / "state", lambda *a, **kw: None)
+                                     self.source, self.root / "state", lambda *a, **kw: None,
+                                     lambda path: self.host.hashes[path])
         # Replace only durable filesystem writing for portable Windows tests.
         # Production write ordering/fsync is exercised separately on Linux.
         self.records = []
@@ -194,6 +213,128 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("docker-0:25.0.18-1.amzn2023.0.4.x86_64", args)
         self.assertIn("nodejs22-1:22.24.0-1.amzn2023.0.1.x86_64", args)
 
+    def started(self):
+        fingerprint = self.plan()["fingerprint"]
+        self.bootstrap.save({"fingerprint": fingerprint, "context": self.plan()["context"],
+                             "status": "STARTED"})
+        self.host.versions = m.POLICY["packages"].copy()
+        self.host.masked = True
+        return fingerprint
+
+    def complete(self, fingerprint):
+        return self.bootstrap.complete(INSTANCE, VOLUME, fingerprint)
+
+    def test_observed_vendor_cli_and_daemon_are_distinct_and_accepted(self):
+        fingerprint = self.started()
+        result = self.complete(fingerprint)
+        self.assertEqual(result["status"], "TOOLCHAIN_EXISTING_INSTALLATION_VERIFIED")
+        self.assertEqual(self.records[-1]["completion"]["previousStatus"], "STARTED")
+        self.assertEqual(self.records[-1]["context"], self.records[0]["context"])
+        self.assertFalse(result["packageTransactionRepeated"])
+        self.assertTrue(self.host.masked)
+        self.assertFalse(any(c[0].endswith("dnf") or "mask" in c or "start" in c
+                             for c in self.host.calls))
+        self.assertEqual(self.records[-1]["completion"]["method"], "VERIFY_EXISTING_PACKAGES_ONLY")
+        self.assertEqual(result["verification"]["executables"]["/usr/bin/dockerd"]["version"],
+                         "Docker version 25.0.18, build eaa0057")
+
+    def test_wrong_cli_version_has_specific_diagnostic_and_no_journal_completion(self):
+        fingerprint = self.started()
+        self.host.outputs["/usr/bin/docker"] = "Docker version 25.0.18, build unknown"
+        with self.assertRaisesRegex(m.Refusal, "VERSION_MISMATCH: /usr/bin/docker actual="):
+            self.complete(fingerprint)
+        self.assertEqual(self.records[-1]["status"], "STARTED")
+
+    def test_docker_binary_digest_mismatch_refused_before_execution(self):
+        for executable in ("/usr/bin/docker", "/usr/bin/dockerd"):
+            with self.subTest(executable=executable):
+                fingerprint = self.started() if not self.records else self.plan()["fingerprint"]
+                original = self.host.hashes[executable]
+                self.host.hashes[executable] = "0" * 64
+                self.host.calls.clear()
+                with self.assertRaisesRegex(m.Refusal, "DIGEST_MISMATCH: " + executable):
+                    self.complete(fingerprint)
+                self.assertNotIn([executable, "--version"], self.host.calls)
+                self.host.hashes[executable] = original
+                self.assertEqual(self.records[-1]["status"], "STARTED")
+
+    def test_rpm_integrity_failure_blocks_completion_for_each_package(self):
+        fingerprint = self.started()
+        for package in ("docker", "nodejs22"):
+            with self.subTest(package=package):
+                self.host.bad_integrity = {package}
+                with self.assertRaisesRegex(m.Refusal, "RPM_INTEGRITY_FAILED"):
+                    self.complete(fingerprint)
+                self.assertEqual(self.records[-1]["status"], "STARTED")
+
+    def test_unexpected_binary_owner_refused(self):
+        fingerprint = self.started()
+        self.host.owners["/usr/bin/docker"] = "unexpected"
+        with self.assertRaisesRegex(m.Refusal, "OWNER_MISMATCH"):
+            self.complete(fingerprint)
+        self.assertEqual(self.records[-1]["status"], "STARTED")
+
+    def test_missing_package_never_installed_by_completion(self):
+        fingerprint = self.started()
+        self.host.versions["nodejs22"] = None
+        with self.assertRaisesRegex(m.Refusal, "INSTALLED_VERSION_MISMATCH"):
+            self.complete(fingerprint)
+        self.assertFalse(any(c[0].endswith("dnf") for c in self.host.calls))
+        self.assertEqual(self.records[-1]["status"], "STARTED")
+
+    def test_active_transaction_refused_without_journal_changes(self):
+        fingerprint = self.started()
+        self.host.package_active = True
+        with self.assertRaisesRegex(m.Refusal, "PACKAGE_TRANSACTION_ACTIVE"):
+            self.complete(fingerprint)
+        self.assertEqual(len(self.records), 1)
+
+    def test_transaction_appearing_during_verification_prevents_completion(self):
+        fingerprint = self.started()
+        def run(args, allowed=(0,)):
+            result = self.host.run(args, allowed)
+            if args == ["/usr/bin/node-22", "--version"]:
+                self.host.package_active = True
+            return result
+        self.bootstrap.run = run
+        with self.assertRaisesRegex(m.Refusal, "PACKAGE_TRANSACTION_ACTIVE"):
+            self.complete(fingerprint)
+        self.assertEqual(len(self.records), 1)
+
+    def test_missing_journal_is_not_created_by_completion(self):
+        with self.assertRaisesRegex(m.Refusal, "EXISTING_INITIALIZATION_JOURNAL_REQUIRED"):
+            self.complete(self.plan()["fingerprint"])
+        self.assertFalse(self.bootstrap.state_dir.exists())
+
+    def test_completion_wrong_confirmation_refused(self):
+        self.started()
+        with self.assertRaisesRegex(m.Refusal, "CONFIRMATION_REQUIRED"):
+            self.complete("wrong")
+        self.assertEqual(len(self.records), 1)
+
+    def test_foreign_journal_context_refused_even_with_matching_fingerprint(self):
+        fingerprint = self.started()
+        path = self.bootstrap.state_dir / "operation.json"
+        record = json.loads(path.read_text())
+        record["context"]["instanceId"] = "i-11111111111111111"
+        path.write_text(json.dumps(record))
+        with self.assertRaisesRegex(m.Refusal, "JOURNAL_CONTEXT_MISMATCH"):
+            self.complete(fingerprint)
+        self.assertEqual(len(self.records), 1)
+
+    def test_complete_replay_keeps_existing_audit_record(self):
+        fingerprint = self.started()
+        self.complete(fingerprint)
+        record = (self.bootstrap.state_dir / "operation.json").read_bytes()
+        result = self.complete(fingerprint)
+        self.assertEqual(result["status"], "TOOLCHAIN_ALREADY_VERIFIED")
+        self.assertEqual(record, (self.bootstrap.state_dir / "operation.json").read_bytes())
+        self.assertEqual(len(self.records), 2)
+
+    def test_historic_policy_fingerprint_preserved(self):
+        self.assertEqual(self.plan()["fingerprint"],
+                         "523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0")
+
     def test_python39_syntax(self):
         ast.parse(SCRIPT.read_text(), feature_version=(3, 9))
 
@@ -230,6 +371,20 @@ class LinuxStateTests(unittest.TestCase):
             link.symlink_to(path)
             with self.assertRaisesRegex(m.Refusal, "SYMLINK_REFUSED"):
                 m.protected(link)
+
+    @unittest.skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root lock guard")
+    def test_overlapping_operation_lock_refuses_without_journal_change(self):
+        with tempfile.TemporaryDirectory(dir=Path.home()) as directory:
+            state = Path(directory)
+            journal = state / "operation.json"
+            journal.write_text('{"status":"STARTED"}')
+            journal.chmod(0o600)
+            before = journal.read_bytes()
+            with m.install_lock(state):
+                with self.assertRaises(BlockingIOError):
+                    with m.install_lock(state):
+                        self.fail("Overlapping operation entered lock")
+            self.assertEqual(journal.read_bytes(), before)
 
 
 if __name__ == "__main__":

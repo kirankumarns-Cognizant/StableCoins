@@ -5,6 +5,7 @@ Python 3.9 standard library; execute a hash-verified published copy as root.
 """
 import argparse
 import contextlib
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -30,6 +31,29 @@ POLICY = {
 PROVENANCE = Path("/etc/stablecoins/besu-host.json")
 STATE_DIR = Path("/var/lib/stablecoins/toolchain")
 UNITS = ("docker.service", "docker.socket")
+# Observed against the exact Amazon Linux RPM: rpm -V passed, both binaries
+# belong to docker, and actual SHA256s match its recorded file digests.
+# RPM/engine and bundled CLI versions are distinct identities, not interchangeable.
+VERIFIER_ID = "al2023-docker25.0.18-cli25.0.14-v2"
+EXECUTABLES = {
+    "/usr/bin/docker": {
+        "package": "docker", "version": "Docker version 25.0.14, build 0bab007",
+        "sha256": "24f88d17d7a33c113660d7ce35f6bde5b347da9052e29d1e4f71fd4333e538a8",
+    },
+    "/usr/bin/dockerd": {
+        "package": "docker", "version": "Docker version 25.0.18, build eaa0057",
+        "sha256": "e13042777a340019a2f07985b1f49f30744688f496ec0ccb421dddeb72fc0829",
+    },
+    "/usr/bin/node-22": {"package": "nodejs22", "version": "v22.24.0"},
+}
+
+
+def binary_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as binary:
+        for chunk in iter(lambda: binary.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 class Refusal(RuntimeError):
@@ -86,9 +110,11 @@ def dnf_command():
 
 class Bootstrap:
     def __init__(self, run=command, get_identity=identity,
-                 provenance=PROVENANCE, state_dir=STATE_DIR, secure=protected):
+                 provenance=PROVENANCE, state_dir=STATE_DIR, secure=protected,
+                 hash_file=binary_sha256):
         self.run, self.get_identity = run, get_identity
         self.provenance, self.state_dir, self.secure = provenance, state_dir, secure
+        self.hash_file = hash_file
 
     def inventory(self):
         versions = {}
@@ -158,16 +184,64 @@ class Bootstrap:
         finally:
             os.close(directory)
 
+    def no_package_transaction(self):
+        code, pids = self.run(["/usr/bin/pgrep", "-x",
+                               "dnf|dnf-3|dnf5|yum|rpm|rpmkeys|microdnf"], (0, 1))
+        require(code == 1 and not pids, "PACKAGE_TRANSACTION_ACTIVE: " + pids)
+
     def verify(self):
         require(self.inventory() == POLICY["packages"], "INSTALLED_VERSION_MISMATCH")
+        self.no_package_transaction()
         self.inactive()
         for unit in UNITS:
             _, state = self.run(["/usr/bin/systemctl", "is-enabled", unit], (0, 1))
             require(state == "masked", "PERSISTENT_DOCKER_MASK_REQUIRED: " + unit)
-        for args, expected in ((["/usr/bin/docker", "--version"], "Docker version 25.0.18,"),
-                               (["/usr/bin/node-22", "--version"], "v22.24.0")):
-            _, output = self.run(args)
-            require(output.startswith(expected), "EXECUTABLE_VERSION_MISMATCH")
+        for package in POLICY["packages"]:
+            _, report = self.run(["/usr/bin/rpm", "-V", package])
+            require(not report, "RPM_INTEGRITY_OUTPUT: " + package + " " + report)
+        evidence = {}
+        for executable, expected in EXECUTABLES.items():
+            _, owner = self.run(["/usr/bin/rpm", "-qf", "--qf", "%{NAME}", executable])
+            require(owner == expected["package"], "EXECUTABLE_OWNER_MISMATCH: " + executable)
+            actual = {"package": owner}
+            if "sha256" in expected:
+                actual["sha256"] = self.hash_file(executable)
+                require(actual["sha256"] == expected["sha256"],
+                        "EXECUTABLE_DIGEST_MISMATCH: " + executable)
+            _, output = self.run([executable, "--version"])
+            require(output == expected["version"],
+                    "EXECUTABLE_VERSION_MISMATCH: " + executable + " actual=" + output +
+                    " expected=" + expected["version"])
+            actual["version"] = output
+            evidence[executable] = actual
+        self.no_package_transaction()
+        return {"verifier": VERIFIER_ID, "verifierSourceSha256": binary_sha256(__file__),
+                "rpmIntegrity": "PASSED", "executables": evidence}
+
+    def complete(self, instance, volume, confirmation):
+        # A separate operator action verifies existing state; it cannot install,
+        # mask/unmask/start units or erase the original interrupted intent.
+        plan = self.inspect(instance, volume)
+        require(confirmation == plan["fingerprint"], "PLAN_CONFIRMATION_REQUIRED")
+        previous = plan["journal"]
+        require(previous is not None and previous.get("status") in ("STARTED", "COMPLETE"),
+                "EXISTING_INITIALIZATION_JOURNAL_REQUIRED")
+        require(previous.get("context") == plan["context"], "JOURNAL_CONTEXT_MISMATCH")
+        evidence = self.verify()
+        if previous["status"] == "COMPLETE":
+            return {"status": "TOOLCHAIN_ALREADY_VERIFIED", "fingerprint": confirmation,
+                    "verification": evidence, "packageTransactionRepeated": False}
+        record = dict(previous)
+        record["status"] = "COMPLETE"
+        record["completion"] = {"previousStatus": "STARTED",
+                                "completedAt": datetime.now(timezone.utc).isoformat(),
+                                "method": "VERIFY_EXISTING_PACKAGES_ONLY",
+                                "packageTransactionRepeated": False, "verification": evidence}
+        self.save(record)
+        return {"status": "TOOLCHAIN_EXISTING_INSTALLATION_VERIFIED",
+                "fingerprint": confirmation, "verification": evidence,
+                "packageTransactionRepeated": False, "docker": "masked/inactive",
+                "dataVolumeModified": False, "mintEnabled": False}
 
     def install(self, instance, volume, confirmation):
         plan = self.inspect(instance, volume)
@@ -184,8 +258,9 @@ class Bootstrap:
         self.run(["/usr/bin/systemctl", "mask", *UNITS])
         self.inactive()
         self.run(dnf_command())
-        self.verify()
+        evidence = self.verify()
         record["status"] = "COMPLETE"
+        record["verification"] = evidence
         self.save(record)
         return {"status": "TOOLCHAIN_INSTALLED_VERIFIED", "fingerprint": confirmation,
                 "packages": POLICY["packages"], "docker": "masked/inactive",
@@ -217,7 +292,7 @@ def install_lock(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("plan", "install"))
+    parser.add_argument("mode", choices=("plan", "install", "complete"))
     parser.add_argument("--instance", required=True)
     parser.add_argument("--volume", required=True)
     parser.add_argument("--confirm")
@@ -230,8 +305,11 @@ def main():
         # Validate identity and confirmation before creating even the lock dir.
         plan = bootstrap.inspect(args.instance, args.volume)
         require(args.confirm == plan["fingerprint"], "PLAN_CONFIRMATION_REQUIRED")
+        if args.mode == "complete":
+            require(plan["journal"] is not None, "EXISTING_INITIALIZATION_JOURNAL_REQUIRED")
         with install_lock(STATE_DIR):
-            print(json.dumps(bootstrap.install(args.instance, args.volume, args.confirm), indent=2))
+            action = bootstrap.complete if args.mode == "complete" else bootstrap.install
+            print(json.dumps(action(args.instance, args.volume, args.confirm), indent=2))
 
 
 if __name__ == "__main__":

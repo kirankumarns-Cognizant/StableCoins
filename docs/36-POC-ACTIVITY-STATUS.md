@@ -2535,3 +2535,162 @@ publication, managed results and host package installation/verification pending.
 Node package manager/dependency lock installation, Besu digest review, guarded
 storage, TLS and financial acceptance remain under A02-H2/A02/A03-I1. No active
 AWS operation known; existing host/services running, issuer disabled.
+
+
+### 18 December 2026, 16:47:22 UTC - guarded toolchain source published
+
+Exact seven-file commit f2adf459dd53fd2d5e2126cbd10eb8b78bd9dd96 published to
+main non-force; Git tree, commit and remote verified. Parent8003527; no application
+images or migration change. Python portable tests15 passed, Linux-only tests2
+skipped locally; focused host/build CDK suites2/tests24 passed, no failures/skips
+in those suites. Python3.9 syntax parsing passed. Sandbox credential lookup failed;
+one approved existing-credential-store execution completed publication. No secret
+was printed/stored in repository. Publisher completed, no active AWS operation.
+Next: owner ordinary CloudShell starts exact-revision managed validate build,
+preserving ~/.stablecoins-build-f2adf45-validate; share Id/Status/Phase/Revision/Logs
+and timestamp or full error. No result/build ID yet. Host installation NOT_STARTED,
+Docker still absent per latest inventory, data volume untouched. After managed
+success, transfer hash-verified immutable helper and run host plan only; review
+before separate explicit fingerprint-confirmed install. A02-H2 remains IN PROGRESS,
+A02-H1 CLOSED; TLS/chain/issuer/financial/restore acceptance open, burning deferred.
+
+
+### 18 December 2026, 16:50:21 UTC - toolchain managed build requested
+
+Owner reported CodeBuild stablecoins-test-backend-build:593e4ab1-fd24-44bb-bfb1-9b6657137f02
+IN_PROGRESS/PROVISIONING after CloudShell fast-forward8003527..f2adf45. Requested
+revisionf2adf459dd53fd2d5e2126cbd10eb8b78bd9dd96; resolvedSourceVersion null at this
+observation, no success/failure result yet. Preserve saved build file and check
+this same ID; do not start another build. No host installation/deployment occurs
+in validate mode. A02-H2 remains IN PROGRESS, issuer disabled, burning deferred.
+
+Owner requested a refreshed architecture image. Built-in imagegen edit saved
+locally at .local/diagrams/stablecoins-aws-status-2026-12-18-165021.png; host foundation
+shown deployed/verified, exact blank retained chain volume, installer published
+and managed validation in progress/provisioning, chain/TLS/issuer not deployed.
+Diagram reflects last supplied evidence, not continuous live status. User then
+asked for theory of laptop access without CloudFront/WAF/API Gateway: explained
+approved VPN/corporate route and private HTTPS hosting. ALB-only is a theoretical
+architecture option requiring accepted amendment/platform permission; ADR-019
+remains PROPOSED and requires API Gateway. No access resource or rule changed.
+
+
+### 18 December 2026, 17:02:48 UTC - toolchain managed validation succeeded
+
+Owner reported build stablecoins-test-backend-build:593e4ab1-fd24-44bb-bfb1-9b6657137f02
+SUCCEEDED/COMPLETED, resolved sourcef2adf459dd53fd2d5e2126cbd10eb8b78bd9dd96.
+This accepts the configured managed validation gate; pasted status has no raw
+per-suite counts. No host package installation, filesystem/chain initialization,
+TLS/RPC or issuer acceptance follows. A02-H2 remains IN PROGRESS; A02-H1 CLOSED.
+Build completed; no build/deploy/install/migration operation known running.
+Next owner ordinary CloudShell SSM session to accepted instance, then single-line
+root Python download/hash verification and plan only, exact instance/dataVolume.
+Published Git-blob SHA256 and independently downloaded public immutable URL agree:
+dc3212d21db990dce2bad96465b50c39ab921673483336f01ae9635720a01c79.
+Workspace Windows CRLF hash0ab9bc... differs from published LF bytes; do not use
+workspace raw hash for GitHub downloads. Final command syntax parsed with Python3.9
+grammar; no host execution yet. Preserve any operation journal; inspect full plan,
+context/fingerprint/installed versions before separate install confirmation.
+Transfer uses a private root temporary directory and cleans it after plan; it
+runs no install/format/mount/start command. Issuer disabled, burning deferred.
+Image from16:50 UTC is now historical for build status only; no new image requested.
+
+
+### 18 December 2026, 17:08:00 UTC - connected host toolchain plan passed
+
+Owner ran exact Git-blob SHA256-verified f2adf459 helper in authorized SSM on
+accepted host. TOOLCHAIN_PLAN reports expected account/region/AMI/source/release,
+instancei-0edc4eea9a8efa5ee and dataVolumevol-008eb90fe37e59666, exact Docker/Node
+RPM pins, docker/nodejs22 null, journal null, dockerMustRemainMasked true,
+dataVolumeModified false, mintEnabled false. Fingerprint independently recomputed:
+523eb5dbf1f2701515361c6a10adad280fe6b52a6e2d11b74a121a277e520fb0.
+SSM session exited successfully. This accepts connected pre-install identity and
+state checks, not installation, disk setup, daemon or chain acceptance. Build is
+complete; no installation/deployment/migration known running. Next explicit
+fingerprint-confirmed install using same published helper/hash and target IDs.
+Installer journals intent before changes, masks Docker service/socket, installs
+exact dated-repo runtime RPMs, verifies clients/RPMs/masks and remains inactive.
+No data-volume command, npm/dependencies, Besu image/node, TLS/RPC, keys, contract
+or financial activation in this stage. Preserve uncertain journal and full errors;
+no manual DNF retry/unmask/reset. A02-H2 IN PROGRESS, A02-H1 CLOSED, burning deferred.
+
+
+### 18 December 2026 - toolchain installation stopped at executable verification
+
+Owner supplied TOOLCHAIN_STOPPED / EXECUTABLE_VERSION_MISMATCH from exact
+f2adf459/hash/fingerprint install command. Owner output contains no timestamp;
+agent received/reviewed it at2026-12-18T17:40:19Z. SSM prompt returned, session
+still open. This is an executable identity check failure, not a reported access
+or permission denial. In published verify ordering, DNF returned success, exact
+Docker/Node RPM inventory passed, Docker activity was inactive and both persistent
+masks passed before one client version-string check failed. Which executable and
+actual output are not exposed by the generic exception. Do not infer a harmless
+formatting difference or accept toolchain completion. Installer process ended;
+current process/unit state should be checked independently. Journal expected
+STARTED because COMPLETE is written only after verification. Preserve actual
+journal and masks; no reinstall, journal deletion, manual DNF or unmask/restart.
+Next owner in existing sh-5.2 SSM session: read-only RPM NEVRA, both client version
+outputs, Docker unit activity/enabled state, journal and package/Docker process
+inspection plus UTC date. Share entire output before any inspected repair/code
+change. A02-H2 remains IN PROGRESS; installation partially applied/unaccepted,
+chain/storage/TLS/issuer acceptance unchanged, mint disabled/burning deferred.
+
+
+### 18 December 2026, 17:48:56 UTC - Docker executable mismatch isolated
+
+Owner's read-only SSM output shows exact installed RPMs docker
+0:25.0.18-1.amzn2023.0.4.x86_64 and nodejs22 1:22.24.0-1.amzn2023.0.1.x86_64.
+/usr/bin/docker --version reports Docker version25.0.14 build0bab007; node-22
+reports expectedv22.24.0. Both Docker units inactive/masked. pgrep reported no
+matching dnf/rpm/dockerd/containerd process. Journal is preserved STARTED with
+exact approved context/fingerprint. Session remains open; no reported permission
+failure. Toolchain installation applied but NOT ACCEPTED. The verifier assumes
+client version matches RPM version; packaging variation versus altered binary
+is unresolved and must not be silently allowlisted. Next read-only rpm -V/exit,
+file ownership, installed vendor/signature/source metadata, CLI and dockerd --version
+(no daemon startup), actual binary SHA256 and RPM header file digests. Preserve
+journal/masks; no reinstall/retry/unmask until evidence supports reviewed repair.
+A02-H2 IN PROGRESS; no chain/TLS/issuer/mint activation; burning deferred.
+
+
+### 18 December 2026, 18:00:45 UTC - vendor Docker package integrity established
+
+Owner supplied rpm -V docker with exit0 and no findings; both executable paths
+owned by docker-25.0.18-1.amzn2023.0.4.x86_64. RPM metadata identifies Amazon Linux,
+koji.amazonlinux, source RPM and RSA/SHA512 keye951904ad832c631. CLI reports25.0.14
+build0bab007; daemon --version reports25.0.18 buildeaa0057 without startup. Actual
+and RPM-recorded digests agree: CLI24f88d17d7a33c113660d7ce35f6bde5b347da9052e29d1e4f71fd4333e538a8;
+daemone13042777a340019a2f07985b1f49f30744688f496ec0ccb421dddeb72fc0829.
+This explains the first verifier's incorrect assumption that CLI equals RPM
+version; it is not evidence of a changed binary from that RPM. Node/persistent
+masks/journal observations remain as previously recorded, pending fresh completion.
+No reinstall is needed to address this verifier defect. No running install process
+known; SSM session remains open; preserve STARTED journal/masks.
+
+### 18 December 2026 - separate component verification and guarded completion prepared
+
+Verifier now pins distinct CLI and daemon version/build plus both binary hashes,
+requires exact unchanged RPMs, both-package integrity and executable ownership,
+and reports executable-specific errors. Added explicit complete action: verify
+existing full-context/fingerprint journal under operation lock, reject active
+package transactions before/after checks, then atomically append completion
+method/time/source-hash/evidence while preserving original context. No DNF or unit
+mutation in complete; install still refuses uncertain retry. Added captured vendor
+fixture regression, digest/owner/integrity/version/transaction/missing-state and
+context/no-reinstall/idempotency guards plus Linux overlap-lock coverage. Local and
+managed/connected results recorded separately below; no host repair executed.
+A02-H2 remains IN PROGRESS; chain/TLS/issuer/mint acceptance unchanged, burning deferred.
+
+
+### 18 December 2026 - component-verifier correction local validation
+
+Revised Python source imports/executes and Python3.9 grammar parse pass. Full
+focused Python suite:28 portable tests passed,3 Linux-only filesystem/ownership/
+operation-lock tests skipped on Windows, zero failures. Captured owner fixture
+accepts separate packaged CLI/daemon only with pinned RPMs/owners/integrity/hashes;
+negative digest and owner/version/integrity changes, partial installation, wrong
+context/fingerprint, transaction before/during verification, unowned/missing state
+and repeat completion are exercised. Historic fingerprint unchanged. New
+completion not run on host. Source publication, managed Linux gate and explicit
+connected complete result still required. No application/TypeScript/CDK image or
+resource change; no package/volume/service/chain mutation performed by this work.

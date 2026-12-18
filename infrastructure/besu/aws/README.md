@@ -161,3 +161,38 @@ the durable journal/file-permission tests; neither proves actual EC2 installatio
 Sources: [AL2023 Node namespaces and separate npm packages](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html),
 [Docker correction advisory](https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3467.html),
 [deterministic repository versions](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades.html).
+
+## Completing an installed but unaccepted toolchain (A02-H2)
+
+The exact pinned Amazon Linux Docker RPM bundles different component identities:
+CLI25.0.14/build0bab007 and daemon25.0.18/buildeaa0057. Owner-supplied RPM integrity,
+file ownership/vendor/signature metadata and recorded/actual file digests identify
+this combination. The first verifier incorrectly equated CLI and RPM versions;
+its failed executable check intentionally left the operation STARTED. This is not
+permission to accept another package, arbitrary CLI string or missing binary.
+
+The revised verifier checks unchanged exact RPM identities, rpm -V for Docker
+and Node22, executable package ownership, separate exact CLI/daemon/Node version
+outputs and the two captured Docker SHA256s. It checks package-manager processes
+before and after verification. All Docker service/socket inactive/masked checks
+remain. Plain --version invocations do not start the daemon. Verification source
+SHA256 is recorded in the completion evidence. Node/npm and image/storage stages
+remain distinct; this does not install npm, dependencies or a Besu image.
+
+After publication and exact-source managed validation, explicitly run the
+hash-verified new helper with mode complete and the original --instance, --volume
+and --confirm fingerprint. This action requires an existing STARTED or COMPLETE
+journal with matching full context, uses the operation lock, and never invokes
+DNF, mask/unmask, enable/start, volume initialization or blockchain calls. It
+verifies existing installed state. Only success atomically marks the original
+record COMPLETE and adds previousStatus, method VERIFY_EXISTING_PACKAGES_ONLY,
+UTC completion time, verifier/source hash and actual executable evidence. Original
+context/fingerprint survive. A completed rerun only re-verifies and does not rewrite
+history. Missing packages, integrity/hash/owner/version differences, package-manager
+activity, an overlapping operation, unexpected journal/context or confirmation
+stop without journal completion. The install mode still refuses uncertain retries.
+
+Keep the original journal and persistent masks on failure; share the exact new
+mismatch diagnostic. Do not remove the journal, reinstall or unmask to bypass it.
+Publish/managed validation and successful connected completion are separate gates;
+A02-H2 remains open for storage, image/node bootstrap, restart and later acceptance.
