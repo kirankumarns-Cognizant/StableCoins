@@ -120,3 +120,44 @@ Sources: [Session Manager instance permissions](https://docs.aws.amazon.com/syst
 [message APIs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html),
 [volume attachment](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-volumeattachment.html),
 [EBS retention](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html).
+
+## Guarded toolchain stage (A02-H2)
+
+host-toolchain.py uses only installed Python3.9 standard-library modules. Host
+inventory on18 December selected repository2023.12.20261217, Docker
+0:25.0.18-1.amzn2023.0.4.x86_64 and Node22
+1:22.24.0-1.amzn2023.0.1.x86_64. Node is verified with /usr/bin/node-22; generic
+alternatives are not changed explicitly. npm is a separate RPM and not included
+in this stage; locked JS dependencies and Besu image digest remain A02-H2.
+AWS advisory ALAS2023-2026-3467 identifies this Docker correction; this is not a
+claim that pinning constitutes a comprehensive security audit.
+
+Publish source and pass the exact-revision managed gate first. Transfer only the
+standalone helper from that immutable commit; independently verify its SHA256
+against the reviewed Git blob. Do not execute a branch URL or pipe a download to
+Python/root. Run plan as root with --instance and --volume identifying the
+accepted host and data volume. Plan checks root-only provenance, IMDSv2 identity,
+installed release and Docker inactivity; it performs no DNF call or state write.
+Review the fingerprint, context, installed versions and installCommand output
+before the separate install invocation with the same arguments and --confirm
+FINGERPRINT. Nothing in plan authorizes installation.
+
+Install persists /var/lib/stablecoins/toolchain/operation.json before changing
+packages or units, masks docker.service and docker.socket persistently, and
+uses only amazonlinux at the dated release with exact RPM identities/GPG checks.
+Dependencies resolve from that repository snapshot. It never starts Docker,
+formats/mounts a disk, creates a wallet, deploys a contract or submits a transaction.
+Keep Docker masked until reviewed node/storage bootstrap explicitly unmasks it.
+Do not add an operator to a docker group; that would provide root-equivalent access.
+
+A COMPLETE rerun validates exact RPMs, executable versions and inactive/masked
+units without another package transaction. STARTED or uncertain results stop.
+Preserve the journal, operation.pending if present, DNF logs and masks; report the
+full error/output. Do not delete the journal, unmask units or rerun DNF manually to
+bypass this protection. Any inspected repair needs a reviewed narrow procedure.
+Local tests use fake host commands. The managed Linux-root gate must also execute
+the durable journal/file-permission tests; neither proves actual EC2 installation.
+
+Sources: [AL2023 Node namespaces and separate npm packages](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html),
+[Docker correction advisory](https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3467.html),
+[deterministic repository versions](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades.html).

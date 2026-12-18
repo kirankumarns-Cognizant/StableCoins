@@ -1875,3 +1875,36 @@ it does not describe deployed Besu infrastructure.
 
 Sources: ADR-016 sections2/acceptance gates; ADR-020, 18 December 2026;
 [AWS Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html).
+
+
+## Why pin both a Linux AMI and its package repository version?
+
+Learned: 18 December 2026. An AMI fixes the starting operating-system image;
+packages installed afterward also depend on the repository selected by the package
+manager. Amazon Linux2023 normally locks its repository to a version associated
+with the image. An explicit releasever override can select another repository.
+Using a dated repository release and exact package versions makes a later setup
+more repeatable than requesting whatever latest contains on that day. Pinning
+alone is not a security review: updates still require advisory review and testing.
+
+Project example: the AWS Besu host image and installed disk tools are separate
+from the Docker/Node runtime that later bootstrap needs. Inspecting available
+packages is not an installation, node startup or permission to erase a volume.
+
+Sources (reviewed 18 December 2026):
+[AWS deterministic upgrades](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades.html),
+[repository version selection](https://docs.aws.amazon.com/linux/al2023/ug/deterministic-upgrades-usage.html);
+ADR-020 and infrastructure/besu/aws/README.md.
+
+### Why use node-22 instead of the generic node command on Amazon Linux?
+
+Learned:18 December 2026. AL2023 can install several Node.js major versions side
+by side. Names such as node-22 and npm-22 select a particular major version;
+the generic node/npm commands follow alternatives and can change when another
+version becomes active. Pinning an RPM and using its namespaced executable makes
+the runtime choice explicit. Node and npm are separate packages, so installing a
+Node runtime does not by itself establish a working dependency-install toolchain.
+Docker's command-line client and its daemon are also separate: a client version
+check does not establish a running container or a functioning blockchain.
+
+Source: [AWS AL2023 Node.js documentation](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html).

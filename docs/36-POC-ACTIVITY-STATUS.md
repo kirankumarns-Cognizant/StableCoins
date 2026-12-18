@@ -2433,3 +2433,105 @@ AMI/source fixtures only. No live AMI/SSM/EC2/cost or managed validation establi
 A02-H1 VALIDATION REQUIRED; A02/A03-I1 remain IN PROGRESS for published source,
 managed validation, actual security/cost diff/deployment and host/runtime/chain/
 issuer/restore acceptance. Issuer remains disabled and burning deferred.
+
+
+### 18 December 2026 - private AWS Besu host foundation published
+
+Observed at 2026-12-18T15:26:08.706251+00:00: reviewed 13-file commit
+800352796fc005af2e1e21a201b1c27fc53ebe0d, parent c922361, published to GitHub
+main through existing Git Data API transport. Exact allowlist/tree/commit/remote
+verified, force=false. Publication initially stopped because sandbox GitHub
+credential lookup was unavailable; approved elevated execution succeeded without
+changing credentials or IAM. No publication operation remains running.
+Final review narrowed documentation to this increment and today's evidence,
+preserving older unrelated workspace edits. Standalone template inspection
+confirmed eight resources; one PowerShell node-e quoting diagnostic failed and
+was corrected using Python (no source behavior change). Local noEmit, four suites/
+40 tests and final host rerun20 passed; standalone synth passed using synthetic
+AMI/revision only. Managed exact-source validation has NOT run for 8003527.
+Next owner action: ordinary CloudShell pull exact 8003527, start/reuse one saved
+BUILD_MODE=validate build and retain its ID/status. Infrastructure-only change:
+do not republish the six c922361 application images, rerun Aurora migrations,
+redeploy application services, initialize a chain or enable minting.
+After validation, use read-only host preflight, review actual AMI/SSM/network/cost
+inputs and eight-resource diff before host provisioning. A02-H1 VALIDATION
+REQUIRED; A02/A03-I1 remain IN PROGRESS. TLS/PKI/private DNS/JVM trust, node state,
+issuer secrets/roles/contracts, connected mint/refund/reconciliation and isolated
+restore remain tracked prerequisites. ADR019/private browser access is separately
+unaccepted. Burning deferred. No AWS provisioning/build was started by the agent;
+six c922361 application services remain running with issuer disabled.
+
+### 18 December 2026, 15:39:12 UTC - AWS Besu host managed validation passed
+
+Owner supplied CodeBuild stablecoins-test-backend-build:dfd2b2d9-6aa7-4145-bfce-015b1d187631 SUCCEEDED/COMPLETED at exact source 800352796fc005af2e1e21a201b1c27fc53ebe0d. This accepts the configured managed validation gate for the host-foundation increment; the pasted status contains no raw per-suite counts. No host deployment, actual AMI/subnet preflight, SSM connectivity, chain/issuer setup or mint acceptance is established. Next ordinary CloudShell npm run besu-host:prepare at exact 8003527, preserving ../.local/aws-besu-host-inputs.json, then review actual candidate and the eight-resource security/cost diff. No image publication or c922361 service/database change is needed. Build completed; no pending build/deployment/migration known. A02-H1 remains VALIDATION REQUIRED; A02/A03-I1 IN PROGRESS; issuer disabled and burning deferred.
+
+### 18 December 2026, 15:41:10 UTC - AWS Besu host live input preflight passed
+
+Owner supplied BESU_HOST_INPUTS_READY/readOnlyAws true/reused false at exact 800352796fc005af2e1e21a201b1c27fc53ebe0d. Saved ordinary CloudShell ../.local/aws-besu-host-inputs.json: expected account640237069320/regionus-west-2/VPCvpc-0280aee6a1fe315c2, private subnet subnet-02caba1e30eba8830 in us-west-2a, Amazon-owned AL2023 x86-64 EBS/HVM AMI ami-0ce32a2be76e12a33 (owner137112412989, root/dev/xvda), m6i.xlarge shape and AZ offering checked. Capacity reservation and SSM connectivity explicitly false. No AWS resource created. Preserve candidate on rerun; next synth/diff only StableCoinsTestBesuHost at same revision/candidate, then review eight-resource IAM/KMS/network/storage/cost boundary before deployment. A02-H1 VALIDATION REQUIRED; A02/A03-I1 IN PROGRESS; issuer disabled, burning deferred. Existing six c922361 services remain running; no active build/deploy/migration known.
+
+### 18 December 2026, 15:42:52 UTC - AWS Besu host diff reviewed
+
+Owner supplied StableCoinsTestBesuHost diff at exact 800352796fc005af2e1e21a201b1c27fc53ebe0d with saved actual input candidate. Exactly eight additions: dedicated retained KMS key/alias, closed-inbound host SG with outbound TCP443 only, EC2-assumed host role with five SSM registration/channel actions scoped to us-west-2, profile, retained encrypted100-GiB data volume, private EC2 instance with retained encrypted30-GiB root and volume attachment. KMS root-principal kms:* is account IAM delegation on the new key, not a host policy or account-wide key grant. Outputs Stage HOST_FOUNDATION_ONLY, IssuerState disabled. No existing application/Aurora/network/API resource change appears. Next deploy only this reviewed host stack with same source/candidate, inspect CREATE_COMPLETE and outputs, then actual EC2/SSM/EBS acceptance. Recurring EC2/130-GiB EBS/KMS charges apply; no numeric estimate or live capacity guarantee established. No deployment result yet. A02-H1 VALIDATION REQUIRED; A02/A03-I1 IN PROGRESS; no blockchain/issuer activation, burning deferred.
+
+### 18 December 2026, 15:47:50 UTC - private AWS Besu host foundation deployed
+
+Owner supplied StableCoinsTestBesuHost CREATE_COMPLETE at exact source800352796fc005af2e1e21a201b1c27fc53ebe0d. Deployment182.99s/total195.87s; reviewed IAM prompt explicitly accepted. Outputs: HostInstanceId i-0edc4eea9a8efa5ee, PrivateIp10.1.2.98, HostSecurityGroupId sg-03db70b813b57a2a2, ChainDataVolumeId vol-008eb90fe37e59666, DataKeyArn arn:aws:kms:us-west-2:640237069320:key/c3e9c2b9-a750-425a-b9bb-c329ddfb6f6c, Stage HOST_FOUNDATION_ONLY, IssuerState disabled. This establishes host resource deployment, not actual instance/SSM/EBS acceptance or Besu/issuer operation. No deployment retry needed. Next read-only instance/status/termination-attribute, actual attached volumes/encryption/key/delete-on-termination, dedicated SG and SSM registration checks. Preserve all IDs and data; no formatting, chain initialization, secret provisioning, contract deployment or mint occurred. Existing six c922361 services remain unchanged. A02-H1 VALIDATION REQUIRED; A02/A03-I1 IN PROGRESS; burning deferred.
+
+### 18 December 2026, 16:10:44 UTC - AWS Besu host EC2/storage/SSM metadata passed
+
+Owner supplied instance i-0edc4eea9a8efa5ee running on exact AMI ami-0ce32a2be76e12a33/m6i.xlarge, intended VPC/private subnet/us-west-2a, private10.1.2.98/public null. EC2 system and instance checks ok; applied IMDSv2 required/hop1/tags disabled; disableApiTermination true. Data vol-008eb90fe37e59666 100GiB and root vol-0729bdc484e474c9e 30GiB both in-use/attached, encrypted with exact dedicated c3e9c2b9-a750-425a-b9bb-c329ddfb6f6c key, same AZ and DeleteOnTermination false. Host SG actual rules contain only egress TCP443/IPv4all, no ingress/IPv6. SSM Online, Agent3.3.5828.0, Amazon Linux2023, last ping16:06:14.338UTC. This accepts those observed metadata checks, not operator SSM session access, actual instance-role policy/profile scope, cloud-init/provenance or chain setup. Next read-only host IAM/profile inspection then explicit authorized SSM diagnostic session before A02-H1 closure. No formatting, bootstrap, RPC exposure, issuer secrets/contract/roles or mint performed. No active deployment/build/migration known; host and six c922361 application services remain running. A02-H1 VALIDATION REQUIRED, A02/A03-I1 IN PROGRESS; burning deferred.
+
+### 18 December 2026, 16:16:32 UTC - AWS Besu host IAM/profile scope verified
+
+Owner supplied actual instance profile StableCoinsTestBesuHost-HostProfile-DazshS06dHp4 containing only stablecoins-testing-besu-host. Trust is EC2 service only; permissions boundary null; exactly one inline policy SessionManagerTransportOnly with only UpdateInstanceInformation and four ssmmessages create/open control/data actions, Resource star where required, RequestedRegion us-west-2. Managed policy attachments empty. This verifies intended host role/profile scope; no database/issuer secret, signing or deployment grant present. Prior host/network/encrypted-retained-volume and SSM Online checks passed. Next authorized SSM interactive diagnostic session to confirm cloud-init boot completion, nonsecret /etc/stablecoins/besu-host.json provenance and blank/unmounted 100-GiB data volume. No formatting, mounting, package installation, chain or wallet initialization is authorized by diagnostics. Session must be exited explicitly. A02-H1 still VALIDATION REQUIRED pending operator session/boot acceptance; A02/A03-I1 chain/issuer/TLS/recovery gates remain open; burning deferred.
+
+
+### 18 December 2026, 16:21:51 UTC - A02-H1 host foundation acceptance complete
+
+Owner's authorized SSM session opened and exited successfully. Cloud-init status
+done at15:47:37UTC. Protected nonsecret provenance exactly identifies
+PRIVATE_DEMO/HOST_FOUNDATION_ONLY, source800352796fc005af2e1e21a201b1c27fc53ebe0d,
+mintEnabled false, expected dataVolumeId vol-008eb90fe37e59666. lsblk maps root
+vol0729bdc484e474c9e to30G/XFS root plus EFI, and data vol008eb90fe37e59666 to
+100G with blank filesystem/mountpoint. Combined with earlier managed validation,
+reviewed eight-resource diff, CREATE_COMPLETE, EC2 health/private networking/
+IMDSv2/termination protection, exact IAM/profile/SG and retained encrypted-volume
+checks, A02-H1 is CLOSED for the empty host foundation only. This does not establish
+Besu, TLS/RPC, keys, issuer contract or minting. Stage7 remains IN PROGRESS;
+A02/A03-I1 remain open for chain/issuer and recovery acceptance. SSM session closed;
+no build/deployment/migration or financial operation is pending from this activity.
+Next A02-H2: inventory installed runtime/storage tools through authorized SSM
+before preparing pinned bootstrap and guarded filesystem/mount tooling. Do not
+format/mount/install/start anything as part of that inventory. Existing host and
+six c922361 services remain running, issuer disabled, burning deferred.
+
+### 18 December 2026, 16:25:08 UTC - AWS Besu host installed tool inventory
+
+Owner's authorized SSM session observed Python3.9.25-1.amzn2023.0.12, util-linux2.37.4-1.amzn2023.0.7 and xfsprogs6.12.0-3.amzn2023.0.3, all x86_64. Docker, nodejs and nodejs22 RPMs absent; command-v node/docker returned no path. Session exited successfully. This is inventory, not a failed installation; no package was installed, disk formatted or chain started. A02-H1 remains CLOSED for host foundation. A02-H2 preparation needs actual locked AL2023 repository release and available Docker/Node22 package versions before selecting a repeatable bootstrap manifest. Next read-only package/release query may refresh DNF metadata cache but must not install/update packages or alter releasever. A02/A03-I1 remain IN PROGRESS; issuer disabled and burning deferred.
+
+
+### 18 December 2026, 16:30:48 UTC - locked host package repository inventoried
+
+Owner's SSM query succeeded and session exited. Installed system-release is
+2023.12.20261217-0.amzn2023.noarch; amazonlinux offers Docker
+25.0.18-1.amzn2023.0.4.x86_64 and Node22 epoch1:22.24.0-1.amzn2023.0.1.x86_64.
+No packages installed, release changed, disk formatted or daemon started. These
+are host-query observations, not connected bootstrap acceptance. A02-H2 remains
+IN PROGRESS; A02-H1 CLOSED; mint disabled, burning deferred.
+
+### 18 December 2026 - guarded AWS host toolchain prepared
+
+Added standalone Python3.9-compatible plan/install helper under infrastructure/
+besu/aws. Pin dated repository/exact Docker and Node22 RPMs with GPG checks;
+verify root-only host provenance, IMDSv2 account/region/instance/AMI/architecture,
+installed system release and absent/unowned package state. Plan makes no writes
+and no DNF calls. Explicit fingerprint confirmation precedes durable installation
+intent, persistent Docker service/socket masks and one DNF transaction. Completed
+reruns verify only; uncertain attempts preserve the journal and refuse automatic
+retry. No data-volume command, chain, signer, database or application change.
+Local portable guard tests passed15; Linux durable-journal/ownership tests2 were
+skipped on Windows and are required by the new Linux-root managed gate. Source
+publication, managed results and host package installation/verification pending.
+Node package manager/dependency lock installation, Besu digest review, guarded
+storage, TLS and financial acceptance remain under A02-H2/A02/A03-I1. No active
+AWS operation known; existing host/services running, issuer disabled.

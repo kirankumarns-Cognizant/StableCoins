@@ -13,6 +13,8 @@ phases:
   pre_build:
     on-failure: ABORT
     commands:
+      - python3 -c "import os,sys; assert sys.platform == 'linux' and os.geteuid() == 0, 'Linux root required for filesystem guard validation'"
+      - cd "$CODEBUILD_SRC_DIR" && python3 -m unittest discover -s infrastructure/besu/aws -p "test_*.py" -v
       - cd "$CODEBUILD_SRC_DIR/infrastructure" && npx tsc --noEmit
       - cd "$CODEBUILD_SRC_DIR/infrastructure" && npm test -- --runInBand test/besu-host.test.ts test/runtime-inspect.test.ts test/testing-api-access.test.ts test/testing-web.test.ts test/frontend-release.test.ts test/testing-services.test.ts test/runtime-release.test.ts test/testing-messaging.test.ts test/messaging-check.test.ts test/database-initialization-launch.test.ts test/database-initialization.test.ts test/runtime-credentials.test.ts test/runtime-network.test.ts test/aurora.test.ts test/ecs-cluster.test.ts test/backend-build.test.ts test/backend-images.test.ts test/source-connection.test.ts test/container-registry.test.ts test/network-stack.test.ts test/network-bootstrap-access.test.ts test/existing-vpc-network.test.ts test/existing-vpc-preflight.test.ts
       - cd "$CODEBUILD_SRC_DIR/frontend" && npm ci && npm test && npm run lint && npm run build

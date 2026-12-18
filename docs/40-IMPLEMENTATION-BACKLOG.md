@@ -805,7 +805,7 @@ Owner supplied managed validation e3d2dfd5-d914-499e-a830-cc249337a93f and publi
 
 ## A02-H1 - Private AWS Besu host foundation (18 December 2026)
 
-VALIDATION REQUIRED. Following ADR-020 acceptance, implemented the isolated host preflight,
+CLOSED for the empty host foundation, 18 December 2026, from exact8003527 managed validation, reviewed deployment and connected EC2/IAM/SG/EBS/SSM/boot/provenance acceptance. The authorized SSM session exited, and the exact100-GiB data volume remains unformatted/unmounted. Following ADR-020 acceptance, implemented the isolated host preflight,
 CDK stack and runbook under infrastructure/besu/aws. Existing six application
 services/images/memberships and Aurora remain unchanged; issuer remains disabled.
 Closure requires exact-source local and managed validation, reviewed eight-resource
@@ -818,3 +818,41 @@ setup replay and connected mint/accounting/reconciliation/restore. No autoformat
 reset or destructive replacement; track runtime evidence in activity history.
 
 18 December 2026 A02-H1 local validation: TypeScript noEmit passed; four focused suites40 tests and final host-only rerun20 tests passed, zero failures/skips. Standalone npm/CDK synth passed with synthetic local AMI/source inputs. Managed validation, actual AMI/SSM/resource permissions/cost and AWS hosting acceptance remain unexecuted; no chain, mint or service-image change. A02/A03-I1 remain IN PROGRESS; no closure from local results alone.
+
+18 December 2026 A02-H1 source publication: exact 13-file commit800352796fc005af2e1e21a201b1c27fc53ebe0d published non-force, tree/commit/remote verified. Local compile/tests/synth passed; managed validation and AWS preflight/diff/deployment/SSM/storage acceptance pending. A02-H1 remains VALIDATION REQUIRED; A02/A03-I1 IN PROGRESS. Preserve deployed c922361 images/database, issuer disabled, burning deferred.
+
+18 December 2026, 15:39:12 UTC A02-H1: owner confirmed managed validation dfd2b2d9-6aa7-4145-bfce-015b1d187631 SUCCEEDED at exact800352796fc005af2e1e21a201b1c27fc53ebe0d. Gate passed; host live preflight, reviewed resource/security/cost diff, deployment and SSM/storage checks still required. A02-H1 stays VALIDATION REQUIRED; A02/A03-I1 remain IN PROGRESS. No new application images or migration rerun required.
+
+18 December 2026, 15:47:50 UTC A02-H1: owner confirmed StableCoinsTestBesuHost CREATE_COMPLETE at8003527, HOST_FOUNDATION_ONLY/issuer disabled. Host foundation now deployed; actual EC2/SSM/SG/IAM and retained encrypted attachment acceptance remains required before closure. A02/A03-I1 chain/issuer/TLS/restore criteria unchanged. No Besu startup or mint established.
+
+18 December 2026,16:10:44 UTC A02-H1: actual EC2 health/private placement/IMDSv2/termination protection, both expected-key encrypted retained volumes, closed-inbound SG and SSM Online passed in owner output. Remaining host closure: actual IAM/profile scope and authorized scoped administration/provenance checks. Chain/issuer/TLS/restore acceptance remains A02/A03-I1; no mint or burning activation.
+
+18 December 2026,16:16:32 UTC A02-H1: actual host instance profile, EC2-only trust, exact regional SSM-only inline policy and empty managed attachments verified. Remaining foundation closure: authorized SSM session and boot/provenance/storage inspection. No chain/issuer/mint activation; A02/A03-I1 remain IN PROGRESS.
+
+
+## A02-H2 - Guarded AWS storage and node bootstrap
+
+IN PROGRESS (preparation). A02-H1 accepted only the empty host. Inventory installed
+Python/Node/container/storage tools before selecting pinned artifacts. Implement
+versioned explicit initialization/mount and bootstrap tooling that binds exact
+instance/provenance/EBS identity, refuses existing signatures/unexpected state,
+retains filesystem/chain/setup identity across restart and never resets or blindly
+recreates. Pin reviewed runtime packages/Besu image and verify artifacts before
+execution. Closure requires published source and tests, managed validation,
+reviewed explicit setup, actual mount/toolchain/node identity/block progress and
+safe restart/replay evidence. Fresh-volume formatting is an explicit reviewed
+operation; read-only inventory does not authorize an unversioned installer.
+TLS/private PKI/DNS/JVM trust, scoped RPC exposure, issuer identities/contracts,
+original-hash recovery and connected financial/restore acceptance remain A02/A03-I1;
+issuer execution remains disabled and burning deferred.
+
+18 December 2026,16:25:08 UTC A02-H2 inventory: host has Python3.9, util-linux and xfsprogs, but Docker/Node absent. Query locked AL2023 release and available exact runtime RPM versions before preparing reviewed bootstrap. No install/update/format/start performed; A02-H1 CLOSED and A02-H2 IN PROGRESS.
+
+18 December 2026 A02-H2: locked AL2023 release2023.12.20261217 and exact Docker/Node22
+candidates observed through exited SSM session. Versioned toolchain plan/install
+helper prepared with identity guards, explicit confirmation, durable journal,
+persistent Docker masks and no blind transaction retry. Portable tests15 passed;
+Linux-specific tests2 pending managed execution. Publication/managed validation,
+actual host package verification, npm/locked JS dependencies and Besu digest,
+guarded storage, node startup and restart evidence remain required. No formatting,
+daemon startup or issuer activation; A02-H2 remains IN PROGRESS.
