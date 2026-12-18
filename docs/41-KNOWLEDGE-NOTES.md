@@ -231,6 +231,26 @@ replacement options. This is a time-sensitive service fact; recheck before
 making a deployment decision. Besu-on-EC2 does not depend on that managed service.
 [AWS end-of-support notice](https://docs.aws.amazon.com/managed-blockchain/latest/hyperledger-fabric-dev/managed-blockchain-end-of-support.html)
 
+### Is blockchain-service itself a blockchain node?
+
+Follow-up learned: 18 December 2026. No. In this application, blockchain-service
+is a Java service that validates instructions, manages signing/submission and
+observes transaction evidence through an adapter. A Besu node is separate software
+that maintains chain state and executes consensus/EVM rules. The Java service can
+run in MOCK mode without a private chain. Its health check therefore cannot prove
+that Besu, an issuer contract or a real mint exists.
+
+Likewise, ECR stores images, CodeBuild runs build/test jobs and a Fargate cluster
+hosts the declared tasks. Those resources do not create validators unless explicit
+node deployment/configuration is supplied. A database credential authorizes SQL;
+it is not an issuer wallet key or contract minting role. Network foundations can
+be reused by later chain hosting while node identity, storage, permissioning and
+issuer authority remain distinct responsibilities.
+
+Sources: infrastructure/lib/testing-services-stack.ts; the existing Java
+blockchain adapter boundary; infrastructure/besu/compose.yml; ADR-016/ADR-018.
+The topology explanation does not assert live-chain deployment.
+
 ### Can uploading the working application to S3 make the whole solution run there?
 
 Date learned: 30 November 2026.
@@ -1831,3 +1851,27 @@ same still-valid instruction. An expired authorization stays expired.
 Sources: ADR-018 sections3/5/6; IssuerRecovery/IssuerReads contract types and the
 versioned owner migrations; ISSUER-UNSIGNED-RECOVERY.md. Fiat/screening examples
 above describe labelled POC simulation, not live bank settlement.
+
+
+## Do four blockchain validators on one server provide high availability?
+
+Learned: 18 December 2026. Validator count and independent failure domains answer
+separate questions. Four QBFT validator processes let a demo exercise consensus
+and the effect of losing one validator. If they share one server, stopping that
+server removes all four together. Separate containers do not supply independent
+power, host or Availability Zone resilience. Such a topology is a useful private
+lab, not a highly available consortium network.
+
+Persisting chain data on an encrypted retained volume addresses another problem:
+keeping identities and history across compute replacement. It does not keep
+consensus available during a host outage, and it does not prove that a backup can
+be restored coherently with application accounting and unresolved transactions.
+
+Project example (accepted design): ADR-020 separates a single-host AWS demo from
+future multi-host resilience. It also keeps SSM administration distinct from
+browser access: an authorized terminal session does not by itself provide an
+approved application network path. This note explains the accepted design;
+it does not describe deployed Besu infrastructure.
+
+Sources: ADR-016 sections2/acceptance gates; ADR-020, 18 December 2026;
+[AWS Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html).

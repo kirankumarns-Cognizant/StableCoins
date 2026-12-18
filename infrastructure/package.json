@@ -28,7 +28,9 @@
     "services:release": "node scripts/runtime-release.cjs",
     "web:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/testing-web.ts\" --output cdk.web.out",
     "web:release": "node scripts/frontend-release.cjs",
-    "runtime:inspect": "node scripts/runtime-inspect.cjs"
+    "runtime:inspect": "node scripts/runtime-inspect.cjs",
+    "besu-host:prepare": "node besu/aws/host-preflight.cjs",
+    "besu-host:cdk": "cdk --app \"npx ts-node --prefer-ts-exts bin/besu-host.ts\" --output cdk.besu-host.out"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

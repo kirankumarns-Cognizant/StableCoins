@@ -2356,3 +2356,80 @@ Build f86d0a24-eb16-42e9-afbd-631dafd79a2c failed PRE_BUILD on a54c8edae5a6df2c5
 Wrap the forged-report negative test in an explicit rollback-only transaction and assert both forged report and operation are absent afterward. Preserve rejection of malformed reports and all runtime controls. Update the three payment migration-chain assertions to V23. No runtime source, migration history, gate counts, issuer activation or financial operation changed. Fresh managed validation remains required under I04-A2.
 
 Validation follow-up, 18 December 2026: isolated publication checkout targeted issuer validation completed BUILD SUCCESS (25 tests, zero failures/errors/skips), compiling all corrected payment integration fixtures. Restricted-sandbox javac failed to close compiler resources; the same command succeeded outside that sandbox. PostgreSQL integration cases were not executed locally; a fresh managed exact-revision build is required.
+
+
+## 18 December 2026, 13:56:13 UTC - corrected issuer images published
+
+Owner supplied CodeBuild stablecoins-test-backend-build:f14efccc-73e6-4b30-b9ff-0d876ef165e9 SUCCEEDED/COMPLETED at exact revision c9223617449cd32564bea37f18e2d5526891f98d. Together with the earlier validate-mode result, this establishes managed validation and publication pipeline success. Scan review, six-image digest pinning, migrations/grants, AWS provisioning/deployment and connected mint/refund/rescreening acceptance remain unverified under I04-A2/A03-I1; burning remains deferred. Local AWS identity inspection failed with Unable to locate credentials; no deployment or mint was started. Next owner action: ordinary CloudShell services:release for the exact revision, retaining the manifest and complete success/error output. Do not restart publication. User requires immediate blocker reporting with running-state disclosure, exact command/environment and requested output; no silent permission retries or implied background progress.
+
+### 18 December 2026, 13:58:54 UTC - six-image release gate passed
+
+Owner supplied SIX_SCANNED_IMAGES_PINNED at exact revision c9223617449cd32564bea37f18e2d5526891f98d. Ordinary CloudShell retained runtime-release.c9223617449cd32564bea37f18e2d5526891f98d.json with all six digests after the existing completed-scan/zero-reported-findings checks. This is artifact acceptance only, not deployment or connected minting. Next prepare/review only StableCoinsDatabaseInitialization diff at the pinned payment digest 6e102aedaf8e3d5ff08cd603e6b90fd57d2911b9e6c65a685ad387fd48c0135c; task registration does not execute migrations. Migration/grant application, service rollout, AWS Besu/issuer provisioning and private access remain separate gates under I04-A2/A03-I1/A03-WEB1. No AWS operation was started by the local agent; local credentials remain unavailable. Burning deferred.
+
+### 18 December 2026, 14:04:18 UTC - database initialization release diff reviewed
+
+Owner supplied StableCoinsDatabaseInitialization diff at c9223617449cd32564bea37f18e2d5526891f98d. Exactly one ECS task definition replacement changes SOURCE_REVISION and the payment image digest to sha256:6e102aedaf8e3d5ff08cd603e6b90fd57d2911b9e6c65a685ad387fd48c0135c; SourceRevision/ImageDigest outputs update accordingly. No additional resource changes appear. Next register only this reviewed task definition, then inspect stack status/outputs. Registration does not run migrations, grant database privileges, restart services or activate issuance. No registration result, new migration execution or connected mint acceptance is established. I04-A2/A03-I1 remain open; burning deferred.
+
+### 18 December 2026, 14:06:47 UTC - database task revision 3 registered
+
+Owner supplied StableCoinsDatabaseInitialization UPDATE_COMPLETE, exact c922361 source/payment digest outputs and task stablecoins-testing-database-initialization:3. This confirms task registration only; no migration execution, service image rollout or mint has occurred. Next inspect Aurora recovery-point inventory and active initialization tasks before explicit apply/grant execution. Local AWS identity check after owner SAML login still returned Unable to locate credentials; no local AWS operation is running. Continue ordinary CloudShell with explicit results. I04-A2/A03-I1 connected acceptance remains open and burning deferred.
+
+### 18 December 2026, 14:09:42 UTC - Aurora pre-apply checks observed
+
+Owner supplied Aurora stablecoins-testing-db available, backup retention seven days, earliest restore 2026-12-11T06:19:25.774Z and latest restore 2026-12-18T14:06:46.505Z. Available automated snapshot rds:stablecoins-testing-db-2026-12-18-06-18 created 06:19:26.336Z; four preceding daily snapshots also available. Initialization-family desired RUNNING task inventory returned taskArns empty. These establish recovery-point availability and no active initialization task, not a completed isolated restore or whole-system checkpoint. Next explicit apply attempt issuer-c922361-1 against task definition revision3 and exact c922361 source; retain returned ARN/result and inspect STOPPED/exitCode/log outcome before verify or service rollout. Apply has not been reported as started. Mint/Besu setup/private access and connected acceptance remain I04-A2/A03-I1/A03-WEB1; burning deferred.
+
+### 18 December 2026, 14:11:15 UTC - migration apply task requested
+
+Owner supplied INITIALIZATION_TASK_REQUESTED/apply at c9223617449cd32564bea37f18e2d5526891f98d, attempt issuer-c922361-1. Task arn:aws:ecs:us-west-2:640237069320:task/stablecoins-testing-cluster/77382d6fbb164006b600f12963693ee7 observed PROVISIONING, container PENDING, failures empty, no exit code. Saved owner result: $HOME/.stablecoins-db-apply-c922361.json in ordinary CloudShell. Do not launch a replacement or change attempt ID; next read-only describe-tasks and dedicated database-initialization/database-initialization/77382d6fbb164006b600f12963693ee7 stream under /stablecoins/test/migration. Await STOPPED/exitCode0 plus DATABASE_INITIALIZATION_SUCCEEDED/apply before verify. No migration success, service rollout or mint established; I04-A2/A03-I1 remain open; burning deferred.
+
+### 18 December 2026, 14:12:25 UTC - migration apply process succeeded
+
+Owner supplied apply task 77382d6fbb164006b600f12963693ee7 DEPROVISIONING with database-initialization container STOPPED/exit0, failures empty and final DATABASE_INITIALIZATION_SUCCEEDED/apply. Logs show six owner migration phases, GRANTS, VERIFY and six successful credential connections. This establishes successful apply-process completion; final ECS task STOPPED remains to be observed before the separate verify attempt issuer-c922361-verify-1. No replacement apply is needed. Initial commons-logging discovery warning did not prevent process success. Source c922361/task definition3 unchanged. Service image rollout, AWS issuer/Besu provisioning and connected mint/refund/rescreening acceptance remain open under I04-A2/A03-I1; burning deferred.
+
+### 18 December 2026, 14:14:29 UTC - separate database verification requested
+
+Owner confirmed apply task 77382d6fbb164006b600f12963693ee7 STOPPED, following earlier exit0 and DATABASE_INITIALIZATION_SUCCEEDED/apply. Separate verify attempt issuer-c922361-verify-1 requested at exact c922361 revision: task arn:aws:ecs:us-west-2:640237069320:task/stablecoins-testing-cluster/85b5d28a4d8f4ebd97eedc9b46882c3a, PROVISIONING/container PENDING, failures empty. Saved result in ordinary CloudShell $HOME/.stablecoins-db-verify-c922361.json. Next inspect this task and /stablecoins/test/migration stream database-initialization/database-initialization/85b5d28a4d8f4ebd97eedc9b46882c3a. Do not request another verification attempt while this result is unresolved. Require STOPPED/exit0 and DATABASE_INITIALIZATION_SUCCEEDED/verify before accepting separate verification. Service rollout, AWS issuer provisioning/private access and connected mint acceptance remain pending; burning deferred.
+
+### 18 December 2026, 14:16:53 UTC - c922361 Aurora verification passed
+
+Owner supplied verify task 85b5d28a4d8f4ebd97eedc9b46882c3a STOPPED, container STOPPED/exit0, failures empty and DATABASE_INITIALIZATION_SUCCEEDED/verify. Together with completed apply task 77382d6fbb164006b600f12963693ee7 this accepts the c922361 migration/grant rollout, six histories/checksums/no pending migrations, manifest and six actual TLS/service-login/owner-privilege checks enforced by the runner. Verify MIGRATE-labelled phases validate and do not execute migrations. Both one-off tasks are stopped. No six-service image rollout, issuer environment provisioning, private-browser access or connected mint is established. Next inspect current StableCoinsTestServices outputs and preserved membership candidate, then review the exact c922361 service release diff with issuer features off. I04-A2/A03-I1 remain IN PROGRESS; burning deferred. Owner requested entire-prototype functional status; distinguish historical public payment demonstration from current AWS and issuer acceptance, avoiding unsupported overall percentages.
+
+### 18 December 2026 - c922361 six-service release diff reviewed
+
+Owner supplied StableCoinsTestServices diff using scanned c922361 manifest, workloadState running, preserved recorded membership candidate and apiAccess disabled. All six task-definition replacements change only SOURCE_REVISION and exact accepted image digests from cf820760 to c922361. Outputs change SourceRevision/ImageDigests and add IssuerState disabled. No IAM, networking, membership, feature activation, API resource or desired-count changes appear. Next deploy this same reviewed context and inspect CloudFormation completion plus current six-service rollout/health/digests. Deployment has not been reported; no issuer activation or connected mint acceptance established. Both c922361 migration tasks previously passed and stopped; do not rerun migrations. I04-A2/A03-I1 remain open, A03-WEB1 private-access gap unchanged, burning deferred.
+
+### 18 December 2026, 14:32:51 UTC - c922361 six-service deployment completed
+
+Owner supplied successful StableCoinsTestServices deployment (233.93-second deployment; 244.35-second total) and repeated UPDATE_COMPLETE inspection. SourceRevision c9223617449cd32564bea37f18e2d5526891f98d, all six accepted image digests match the scanned manifest, WorkloadState running, MembershipState recorded-demo-configured, IssuerState disabled. Stack LastUpdatedTime 2026-12-18T14:29:12.800Z. The update is complete; no deployment retry is needed. Next read-only runtime inspector against runtime-release.c9223617449cd32564bea37f18e2d5526891f98d.json for actual service/task counts, health, digest/configuration binding and sanitized startup/recent log indicators. Stack completion is not authenticated cross-service or connected mint acceptance. A03-RUN1/I04-A2/A03-I1 remain open; AWS Besu/issuer provisioning and private-access requirements persist; burning deferred.
+
+### 18 December 2026, 14:43:20 UTC - c922361 runtime snapshot passed
+
+Owner supplied RUNTIME_SNAPSHOT_COLLECTED, UPDATE_COMPLETE at c922361. All six services desired1/running1/pending0, all nine checks true per task (health, image, role, own secret reference, TLS configuration, runtime migrations disabled, aws-dev, bus, revision), findings empty. Bounded first200/latest100 log windows show zero warnings/errors; five services show database pool/JPA startup, reconciliation does not and has zero listener markers. Payment flow/execution env NOT_SET, blockchainMode MOCK on all six. Membership configuration reference requires runtime authorization review; no customer/role acceptance inferred. Issuer remains disabled from deployed stack evidence. Both migration tasks stopped successfully; release rollout/runtime metadata milestone passed, not full A03-RUN1 or I04-A2 acceptance. No pending build/deploy/migration operation known; six ordinary services remain running. Next inventory private AWS Besu EC2 resources before implementing missing A03-I1 provisioning. Do not use local Compose setup as an AWS equivalent, activate issuer, or deploy public ingress. Burning deferred. Owner requests command blocks without blank lines.
+
+### 18 December 2026 - A02/A03-I1 AWS hosting design gate
+
+Owner EC2 inventory at 14:46:11 UTC returned no instances in vpc-0280aee6a1fe315c2. This does not inventory other VPCs or resource types. c922361 application release/runtime is accepted for metadata/health only; issuer remains disabled. ADR-016 explicitly excludes AWS hosting and A02 requires a deployment design review, so implementation stops at AGENTS.md section17 before a new AWS hosting architecture. Prepared PROPOSED adr/ADR-020-PRIVATE-AWS-BESU-ISSUER-HOSTING.md for concrete owner review: private single-host/five-node demo, encrypted retained data, SSM, private verified TLS, separated signing identities, durable original-hash setup, staged provisioning/acceptance and cost/recovery limits. No IaC, AWS resource, wallet, contract or token operation was created. Acceptance is needed before hosting implementation; no shell command can substitute for that design decision. Six application services remain running, no pending build/deploy/migration known, burning deferred. Private-browser ADR019 remains separately proposed.
+
+### 18 December 2026 - historical AWS component table reconciled
+
+Owner supplied an older component inventory showing initialization definition1, no backend service deployment and pending Aurora initialization. Its network/registry/IAM/DB foundations are reusable; these do not provision Besu or issuer keys. Today c922361 has initialization definition3, successful apply/verify and six healthy deployed services. Historical table explicitly describes Besu as future infrastructure and supplies no node, RPC/genesis/token/issuer-authority evidence. Repository CDK/bin/script search found no AWS Besu node deployment definition; only local Besu Compose topology is present. Empty EC2 inventory proves no instances only in the selected project VPC, not absence in every environment or via every hosting mechanism. Current evidence does not establish an existing AWS mint solution. ADR020 remains PROPOSED pending owner review; ADR016 already anticipates EC2 as a future hosting direction via backlog A02, while exact topology/security/recovery design was not accepted. No resource changes, issuer activation or new permissions performed; burning deferred.
+
+
+### 18 December 2026 - ADR020 accepted; private AWS host foundation locally validated
+
+Owner instructed proceeding with the next logical step after ADR020 review and
+historical inventory reconciliation; recorded ADR020 ACCEPTED for implementation.
+Prepared infrastructure/besu/aws host-input schema, read-only pinned-AMI/subnet/
+sizing preflight, empty private EC2 foundation, dedicated retained KMS/encrypted
+100-GiB gp3 data volume plus retained encrypted 30-GiB root, attachment, closed
+inbound SG and minimal regional SSM role/profile. No formatting, keys, blockchain
+process, RPC, contract, issuer activation, service-image change or AWS mutation.
+Added explicit CDK entry/npm commands, host runbook and managed test gate.
+Local TypeScript noEmit passed; four focused suites/40 tests passed with no skips;
+final host suite rerun20/20 passed after strict scalar input validation. Existing
+ts-jest hybrid-module warnings remain. Initial standalone synth command used a
+nonexistent cdk.js path; corrected repository npm entry synth passed with synthetic
+AMI/source fixtures only. No live AMI/SSM/EC2/cost or managed validation established.
+A02-H1 VALIDATION REQUIRED; A02/A03-I1 remain IN PROGRESS for published source,
+managed validation, actual security/cost diff/deployment and host/runtime/chain/
+issuer/restore acceptance. Issuer remains disabled and burning deferred.

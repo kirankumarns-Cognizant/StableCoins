@@ -174,3 +174,15 @@ KMS/secrets, contract deployment, policy/role setup and connected acceptance rem
 A03-I1 prerequisites. Default startup remains issuer-disabled. The local Compose
 setup helper must not be used as an AWS equivalent. Burning stays excluded until
 the requested issuance milestone is accepted.
+
+
+## Accepted AWS hosting increment - 18 December 2026
+
+Owner accepted [ADR-020](../adr/ADR-020-PRIVATE-AWS-BESU-ISSUER-HOSTING.md) for
+implementation. The first [AWS host foundation](../infrastructure/besu/aws/README.md)
+is tracked A02-H1: pinned private EC2, scoped SSM and retained encrypted storage.
+It does not initialize a chain, supply issuer keys/contract/roles or expose RPC.
+A02/A03-I1 remain authoritative for the remaining setup and connected acceptance;
+the local Compose helper remains unsuitable as an AWS equivalent. Preserve the
+accepted c922361 application release and keep minting disabled until those gates
+pass. Burning remains deferred.

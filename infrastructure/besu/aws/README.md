@@ -1,0 +1,122 @@
+# AWS private Besu host foundation
+
+Architecture: accepted [ADR-020](../../../adr/ADR-020-PRIVATE-AWS-BESU-ISSUER-HOSTING.md).
+Current acceptance: A02-H1/A02/A03-I1 in the [central backlog](../../../docs/40-IMPLEMENTATION-BACKLOG.md).
+
+This increment prepares an empty private EC2 host and retained encrypted storage.
+It does not run Besu or the application, generate keys, format storage, deploy a
+contract, fund gas, configure issuer memberships or activate minting. The six
+existing Fargate application services and their current image manifest are untouched.
+Do not run the local-only issuer/setup.cjs helper as an AWS setup procedure.
+
+## Inputs and resource boundary
+
+Use ordinary CloudShell for versioned source/build/CDK operations. The existing
+stablecoins-db-check environment remains for authorized direct Aurora SQL. Local
+Windows AWS login is separate from CloudShell authentication and the agent sandbox.
+
+The read-only host-preflight.cjs pins the expected account/region/VPC, one of the
+two existing private application subnets and its observed AZ. On the first run it
+resolves Amazon's public AL2023 x86-64 AMI parameter and verifies the exact image
+through --owners amazon, EBS/HVM/architecture/name metadata. Subsequent runs reuse
+and revalidate the saved AMI instead of resolving today's latest. It checks the
+m6i.xlarge 4-vCPU/16-GiB shape and AZ offering. Offering is not a capacity
+reservation, quota check, price quotation or proof that SSM Agent can connect.
+No AWS mutations, image launch, secret read, package install or retry occur.
+
+The candidate JSON is nonsecret, generated outside Git with create-only semantics.
+Existing different inputs are refused; do not delete them to force AMI/subnet
+changes. Unknown configuration fields fail validation. Source revision is supplied
+separately as an exact forty-character commit; no AMI is embedded in the source.
+
+The standalone stack has eight CloudFormation resources:
+
+| Resource | Purpose / constraints |
+| --- | --- |
+| Dedicated KMS key and alias | Retained, rotation enabled; encrypts EBS, not transaction signing. Account IAM delegation stays on this key only. |
+| Host security group | No ingress; TCP443 egress through existing NAT for SSM/approved HTTPS. No RPC or SSH port. |
+| EC2 role and instance profile | Five regional SSM registration/channel actions; no managed policy, issuer/database secret, signing, deployment or resource-deletion access. |
+| EC2 instance | Pinned AMI, m6i.xlarge, private address only, IMDSv2/hop1, termination protection, no SSH key. Encrypted 30-GiB root volume is preserved on termination. |
+| Data volume | Retained 100-GiB encrypted gp3, same AZ, 3000 IOPS/125 MiB/s; no automatic filesystem creation. |
+| Data-volume attachment | /dev/sdf logical device; retained so stack deletion does not detach mounted chain data. Nitro guest device names can differ. |
+
+Root and data storage together initially provision 130 GiB; root/data EBS, EC2,
+KMS and existing NAT are chargeable. Review regional pricing/organization tags and
+capacity before deploy. This is one host/failure domain, not a resilient consortium.
+
+## Exact-source sequence after publication and managed validation
+
+Replace FULL_PUBLISHED_SHA with the reviewed forty-character commit. Do not use
+c922361 for these new commands: that release predates this host implementation.
+The accepted application images remain c922361; an infrastructure-only change
+requires managed validation, not rebuilding or redeploying application images.
+
+```bash
+cd "$HOME/StableCoins-AWS/infrastructure" && (
+  set -euo pipefail
+  REVISION=FULL_PUBLISHED_SHA
+  test "$(git rev-parse HEAD)" = "$REVISION"
+  npm run besu-host:prepare -- "$REVISION" ../.local/aws-besu-host-inputs.json
+  date -u '+%Y-%m-%d %H:%M:%S UTC'
+)
+```
+
+Required result: BESU_HOST_INPUTS_READY with readOnlyAws=true and exact candidate.
+Review the pinned image owner/name from preflight and the host sizing/cost. The AMI
+must contain a current SSM Agent. CloudShell's operator must have the reported read
+permissions; a denial stops and prints AWS stderr. Do not broaden IAM or change
+principals to bypass an organization restriction.
+
+Use the same revision and candidate to synthesize and then review the actual diff:
+
+```bash
+cd "$HOME/StableCoins-AWS/infrastructure" && (
+  set -euo pipefail
+  REVISION=FULL_PUBLISHED_SHA
+  test "$(git rev-parse HEAD)" = "$REVISION"
+  TMPDIR="$HOME/.stablecoins-tmp" npm run besu-host:cdk -- synth StableCoinsTestBesuHost -c targetAccount=640237069320 -c sourceRevision="$REVISION" -c hostConfig=../.local/aws-besu-host-inputs.json -c hostConfirmation=stablecoins-private-besu-host --lookups=false --quiet
+  TMPDIR="$HOME/.stablecoins-tmp" npm run besu-host:cdk -- diff StableCoinsTestBesuHost -c targetAccount=640237069320 -c sourceRevision="$REVISION" -c hostConfig=../.local/aws-besu-host-inputs.json -c hostConfirmation=stablecoins-private-besu-host --change-set=false
+  date -u '+%Y-%m-%d %H:%M:%S UTC'
+)
+```
+
+Expect only the eight resources above, with no ECS, Aurora, API Gateway, NAT, route,
+public endpoint, issuer-secret or minting change. Review IAM/KMS/resource cost and
+organization permission before issuing the separate deploy command with those same
+contexts and --require-approval broadening. No custom resource or user data makes
+financial calls. Do not expand the VPC-only bootstrap execution role: this stack
+uses caller credentials like the other dedicated testing stacks.
+
+## Connected acceptance and retained-state rules
+
+CloudFormation completion alone does not close A02-H1. Record instance running,
+no public address, IMDSv2, intended subnet/AZ/SG/profile and exact image; inspect
+actual SG rules and instance IAM; prove SSM Agent online and authorized scoped
+administration. Minimal channel permissions intentionally do not grant patching,
+S3 downloads, Parameter Store, secret retrieval or signing. Any additional required
+agent capability needs a reviewed narrow permission increment, not a broad policy.
+
+Confirm both actual EBS attachments encrypted/expected-key/in-use and
+DeleteOnTermination=false before any persistent state is initialized. A separately
+attached data volume has no DeleteOnTermination field in its CloudFormation
+attachment definition; check its effective EC2 attachment attribute explicitly.
+Boot only writes a nonsecret provenance file and checks amazon-ssm-agent. User-data
+success, SSM connectivity and disk acceptance are distinct runtime evidence.
+
+No replacement host, volume migration, mount, formatting, detach, delete, reset or
+recovery is automatic. Retained volumes and instance must be inventoried even if a
+stack is removed. Changing AMI/AZ or replacing the instance requires an explicit
+maintenance plan: retain original volume IDs, quiesce/checkpoint existing work,
+unmount before detach, preserve identities and reject unexpected or absent state.
+Retention can deliberately block replacement/rollback rather than overwrite data.
+
+Remaining node bootstrap, permissioning, TLS certificate/private-DNS/Java trust,
+scoped RPC ingress, durable setup journal, issuer Secrets Manager/KMS delivery,
+contract/roles/limits and connected issuance/restore are tracked by A02/A03-I1.
+They are required before enabling issuer workers or first submission. Private
+browser acceptance remains separate under ADR-019/A03-WEB1. Burning stays deferred.
+
+Sources: [Session Manager instance permissions](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-instance-profile.html),
+[message APIs](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html),
+[volume attachment](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-volumeattachment.html),
+[EBS retention](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html).

@@ -208,7 +208,7 @@ Source: [delivery plan](21-AGENTIC-STABLECOIN-DELIVERY-PLAN.md),
 | ID | Status | Remaining work and closure criteria |
 |---|---|---|
 | A01 | IN PROGRESS - AWS foundations | Owner authorized AWS test preparation and a dedicated VPC on 9 December 2026. Bootstrap success supplied; USD 2000/month project ceiling recorded. A01-N1 tracks the new network stage. Accepted Fargate/API Gateway/Aurora/EventBridge/SQS/CDK architecture remains; application runtime deployment, identity, alarms, DLQ and connected acceptance are pending. Existing IaC and bootstrap are not application acceptance. |
-| A02 | DEFERRED | Plan/deploy Besu validators/RPC in containers on EC2 as requested, separately from application services. Validate private networking, RPC authentication/authorization, permissioning, TLS, storage/backups, node identities, monitoring and quorum/recovery. Single-host demo is not institutional consortium resilience. Depends B10 and deployment design review. |
+| A02 | IN PROGRESS | ADR-020 accepted on 18 December 2026. Implement the separate private EC2 hosting and validator/RPC setup under that decision; A02-H1 is the first host increment. Validate private networking, RPC authentication/authorization, permissioning, TLS, storage/backups, node identities, monitoring and quorum/recovery. Single-host demo is not institutional consortium resilience. Depends B10 and deployment design review. |
 | A03 | DEFERRED | Validate deployed Secrets Manager/KMS/IAM credential delivery and rotation; avoid secrets in Git, config, logs or database. Institutional MPC/HSM/custody is a later production evolution, not a completed POC claim. |
 | A04 | DEFERRED | Optional Kubernetes deployment evaluation, including Amazon EKS for AWS. ECS Fargate remains the accepted application deployment target under ADR-006; Kubernetes is excluded from the initial POC. Closure requires a documented decision to retain ECS Fargate or, if Kubernetes is selected, an accepted superseding ADR and updated repository contract before implementation, followed by deployment, security, persistence, recovery and operational acceptance evidence for the agreed scope. Recording this option does not authorize a platform migration. |
 | P01 | DEFERRED | Future RTP/FedNow and ACH/Fedwire adapters behind scheme-independent payment interfaces. Define eligibility, settlement finality, evidence, failure handling and accounting before adding adapters. Do not assume these rails all run through Visa. Owner agreed expansion follows Besu. |
@@ -670,7 +670,7 @@ Owner-requested progress view, 10 December 2026. Keep these eight stages updated
 | 4 | Messaging: EventBridge, SQS, dead-letter queues and service permissions. | COMPLETED | A03-MSG1 CLOSED, 12 December 2026; deployed metadata/policies and isolated delivery accepted. Live service processing remains stage 5. |
 | 5 | Six backend services: Fargate definitions, health checks, service communication and logs. | IN PROGRESS | A03-RUN1; six running healthy tasks and matching digests observed. Connected runtime, workflow and authorization acceptance remain. |
 | 6 | API, authentication and frontend access. | BLOCKED | A03-WEB1; API Gateway creation explicitly denied by organization SCP; update rolled back. Platform policy review pending. |
-| 7 | Besu on AWS: persistent chain storage, protected wallets, private RPC and required AWS runtime adaptations. | NOT STARTED | A02/A03, including issuer environment preparation A03-I1; implementation and connected acceptance remain. |
+| 7 | Besu on AWS: persistent chain storage, protected wallets, private RPC and required AWS runtime adaptations. | IN PROGRESS (implementation; not deployed) | A02/A03, including issuer environment preparation A03-I1; implementation and connected acceptance remain. |
 | 8 | Operational acceptance: alarms, budget alerts, backup/restore, restart recovery and an end-to-end application journey. Issuer/minting acceptance follows dedicated setup. | NOT STARTED | A01-A03/D11/A03-I1; include tracked A01-COST1 cost-control disposition without implying idle automation already exists. |
 
 Stage labels express verified progress rather than estimated effort. Preserve the eight-stage scope; explain any new dependency or scope change through the authoritative backlog/ADR process.
@@ -797,3 +797,24 @@ acceptance remains unfinished; source implementation is not a deployed feature.
 ## 17 December 2026 - I04-A2 managed regression follow-up
 
 I04-A2 remains IN PROGRESS. Managed validation of a54c8ed exposed shared corrupt-evidence test state and stale payment migration version assertions. Correct fixture isolation with rollback plus absence assertions and advance all three payment migration expectations to V23, preserving the complete migration-chain checks. Closure still requires all eight fresh zero-skip DB suites, subsequent connected acceptance and existing I04/A03-I1 gates.
+
+
+## 18 December 2026 - c922361 AWS release acceptance update
+
+Owner supplied managed validation e3d2dfd5-d914-499e-a830-cc249337a93f and publication f14efccc-73e6-4b30-b9ff-0d876ef165e9 SUCCEEDED at exact c9223617449cd32564bea37f18e2d5526891f98d. All six scans/digest pins passed; Aurora apply and independent verify completed STOPPED/exit0 with final mode-specific success. StableCoinsTestServices UPDATE_COMPLETE and six steady healthy tasks with exact images/configuration/no bounded-log findings are observed. I04-A2/A03-RUN1 remain IN PROGRESS for authenticated processing and connected mint/refund/rescreening acceptance; issuer disabled, MOCK remains declared and membership reference is not authorization acceptance. A03-I1 AWS Besu/setup/TLS/private-access requirements remain. Stage3 remains COMPLETED for this release; stages2/5/7 remain IN PROGRESS and stage6 blocked under proposed ADR019. Burning deferred.
+
+## A02-H1 - Private AWS Besu host foundation (18 December 2026)
+
+VALIDATION REQUIRED. Following ADR-020 acceptance, implemented the isolated host preflight,
+CDK stack and runbook under infrastructure/besu/aws. Existing six application
+services/images/memberships and Aurora remain unchanged; issuer remains disabled.
+Closure requires exact-source local and managed validation, reviewed eight-resource
+security/cost diff, actual deployment, private-instance/IMDSv2/termination protection,
+least-privilege SSM connectivity and actual retained encrypted root/data attachment
+checks including DeleteOnTermination=false. No chain or issuer acceptance follows
+from this host-only milestone. A02/A03-I1 retain node/bootstrap, TLS/private PKI/DNS/
+JVM trust, permissioning, state recovery, issuer identities/contracts, original-hash
+setup replay and connected mint/accounting/reconciliation/restore. No autoformat,
+reset or destructive replacement; track runtime evidence in activity history.
+
+18 December 2026 A02-H1 local validation: TypeScript noEmit passed; four focused suites40 tests and final host-only rerun20 tests passed, zero failures/skips. Standalone npm/CDK synth passed with synthetic local AMI/source inputs. Managed validation, actual AMI/SSM/resource permissions/cost and AWS hosting acceptance remain unexecuted; no chain, mint or service-image change. A02/A03-I1 remain IN PROGRESS; no closure from local results alone.
