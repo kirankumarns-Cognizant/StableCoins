@@ -793,3 +793,7 @@ and source-binding tests pass, then connected UI/accounting/reconciliation evide
 is collected. Eight mandatory DB suites now require minimum74 cases, and five
 explicit unit reports must pass with zero skips. A03-I1 provisioning/private AWS
 acceptance remains unfinished; source implementation is not a deployed feature.
+
+## 17 December 2026 - I04-A2 managed regression follow-up
+
+I04-A2 remains IN PROGRESS. Managed validation of a54c8ed exposed shared corrupt-evidence test state and stale payment migration version assertions. Correct fixture isolation with rollback plus absence assertions and advance all three payment migration expectations to V23, preserving the complete migration-chain checks. Closure still requires all eight fresh zero-skip DB suites, subsequent connected acceptance and existing I04/A03-I1 gates.

@@ -2348,3 +2348,11 @@ cases plus five fresh unit reports. I04-A2/I04/A03-I1 remain in progress until f
 managed and connected acceptance. No AWS change or mint/burn was performed.
 Guide: ISSUER-UNSIGNED-RECOVERY.md. Prepare a distinct exact-source validation
 revision; e839c6e images contain the prior adapter, not this recovery increment.
+
+## 17 December 2026 - managed issuer validation fixture corrections
+
+Build f86d0a24-eb16-42e9-afbd-631dafd79a2c failed PRE_BUILD on a54c8edae5a6df2c5f7c2179df4a55504e067e3d. Payment migrations applied through V23; the managed payment integration suite reported one stale V22 assertion and one subsequent fixture seed rejected by intentionally malformed refund evidence retained by another test. Other owner modules were skipped after payment failure, not accepted.
+
+Wrap the forged-report negative test in an explicit rollback-only transaction and assert both forged report and operation are absent afterward. Preserve rejection of malformed reports and all runtime controls. Update the three payment migration-chain assertions to V23. No runtime source, migration history, gate counts, issuer activation or financial operation changed. Fresh managed validation remains required under I04-A2.
+
+Validation follow-up, 18 December 2026: isolated publication checkout targeted issuer validation completed BUILD SUCCESS (25 tests, zero failures/errors/skips), compiling all corrected payment integration fixtures. Restricted-sandbox javac failed to close compiler resources; the same command succeeded outside that sandbox. PostgreSQL integration cases were not executed locally; a fresh managed exact-revision build is required.
