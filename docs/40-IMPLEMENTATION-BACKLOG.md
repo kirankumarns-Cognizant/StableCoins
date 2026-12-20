@@ -1140,9 +1140,11 @@ R1 candidate26.11.2 is digest-pinned in metadata only; dependency scan and isola
 No architecture change or business-service activation. Burning/portability deferred.
 
 ### A02-H2-D1-F1 — Docker runtime directory verification
-- Status: IN PROGRESS — source tested in AWS CloudShell at 2026-12-20 17:48:40 UTC; unpublished.
+- Status: CLOSED — AWS validation and connected engine verification passed; recorded 2026-12-20 18:52:39 UTC.
 - Parent: A02-H2-D1.
 - Scope: narrowly verify Docker-created directory-mode changes without weakening other RPM or executable checks.
 - Evidence: six focused tests passed; full root suite 133 tests, zero failures, zero skips.
 - Closure: published exact revision passes managed AWS validation, and connected verification/completion accepts the existing Docker engine while preserving the original activation intent and starting no containers.
 - Remaining runtime and image acceptance stays under A02-H2-D1, A02-H2-R1 and A02-H2-SG1.
+
+- Closure evidence: Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
