@@ -1138,3 +1138,11 @@ Preserve uncertain intent and report real service states. No blind activation re
 SG1 has a new active-Docker-capable storage component but initialized-chain startup identity and connected acceptance remain pending.
 R1 candidate26.11.2 is digest-pinned in metadata only; dependency scan and isolated runtime version evidence remain pending.
 No architecture change or business-service activation. Burning/portability deferred.
+
+### A02-H2-D1-F1 — Docker runtime directory verification
+- Status: IN PROGRESS — source tested in AWS CloudShell at 2026-12-20 17:48:40 UTC; unpublished.
+- Parent: A02-H2-D1.
+- Scope: narrowly verify Docker-created directory-mode changes without weakening other RPM or executable checks.
+- Evidence: six focused tests passed; full root suite 133 tests, zero failures, zero skips.
+- Closure: published exact revision passes managed AWS validation, and connected verification/completion accepts the existing Docker engine while preserving the original activation intent and starting no containers.
+- Remaining runtime and image acceptance stays under A02-H2-D1, A02-H2-R1 and A02-H2-SG1.

@@ -3356,3 +3356,10 @@ Source includes a read-only active-Docker-capable host/storage observer, observe
 Publication and exact-source AWS validation remain pending. S1 remains closed; D1, SG1 and R1 remain open.
 Operator ran checks manually because the agent's local permission review timed out and its normal sandbox failed with Windows error1920.
 Burning and cross-account portability remain deferred.
+
+### 2026-12-20 17:48:40 UTC — Docker runtime verifier correction tested
+References: A02-H2-D1, A02-H2-D1-F1.
+Docker activation started the engine but stopped verification on RPM directory-mode findings. Independent host observation confirmed server 25.0.18, zero containers and DockerRootDir /var/lib/docker.
+The runtime-only correction accepts the exact observed mode findings only after checking real root-owned directories with modes /run/docker=0755 and /var/lib/docker=0710. Other RPM findings remain rejected; the original installation verifier is unchanged.
+Six focused tests passed. Full AWS CloudShell suite: 133 tests, zero failures and zero skips when executed with sudo. These are source tests, not connected activation acceptance.
+Correction not yet published or deployed. Original activation journal must be preserved; do not repeat activation. Next: publish, validate the exact revision through CodeBuild, then verify and complete the existing activation using the supported recovery path.

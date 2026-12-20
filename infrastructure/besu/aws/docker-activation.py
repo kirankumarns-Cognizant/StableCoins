@@ -10,7 +10,7 @@ import stat
 import subprocess
 import sys
 
-GUARD_SHA256 = "5aeac99895d0bf657174407b876782303d1c0b2b7002cd697ca6288ad002c4ac"
+GUARD_SHA256 = "b0b7bd10c62f97b7d971885c6d55c17908b90a9aa61a2ee3336f10ee385f52c9"
 POLICY_SHA256 = "c4ed2e810140a30e65227a69e0f3192fc10684aa9f7edeb1179b76500561088b"
 STATE_DIR = Path("/var/lib/stablecoins/besu-runtime")
 CLI_DIR = STATE_DIR / "docker-cli"
