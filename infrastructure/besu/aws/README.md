@@ -377,3 +377,19 @@ setup-time verifier intentionally continues to require inactive/masked Docker.
 
 Sources: [systemd.mount](https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html)
 and [systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
+
+
+## Guarded manual Docker activation
+Tracking: A02-H2-D1, A02-H2-SG1 and A02-H2-R1.
+docker-activation.py supports plan, activate, verify and explicit complete.
+Publish and managed-validate the exact source before host execution.
+Plan is read-only and returns a fingerprint; activate requires that exact confirmation.
+The helper verifies accepted host/storage identity, installed packages/executables, pinned vendor units and option files, existing masks and absence of container state.
+Durable intent precedes unmasking, disabling boot autostart and starting Docker.
+Effective vendor units, a private Unix socket, an empty private CLI profile, engine identity and zero containers must verify before completion.
+Unknown outcomes preserve state and report actual service states. Do not blindly retry; complete only observes an already correct engine.
+The helper never pulls images, starts containers, initializes a chain or enables minting.
+Old masked-Docker setup verifiers remain unchanged. After intentional activation, use the new runtime storage observer; do not weaken old checks.
+The new observer supports active Docker but does not yet validate initialized-chain identity. SG1 remains open.
+runtime-policy.json records the 26.11.2 candidate digest and review limits. This is not node-start approval or a completed dependency scan.
+Actual image pull, isolated non-root version validation, private-network controls and chain acceptance remain pending.

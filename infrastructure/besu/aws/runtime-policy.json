@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "classification": "PRIVATE_DEMO",
+  "host": {
+    "vendorFiles": {
+      "/usr/lib/systemd/system/docker.service": "86e03aa3ecf1f85cf60a3de4a84ba6f15251aa3d9e5d1eaf38689d66bc4a2129",
+      "/usr/lib/systemd/system/docker.socket": "96cd0d89474816ddfb03893b44c36e7d744254aed1bf6d30eca65ff396114656",
+      "/etc/sysconfig/docker": "8feb6b081f630e9e177b021a687a3487d861ab3e512d05917e284af8469ac536",
+      "/etc/sysconfig/docker-storage": "bc7b2a17ad77e2ec7dcb7931393bc156534b0db86ac8015b5b58f1ea36b8f204"
+    },
+    "daemonConfigMustBeAbsent": true,
+    "apiEndpoint": "unix:///run/docker.sock",
+    "serverVersion": "25.0.18",
+    "bootAutostart": "disabled"
+  },
+  "candidateImage": {
+    "version": "26.11.2",
+    "platform": "linux/amd64",
+    "reference": "hyperledger/besu@sha256:d061e11485c825e76e77419a073db4b16bd4591b435de16d68355855f001fe99",
+    "configDigest": "sha256:3e14f20daffe6658fa0dbb5a14801b3ff60529dd3a5f3dc03098e581ff3da759",
+    "sourceRevision": "09b9e94dd585f2dc7174adcdeeac96590c0becd0",
+    "stage": "REVIEWED_CANDIDATE_NOT_NODE_START_APPROVAL",
+    "defaultUser": "root",
+    "requiredProbeUser": "1000:1000",
+    "requiredProbeNetwork": "none",
+    "containerDependencyScan": "NOT_PERFORMED",
+    "residualVendorAdvisory": "GHSA-v5gq-r843-8f73 requires controlled isolated private P2P; no claim of protocol fix"
+  },
+  "chainStartupAllowed": false,
+  "mintEnabled": false
+}

@@ -3185,3 +3185,174 @@ managed validation, connected plan/install/verify and explicit reboot acceptance
 remain pending. Setup-time verifier still requires inactive/masked Docker; do not
 reuse it unchanged as a future running-chain guard. A02-H2-SG1 tracks that existing
 required node-start identity boundary. S1/H2 remain open; portability/burning deferred.
+
+
+### 20 December 2026, 17:37 IST - storage boot-mount source published
+
+Published six-file commit2d7f611394db120fb8a970890413f5429e48fa2b, parent7f3a066f6ba4902a820d99c3a9e262240fed4914.
+Exact tree/commit/remote main verified through non-force Git Data API publication.
+Root and isolated commit suites ran115 tests each:105 passed,10 Linux-only skipped
+on Windows. Python3.9 grammar and exact blob hashes checked; accepted mount,
+initialization, preflight and toolchain helpers unchanged. Final review strengthened
+fstab conflict checks for normalized equivalent/escaped paths. Boot source SHA256
+c75e12daf3f6ffee098dcd8fabc2b8837dacb99fc9fb929781f353ada5029ecb.
+
+No AWS build requested for2d7f611; no host unit installation/enablement or reboot
+executed. Current host retains accepted manual mount and protected marker. Operator
+remains at SSM sh-5.2. Next ONE action: exit to ordinary CloudShell and report prompt.
+Then separately pull exact2d7f611, account guard, start/reuse managed validate saved
+~/.stablecoins-build-2d7f611-validate and check same build. After managed success
+reopen SSM; use the FIVE-source hash-verified read-only boot plan first, review its
+output, then separately install. Prepared ignored operator commands:
+.local/validation/aws-besu-storage-boot-{plan,install,verify,complete}-command.txt.
+Install only writes/enables the volume-bound storage unit; it does not mount,
+format, start Docker/Besu or reboot. Never rerun initialize or the one-time mount.
+After install verify file/enablement, then review an explicit host reboot as a
+separate disruptive operator step. Post-reboot verify must see a new Linux boot ID
+with the same actual volume/mount/UUID/marker/options. Do not claim reboot acceptance
+from enablement alone. Future runtime startup guard remains A02-H2-SG1; S1/H2 stay
+IN PROGRESS. No issuer/mint activation; portability and burning remain deferred.
+
+
+### 20 December 2026 - boot-mount configuration and independent verification passed
+
+Owner confirmed managed build49b9dd80-f3a9-41aa-9ceb-32a98b4cb2ed SUCCEEDED/COMPLETED
+at exact2d7f611394db120fb8a970890413f5429e48fa2b. Connected five-source boot plan
+returned CHAIN_BOOT_MOUNT_PLAN; separately executed install returned
+CHAIN_BOOT_MOUNT_CONFIGURED, automaticRemountConfiguredtrue, rebootObservedfalse,
+formatExecutedfalse, mountExecutedfalse, rebootExecutedfalse, dockerStartedfalse,
+mintEnabledfalse. No initialization or mount was repeated.
+
+Independent systemctl show: LoadState=loaded, ActiveState=active,
+FragmentPath=/etc/systemd/system/srv-stablecoins-besu.mount, UnitFileState=enabled.
+Saved /var/lib/stablecoins/chain-storage/boot/operation.json is BOOT_MOUNT_COMPLETE,
+intent2026-12-20T12:18:10.444219Z, completed2026-12-20T12:18:11.258036Z.
+PRE-REBOOT installedBootId=643e95a7-5631-4bce-9ba8-f3a17f7aca37.
+unitSha256=7ba433ae74aa9a2b9ae52fbfd35e9ef96d888fe768407bf0fd5662405f030b8f.
+Stable EBS link, full storage context/fingerprint and UUID99be4cee-b185-4471-a76c-fc5533b5c97d
+match accepted identity. Configuration accepted, reboot persistence not yet proven.
+
+No host command/build running. Operator remains at accepted EC2 SSM sh-5.2.
+Next ONE operator action is a clearly identified controlled reboot of this isolated
+Besu host; it will close SSM. No reboot has happened yet. After reconnecting through
+ordinary CloudShell/SSM, run the exact five-source boot verify command from
+.local/validation/aws-besu-storage-boot-verify-command.txt. Require new Linux boot ID,
+rebootObservedtrue, same mounted volume/UUID/marker/options and enabled exact unit.
+Do not rerun initialize, mount or boot install. Record failure exactly and preserve
+all state. S1/H2 remain IN PROGRESS pending reboot evidence; runtime guard SG1 OPEN.
+Docker/Besu/issuer/mint remain disabled; cross-account portability and burning deferred.
+
+
+### 20 December 2026, 17:55 IST - storage reboot acceptance passed
+
+Owner executed the separately identified host reboot, reopened SSM and ran the
+exact2d7f611 five-source read-only boot verify. Supplied result:
+CHAIN_BOOT_MOUNT_VERIFIED, automaticRemountConfiguredtrue, rebootObservedtrue,
+UUID99be4cee-b185-4471-a76c-fc5533b5c97d, unitsrv-stablecoins-besu.mount,
+stable EBS linkvol008eb90fe37e59666; format/mount/rebootExecutedfalse in the verifier,
+dockerStartedfalse, mintEnabledfalse. New boot was observed relative to saved
+643e95a7-5631-4bce-9ba8-f3a17f7aca37; raw new boot ID was not printed by the helper.
+Published verifier revalidates current host/toolchain, exact enabled unit/wants,
+actual mounted device/UUID/options and protected on-volume identity before success.
+
+A02-H2-S1 CLOSED for bounded chain-storage initialization, protected manual mount,
+stable identity/marker, boot configuration and actual same-storage reboot acceptance.
+This is not Besu/chain/application or coordinated backup/restore acceptance. Parent
+A02-H2 remains IN PROGRESS; runtime node-start storage identity A02-H2-SG1 OPEN.
+No AWS build or host setup process running; operator remains sh-5.2. Docker daemon
+stays masked/inactive, no Besu process/chain/issuer/mint started. Burning and account
+portability remain deferred.
+
+Next bounded stage A02-H2-R1: identify/review an immutable linux/amd64 image digest
+for the existing selected hyperledger/besu:26.9.0 release before pull or execution.
+The local/Codespaces setup remains local-only and must not be run unchanged here.
+First operator action will only read public registry manifest metadata using the
+installed Docker client; it neither pulls/runs an image nor starts the daemon.
+
+
+### 20 December 2026 - Besu candidate image manifest and upstream release identified
+
+Owner supplied Docker-client-only manifest output for hyperledger/besu:26.9.0.
+Selected linux/amd64 manifest SHA256d684e36cb591bb2a838aaaad5d7f4ec31b20b5e90c3db45eebe79a08cde739f3;
+configSHA256ca05efeb8050497e45bc2b4ed22111a8189a8b85ffa7aca09da18f45a417810d.
+Decoded Raw manifest bytes hash to the advertised digest and parse identically to
+OCIManifest. Compressed layer bytes320981355. arm64 is a distinct digest and is not
+the selected platform. Saved ignored candidate-manifest JSON/raw evidence.
+
+Agent web reader could not access upstream release page. Owner successfully fetched
+published GitHub release through the explicit read-only API command in SSM: tag26.9.0,
+published2026-09-25T22:22:13Z, draftfalse, prereleasefalse. Source release notes include
+security fixes and advise upgrades; this does not prove no later advisory affects
+this version or that the container dependencies were scanned. Saved complete supplied
+release response under ignored validation evidence. No image approved/pulled/run,
+Docker remains masked/inactive, no node/chain/issuer/mint started. Next bounded
+operator action: read published advisory metadata/affected ranges through GitHub API.
+A02-H2-R1 remains IN PROGRESS; parent H2/SG1 open, S1 closed. Burning/portability deferred.
+
+
+### 20 December 2026 - original Besu image candidate rejected; patched candidate identified
+
+Owner saved52 published advisories at /home/ssm-user/besu-advisories.json. First
+compact records include high GHSA-hq9h-5hr4-xp4j, affected>=26.4.0,<26.11.2, which
+includes original AWS candidate26.9.0. Additional medium records affect<=26.11.1.
+Owner summary:18 high/critical advisories, patch targets21.10.2,22.7.1,26.6.0,
+26.7.1,26.8.0,26.8.1,26.9.0,26.11.2; no unspecified patched version in that
+high/critical set. This is advisory metadata, not a container-dependency scan.
+Original26.9.0 candidate rejected for AWS pull/run; no image was downloaded/executed.
+
+Owner fetched official26.11.2 release: published2026-11-23T16:42:01Z, draftfalse,
+prereleasefalse; full response retained on host at ~/besu-release-26.11.2.json.
+Notes recommend upgrade including security fixes and report Docker images now
+use Temurin JRE instead of JDK (diagnostic/compiler tools removed); preview is
+truncated, so full compatibility review remains pending.26.11.2 is the next AWS
+candidate, not an approved runtime. Existing local/Codespaces26.9.0 setup and
+chain remain unchanged. Next bounded read-only action: resolve linux/amd64 OCI
+manifest/config digest for26.11.2, save full metadata, print compact summary.
+No daemon/node/chain/issuer/mint startup; storage S1 remains CLOSED; R1/H2/SG1 open.
+Portability/burning remain deferred.
+
+
+### 20 December 2026 - patched image identity and static review recorded
+
+Owner resolved candidate26.11.2 linux/amd64 OCI digest
+sha256:d061e11485c825e76e77419a073db4b16bd4591b435de16d68355855f001fe99,
+configsha256:3e14f20daffe6658fa0dbb5a14801b3ff60529dd3a5f3dc03098e581ff3da759,
+rawManifestHashVerifiedtrue; full host manifest~/besu-manifest-26.11.2.json.
+Agent public upstream/API access now works through the local network runner;
+no more manual copying was needed for full release/advisory/config review.
+Config blob digest verified: linux/amd64, defaultUserroot, entrypointbesu-entry.sh,
+revision09b9e94dd585f2dc7174adcdeeac96590c0becd0, labelversion26.11.2. Official
+release tag resolves to that exact commit. Existing project source has no matches
+for removed JDK diagnostics/tools or listed access-list/trace method references;
+actual startup/flags/genesis/contract compatibility still requires runtime evidence.
+
+Installed semver6.3.2 evaluated53 ranges from52 advisories, retaining original data.
+One open-ended high advisory range conflicts with its vendor-listed fixed version:
+GHSA-p4h2-gvh4-pv6j. Vendor says fixed26.8.1; official compare API confirms named
+remediationcommitffe8104ee2c381cfe21901f70e77eca61ff9fcd3 is ancestor of exact image
+revision (ahead516,behind0,mergeBasepatch). Manual resolution is recorded separately;
+the original range was not silently rewritten. One unbounded medium protocol
+advisory GHSA-v5gq-r843-8f73 has no patched version. No cryptanalytic work performed;
+retain vendor-recommended network boundaries, controlled private peers and synthetic
+demo data. Future isolated image-version probe must use networknone and non-root
+execution. Do not claim this advisory is fixed or that dependency scanning ran.
+
+No container dependency scan, image pull/run or Docker activation performed.
+R1/H2/SG1 remain IN PROGRESS/OPEN; S1 closed. Next one operator action is read-only
+Docker vendor-unit/daemon-config metadata inspection before preparing source-first
+guarded activation and isolated version validation. Root-default image must not
+be started without explicit non-root and restricted runtime configuration. Existing
+local26.9.0 chain/config remains untouched. Portability/burning deferred.
+
+
+### Guarded Docker activation - local validation
+RecordedAtUTC: 2026-12-20T15:55:02.453Z.
+Operator syntax/JSON checks passed. Storage-guard tests:3 passed.
+Activation tests:8 passed,1 Linux-only skip.
+Full Python suite:127 run,116 passed,11 Linux-only skipped,zero failures.
+These were Windows local tests using fake host/systemd/Docker operations.
+No Docker activation, image pull or container start occurred.
+Source includes a read-only active-Docker-capable host/storage observer, observed configuration policy and separately confirmed engine-only activation.
+Publication and exact-source AWS validation remain pending. S1 remains closed; D1, SG1 and R1 remain open.
+Operator ran checks manually because the agent's local permission review timed out and its normal sandbox failed with Windows error1920.
+Burning and cross-account portability remain deferred.

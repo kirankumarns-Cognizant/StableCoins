@@ -956,15 +956,16 @@ Docker daemon, container/node/chain, TLS, issuer or financial functionality.
 
 ## A02-H2-S1 - Guarded AWS chain storage (within existing A02-H2 scope)
 
-IN PROGRESS (inventory/preparation only). Retained100-GiB EBS identity must bind to
-exact accepted host/provenance/serial and avoid root disk; preserve all signatures
-and refuse unexpected existing data. Publish/test/managed-validate explicit setup
-before execution; review the exact format/mount operation separately. Closure
-requires connected expected filesystem UUID/mount/ownership, retained identity
-markers and safe repeat/restart with no reset/reformat. No automatic formatting,
-mounting or chain startup. Latest complete action reports dataVolumeModified false.
-Next read-only lsblk serial/size/type/filesystem/UUID/mountpoint inventory. Parent
-A02-H2 and A02/A03-I1 node/TLS/issuer/recovery criteria remain IN PROGRESS.
+CLOSED, bounded storage milestone accepted20 December2026. Published/managed and
+connected stages established retained100-GiB volume identity/root exclusion,
+explicit non-forcing XFS creation with durable UUID intent, independent on-disk
+verification, protected mount/marker, stable EBS links and enabled exact boot unit.
+Actual host reboot followed by exact2d7f611 verifier returned rebootObservedtrue
+with the same UUID99be4cee-b185-4471-a76c-fc5533b5c97d and accepted volume/marker/
+options. Source/unit and partial-operation guards remain; no reset or repeated
+format occurred. Detailed dated evidence is in docs/36 and ignored local records.
+This closes storage only. Parent H2, runtime startup guard SG1, Besu/TLS/issuer/
+mint acceptance and coordinated backup/restore remain open. Historical updates:
 
 19 December2026 IST A02-H2-S1 inventory: exact data serialvol008eb90fe37e59666
 currently /dev/nvme1n1,100G with no listed partitions/FSTYPE/UUID/mountpoint; root
@@ -1085,3 +1086,55 @@ the mount is absent, wrong, stale or falls back to the OS disk. No formatting,
 identity regeneration or chain reset. Runtime checks must support Docker already
 active; do not weaken or silently reuse the setup-only inactive-Docker verifier.
 Close with node startup and stop/start failure-path evidence under parent H2.
+
+
+20 December2026 17:37IST A02-H2-S1: boot-mount configuration source2d7f611 published
+and remote verified;105 portable tests passed,10 Linux-only skipped. Managed gate,
+connected plan/install/verification and explicit reboot acceptance pending. No AWS
+build or host configuration operation running. Current manual mount accepted;
+S1/H2 remain IN PROGRESS; runtime guard A02-H2-SG1 OPEN. Portability/burning deferred.
+
+
+20 December2026 A02-H2-S1: exact2d7f611 managed and connected boot configuration passed.
+Independent loaded/active/enabled unit and BOOT_MOUNT_COMPLETE verified. Pre-reboot
+bootID643e95a7-5631-4bce-9ba8-f3a17f7aca37 saved. Controlled reboot and same-storage
+identity/marker/options verification remain pending; S1/H2 IN PROGRESS, SG1 OPEN.
+No reboot or chain activation yet; portability and burning deferred.
+
+
+## A02-H2-R1 - Besu container image provenance
+
+IN PROGRESS, within accepted H2 image/bootstrap scope. Original AWS26.9.0 candidate
+REJECTED: high GHSA-hq9h-5hr4-xp4j affects>=26.4.0,<26.11.2. Owner-fetched official
+release26.11.2 is the next candidate (published/non-prerelease), not yet approved.
+Existing local26.9.0 setup is unchanged. Resolve/review exact linux/amd64 digest,
+complete release/config compatibility and security evidence, then publish the
+approved reference before pull/execution. Do not start Docker/nodes from a floating
+tag. Close with reviewed pin and connected image identity/version evidence, not
+metadata alone. Node initialization and runtime storage identity remain separate
+under H2/SG1. Portability and burning stay deferred. Historical evidence follows.
+
+
+20 December2026 A02-H2-R1: linux/amd64 manifestd684e36c identified and raw digest/
+structure verified; upstream26.9.0 final release confirmed from owner-fetched API.
+Advisory/compatibility/security review and approved runtime pin/version evidence
+pending. No pull/run or Docker activation. R1 IN PROGRESS; not closed on metadata.
+
+
+20 December2026 A02-H2-R1: candidate26.11.2 digestd061e114/config3e14f20d verified;
+image/release commit equality and vendor patch ancestry confirmed. Open-ended high
+range resolved by explicit vendor fixed-version/source proof, preserving raw metadata.
+Unbounded medium vendor protocol advisory retains private-network controls. Image
+defaultsroot: require explicit non-root/restricted runtime. No dependency scan or
+runtime compatibility/version test yet. Inspect Docker configuration, then publish/
+validate guarded runtime setup before activation. R1/H2/SG1 open; S1 closed.
+
+
+## A02-H2-D1 - Guarded Docker engine activation
+IN PROGRESS. Source and local validation prepared;127 tests run,116 passed,11 Linux-only skipped.
+Requires source publication, managed validation, connected read-only plan, explicit fingerprint-confirmed activation and independent engine verification.
+Keep Docker disabled at boot. Do not pull/run images or start Besu through this step.
+Preserve uncertain intent and report real service states. No blind activation retry.
+SG1 has a new active-Docker-capable storage component but initialized-chain startup identity and connected acceptance remain pending.
+R1 candidate26.11.2 is digest-pinned in metadata only; dependency scan and isolated runtime version evidence remain pending.
+No architecture change or business-service activation. Burning/portability deferred.
