@@ -393,3 +393,26 @@ Old masked-Docker setup verifiers remain unchanged. After intentional activation
 The new observer supports active Docker but does not yet validate initialized-chain identity. SG1 remains open.
 runtime-policy.json records the 26.11.2 candidate digest and review limits. This is not node-start approval or a completed dependency scan.
 Actual image pull, isolated non-root version validation, private-network controls and chain acceptance remain pending.
+
+## Dedicated AWS Besu image scan — A02-H2-R1-SCAN1
+
+The dedicated CDK app is `bin/besu-image-scan.ts`; stack name is
+`StableCoinsTestBesuImageScan`. It requires targetAccount, an exact
+sourceRevision, and scanConfirmation=stablecoins-besu-image-scan.
+Publish and validate the source revision before reviewing its CDK diff and deploying.
+
+Deployment creates repository `stablecoins-test/besu-runtime` and manual project
+`stablecoins-test-besu-image-scan`; it does not start a build or change the host.
+The build embeds the exact policy, gate and worker; SourceRevision and
+BuildSpecSha256 outputs identify that deployed implementation.
+
+The worker mirrors the policy-pinned public image, checks its config digest and
+platform, then assesses the ECR Basic scan for the private digest. Public and
+private manifest digests may differ; config identity must match. A matching
+immutable mirror is reused after an interrupted run.
+
+The gate requires a completed digest-bound scan and zero findings at every
+reported severity. Any finding requires review; there is no bypass switch.
+A Basic scan pass describes reported findings only and does not approve chain
+startup or minting. Acceptance and remaining gaps are tracked by
+A02-H2-R1-SCAN1, A02-H2-R1 and A02-H2-SG1.

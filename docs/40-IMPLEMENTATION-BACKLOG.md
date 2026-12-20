@@ -1148,3 +1148,12 @@ No architecture change or business-service activation. Burning/portability defer
 - Remaining runtime and image acceptance stays under A02-H2-D1, A02-H2-R1 and A02-H2-SG1.
 
 - Closure evidence: Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
+
+### A02-H2-R1-SCAN1 — Pinned Besu image scanning
+- Status: IN PROGRESS — implementation and source tests complete; publication, managed validation, deployment and connected scan pending.
+- Parent: A02-H2-R1.
+- Scope: dedicated Besu ECR repository, narrowly scoped mirror/scan job, and digest-bound Basic scan evidence. Existing six application repositories remain unchanged.
+- Acceptance: tested and reviewed infrastructure; deployed scan job; pinned image/config identity verified; completed ECR scan with zero findings at every reported severity, otherwise explicit review remains required.
+- A scan-gate pass alone does not approve chain startup or minting. Remaining runtime acceptance stays under A02-H2-R1 and A02-H2-SG1.
+
+- Source validation: 154 Python tests passed with zero skips in root AWS CloudShell at 2026-12-20 19:39:13 UTC; TypeScript compilation passed; two CDK/build suites passed all 13 tests. Focused coverage includes nine gate tests and twelve worker tests. No scanning resources have been deployed and no ECR dependency scan has run.

@@ -3368,3 +3368,10 @@ Correction not yet published or deployed. Original activation journal must be pr
 References: A02-H2-D1, A02-H2-D1-F1.
 Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
 A02-H2-D1-F1 is closed. Image and chain acceptance remain pending under A02-H2-R1 and A02-H2-SG1. Main branch integration remains pending.
+
+### Besu image scanning implementation tested
+Recorded: 2026-12-20 19:41:21 UTC. Reference: A02-H2-R1-SCAN1.
+Implemented a dedicated retained, encrypted, immutable ECR repository and a manual, source-free CodeBuild mirror/scan job. The job consumes the existing runtime-policy image/config pins, verifies source identity, reuses a matching existing mirror, and never executes Besu containers. Credentials use a temporary private Docker profile and password stdin.
+The job role is restricted to its repository and logs, with regional registry authentication/configuration permissions. The six application repositories and EC2 host role are unchanged.
+Validation: TypeScript compilation passed; two CDK/build suites passed 13 tests. Full root AWS CloudShell Python suite passed 154 tests with zero skips at 2026-12-20 19:39:13 UTC.
+These are source tests. Publication, managed validation, reviewed CDK deployment and actual scanning remain pending. No scan approval, blockchain startup or minting acceptance is claimed.
