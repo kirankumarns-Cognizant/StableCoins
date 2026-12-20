@@ -3356,3 +3356,15 @@ Source includes a read-only active-Docker-capable host/storage observer, observe
 Publication and exact-source AWS validation remain pending. S1 remains closed; D1, SG1 and R1 remain open.
 Operator ran checks manually because the agent's local permission review timed out and its normal sandbox failed with Windows error1920.
 Burning and cross-account portability remain deferred.
+
+### 2026-12-20 17:48:40 UTC — Docker runtime verifier correction tested
+References: A02-H2-D1, A02-H2-D1-F1.
+Docker activation started the engine but stopped verification on RPM directory-mode findings. Independent host observation confirmed server 25.0.18, zero containers and DockerRootDir /var/lib/docker.
+The runtime-only correction accepts the exact observed mode findings only after checking real root-owned directories with modes /run/docker=0755 and /var/lib/docker=0710. Other RPM findings remain rejected; the original installation verifier is unchanged.
+Six focused tests passed. Full AWS CloudShell suite: 133 tests, zero failures and zero skips when executed with sudo. These are source tests, not connected activation acceptance.
+Correction not yet published or deployed. Original activation journal must be preserved; do not repeat activation. Next: publish, validate the exact revision through CodeBuild, then verify and complete the existing activation using the supported recovery path.
+
+### Docker activation connected acceptance — recorded 2026-12-20 18:52:39 UTC
+References: A02-H2-D1, A02-H2-D1-F1.
+Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
+A02-H2-D1-F1 is closed. Image and chain acceptance remain pending under A02-H2-R1 and A02-H2-SG1. Main branch integration remains pending.

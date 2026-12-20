@@ -7,6 +7,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import stat
 from types import SimpleNamespace
 
 BOOT_SHA256 = "c75e12daf3f6ffee098dcd8fabc2b8837dacb99fc9fb929781f353ada5029ecb"
@@ -50,6 +51,31 @@ class HostEvidence:
         self.core.protected(self.core.PROVENANCE)
         return json.loads(self.core.PROVENANCE.read_text())
 
+    def runtime_package_integrity(self, package):
+        if package != "docker":
+            return self.base.package_integrity(package)
+        code, report = self.base.run(["/usr/bin/rpm", "-V", package], (0, 1))
+        if code == 0:
+            if report:
+                raise self.core.Refusal("RPM_VERIFICATION_INCONSISTENT: docker " + report)
+            return {"status": "PASSED"}
+        findings = [tuple(line.split()) for line in report.splitlines()]
+        allowed = {
+            (".M.......", "g", "/run/docker"),
+            (".M.......", "/var/lib/docker"),
+        }
+        if not findings or len(findings) != len(set(findings)) or not set(findings).issubset(allowed):
+            raise self.core.Refusal("RPM_INTEGRITY_FAILED: docker\n" + report)
+        evidence = {}
+        for name, mode in {"/run/docker": 0o755, "/var/lib/docker": 0o710}.items():
+            actual = Path(name).lstat()
+            if not (stat.S_ISDIR(actual.st_mode) and actual.st_uid == 0
+                    and actual.st_gid == 0 and stat.S_IMODE(actual.st_mode) == mode):
+                raise self.core.Refusal("RUNTIME_DOCKER_DIRECTORY_MISMATCH: " + name)
+            evidence[name] = {"mode": oct(mode), "uid": actual.st_uid, "gid": actual.st_gid}
+        return {"status": "VERIFIED_RUNTIME_DIRECTORIES", "rpmFinding": report,
+                "directoryEvidence": evidence}
+
     def installed_tools(self):
         base, core = self.base, self.core
         base.no_package_transaction()
@@ -57,7 +83,7 @@ class HostEvidence:
         require(release == core.POLICY["systemRelease"], "RUNTIME_SYSTEM_RELEASE_MISMATCH")
         require(base.inventory() == core.POLICY["packages"], "RUNTIME_INSTALLED_VERSION_MISMATCH")
         for package in core.POLICY["packages"]:
-            base.package_integrity(package)
+            self.runtime_package_integrity(package)
         for executable, expected in core.EXECUTABLES.items():
             _, owner = base.run(["/usr/bin/rpm", "-qf", "--qf", "%{NAME}", executable])
             require(owner == expected["package"], "RUNTIME_EXECUTABLE_OWNER_MISMATCH")
