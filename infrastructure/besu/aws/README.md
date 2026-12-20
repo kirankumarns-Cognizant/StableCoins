@@ -287,3 +287,50 @@ restart/persistence acceptance remain distinct gates under A02-H2-S1.
 Sources: [xfsprogs mkfs.xfs manual](https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html)
 (UUID, label and overwrite options); [util-linux blkid manual source](https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/master/misc-utils/blkid.8.adoc)
 (low-level probing and machine-readable metadata).
+
+
+## Explicit guarded mount and volume identity marker (A02-H2-S1)
+
+`chain-storage-mount.py` is the next bounded stage after connected filesystem
+creation and independent disk verification. It pins the unchanged initialization
+helper, which pins the accepted preflight/toolchain chain. All FOUR source files
+must be downloaded at one published revision and hash-verified before execution.
+Publish and exact-source managed-validate first. The accepted FORMAT_COMPLETE
+journal, preflight fingerprint and actual filesystem UUID are mandatory; current
+inputs deliberately remain bound to this accepted account/host/volume (portability
+is deferred under A02-REDEPLOY-1).
+
+Modes are plan (read-only pre-mount inspection), mount (explicit one-time action),
+verify (read-only current mount/marker verification), and complete (observation-only
+mount recovery with marker/journal completion). The helper uses the shared host
+operation lock. It validates protected setup state and host/toolchain identity,
+EBS serial/topology/size/root exclusion, authoritative blkid identity and a kernel
+findmnt inventory with explicitly selected columns. Other mount locations,
+occupied targets/submounts, duplicate UUIDs, aliases and unsafe paths stop.
+
+Before mount it durably saves a separate MOUNT_INTENT under
+/var/lib/stablecoins/chain-storage/mount/operation.json. It prepares root-only
+/srv/stablecoins and an empty protected /srv/stablecoins/besu mountpoint, repeats
+identity checks, and invokes one explicit XFS mount with nodev,nosuid,noexec.
+Post-mount kernel device major/minor, target, filesystem and effective flags must
+match. The volume is accessed only through the private parent directory. A
+root-only .stablecoins-storage/operation.json identity marker is created on the
+verified filesystem only if it contains no existing data and no marker. Existing
+markers must match; missing/partial/foreign identity is never reset or adopted.
+The initialization journal is unchanged. Completion is saved separately.
+
+Existing mount intent always refuses another mount invocation. After an unknown
+outcome, preserve both journals and report it; complete only observes an already
+correct mount, safely completes its identity marker and records completion. It
+never mounts again, formats, unmounts or changes flags. Verify is read-only.
+No command here changes fstab, installs a boot unit, starts Docker/Besu or enables
+minting. Automatic remount and restart/persistence acceptance remain pending in
+A02-H2-S1; reopening SSM alone does not undo a successful mount. Do not use the
+old fresh-volume preflight or initialization observer as a mounted-volume check;
+the mount verifier retains their checks while accounting for the accepted mount.
+
+Tests use the actual non-secret FORMAT_COMPLETE fixture plus fake devices/mount
+commands; Linux-only tests exercise temporary-file marker durability and identity
+refusal, not a real mount. A managed code gate is not connected mount acceptance.
+Sources: [util-linux findmnt manual](https://man7.org/linux/man-pages/man8/findmnt.8.html)
+and [mount manual](https://man7.org/linux/man-pages/man8/mount.8.html).

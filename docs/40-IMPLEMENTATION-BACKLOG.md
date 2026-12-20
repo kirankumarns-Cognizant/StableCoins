@@ -1011,3 +1011,41 @@ source prepared with durable UUID intent, no-force single mkfs, replay refusal,
 identity/probe/formatter checks and observation-only completion.73 portable tests
 passed;6 Linux-only checks skipped. Publication and managed validation pending;
 no connected format/mount or persistence acceptance. S1/parent H2 remain open.
+
+
+19 December2026 02:16IST A02-H2-S1: guarded filesystem-only creation revision677118d
+published and remote verified.73 portable tests passed;6 Linux-only skipped.
+Managed validation, explicit host format review/creation and independent verify
+remain pending. Mount and restart acceptance remain unimplemented/unexecuted.
+No build or host operation running. Parent H2/S1 remain IN PROGRESS.
+
+
+20 December2026 A02-H2-S1: exact677118d managed validation passed; owner-approved
+connected initialization returned FORMAT_COMPLETE/XFS UUID99be4cee-b185-4471-a76c-fc5533b5c97d.
+Creation accepted only; independent verification, guarded mount/ownership/identity
+markers and restart/persistence acceptance remain pending. Parent H2/S1 IN PROGRESS.
+
+## A02-REDEPLOY-1 - Repeatable deployment in another AWS account
+
+DEFERRED by owner20 December2026 to continue the working prototype. Preserve the
+current versioned scripts and deployment guidance; do not expand portability now.
+Current Besu helpers bind exact accepted account/region/AMI/instance/root/data IDs
+and preflight fingerprint. Closure requires reviewed environment inputs without
+weakening identity guards, a complete ordered runbook including bootstrap/IAM,
+images/stacks/storage/chain/secrets/configuration/browser access and acceptance,
+and demonstrated deployment/recovery in a separate authorized account. A source
+archive is a reference copy, not evidence of redeployment or a live-state backup.
+
+
+20 December2026 A02-H2-S1: independent low-level blkid verification passed
+for exact expected UUID99be4cee-b185-4471-a76c-fc5533b5c97d, labelsc-besu-data,
+TYPExfs, USAGEfilesystem, block4096. Filesystem creation/independent probe accepted;
+mount/identity markers and persistence/restart acceptance remain pending. Read the
+saved initialization journal before guarded mount implementation. S1/H2 remain open.
+
+
+20 December2026 A02-H2-S1: saved FORMAT_COMPLETE record matches accepted UUID,
+context/fingerprint and timestamps. Guarded mount/marker source prepared,92 portable
+tests passed,8 Linux-only skipped. Publication/managed validation and connected
+mount/marker/verification pending. Automatic remount/restart acceptance remains
+pending under existing S1 criteria. S1/H2 IN PROGRESS; portability/burning deferred.

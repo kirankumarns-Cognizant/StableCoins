@@ -3000,3 +3000,100 @@ real formatting or host mutation occurs in tests. Python3.9/source pin checks ar
 included. Publication/managed validation/explicit host creation remain pending.
 Owner remains in SSM sh-5.2 with no host operation or build running. Connected
 read-only preflight is accepted only; storage/mount/persistence gates remain open.
+
+
+### 19 December 2026, 02:16 IST - filesystem creation source published
+
+Published six-file commit677118db85f056f7b7b9e16155e28ebcf85df816; remote/tree/commit
+verified without force. Parentb72259fcc1f89a3d09f77be9f14bb7e2c036412a. Both root
+and exact isolated-publication suites ran79 tests:73 passed,6 Linux-only skipped.
+Python3.9 grammar and manifest/blob SHA256s checked; accepted preflight/toolchain
+companions unchanged. Initialization source SHA256
+87cff7ef28c281a2b79b86103f51c081bae4312c7ed40f3c075a8e4aea05b822.
+Read-only preflight remainsb3c788df8a0f8b95b74f2cc52cc8e677e96d138ecebcf20063e08f3f95f3155f;
+toolchain remains20dfbdbd7f64823396d3da78ae774c7ff24b9bf8dc510860f8fe3051526961dc.
+
+No AWS validation build started for677118d; no format/mount or host setup process
+running. Owner remains at SSM sh-5.2. Next ONE action: exit to ordinary CloudShell
+and share prompt. Then separately exact source pull, identity if needed, start/reuse
+managed validate saved ~/.stablecoins-build-677118d-validate and check same build.
+After managed success, present concrete filesystem-write scope/command for review
+before running the new initialization. Do not use the old preflight as a format
+command. Initialization needs THREE hash-verified companions. Explicit initialize
+confirmation remainsf03cc186ac49fe28cb4253f7062753e0541a7a91835dce82803c948e10151da3.
+It creates XFS once with labelsc-besu-data and a random saved UUID, not a mount.
+Unknown outcome requires preserved state plus separate verify/complete observation,
+never deletion/reformat. A02-H2-S1/H2 remain open; tool T1 accepted. No chain,
+TLS/RPC, issuer or mint activation. Burning remains deferred.
+
+
+### 20 December 2026 - owner-approved filesystem creation completed
+
+Owner confirmed managed buildb9879e33-6dd3-4b0f-834d-a262211dcc39 SUCCEEDED/COMPLETED
+at exact677118db85f056f7b7b9e16155e28ebcf85df816. Owner explicitly approved formatting
+with "go for it" after an explanation of the separate data/root disks and impact.
+Owner supplied CHAIN_FILESYSTEM_INITIALIZED, journalStatus FORMAT_COMPLETE,
+fingerprint f03cc186ac49fe28cb4253f7062753e0541a7a91835dce82803c948e10151da3,
+filesystemUUID99be4cee-b185-4471-a76c-fc5533b5c97d, filesystemxfs,
+dataVolumeIdvol-008eb90fe37e59666, device/dev/nvme1n1 root-owned block259:4.
+formatExecutedtrue; mountedfalse; dockerStartedfalse; mintEnabledfalse. Operator
+returned to sh-5.2; command finished. No host operation/build currently running in
+this workflow. This accepts filesystem creation only, not mount/persistence/node
+or issuer acceptance. Next single primary action is an independent read-only blkid
+probe, expected UUID99be4cee-b185-4471-a76c-fc5533b5c97d, TYPExfs, LABELsc-besu-data.
+Never repeat initialize or delete /var/lib/stablecoins/chain-storage.
+
+Owner requested that repeat installation/deployment instructions remain available,
+then explicitly deferred cross-account portability work to continue the prototype.
+Current scripts are versioned but bind account/region/host/root/data IDs and an
+accepted fingerprint; they are not yet a validated account-independent installer.
+Track deferred work as A02-REDEPLOY-1. Optional ordinary-CloudShell git archive of
+exact677118d preserves the committed application/infrastructure/docs without
+changing the checkout; it excludes ignored private records and uncommitted notes,
+and is not a live DB/chain/secrets backup. Current source remains677118d. Mount,
+Besu/TLS/RPC/issuer/mint/restart acceptance remain pending; burning deferred.
+
+Owner progress preference: report coding/testing/publication milestones separately,
+use percentages only for measurable scope, explicitly state whether AWS work is
+running and who must act next. Give one primary operator action per reply; owner
+explicitly requested an optional archival command to run in parallel in ordinary
+CloudShell. Repository access through Windows sandbox failed1920; a scoped local
+command outside that runner succeeded. No Windows repair is needed from owner.
+
+
+### 20 December 2026 - independent on-disk filesystem verification passed
+
+Owner reopened SSM on acceptedi-0edc4eea9a8efa5ee and supplied direct low-level
+blkid export for /dev/nvme1n1: LABELsc-besu-data, UUID99be4cee-b185-4471-a76c-fc5533b5c97d,
+BLOCK_SIZE4096, TYPExfs, USAGEfilesystem. Matches successful initialization UUID
+and expected label/type. Read-only verification finished, operator at sh-5.2.
+No mount/daemon/issuer activity or AWS build running in this workflow. Filesystem
+creation plus independent disk verification accepted; A02-H2-S1/H2 remain open
+for guarded mounting/ownership/identity and persistence/restart acceptance.
+Next single read-only action: show /var/lib/stablecoins/chain-storage/operation.json
+for the actual saved FORMAT_COMPLETE context/UUID fixture before mount implementation.
+Do not initialize again. Cross-account portability A02-REDEPLOY-1 and burning deferred.
+
+
+### 20 December 2026 - saved FORMAT_COMPLETE identity verified; mount source prepared
+
+Owner supplied exact saved initialization record: intent2026-12-20T03:27:59.280581Z,
+completion2026-12-20T03:28:00.537232Z (08:57:59/08:58:00IST), completionMethod
+INITIALIZE_AND_OBSERVE, FORMAT_COMPLETE, expected context/fingerprint and actual
+XFS UUID99be4cee-b185-4471-a76c-fc5533b5c97d. Captured non-secret record as mount test
+fixture. Initialization plus independent probe and saved-record identity accepted.
+
+Prepared separate guarded mount helper, retaining unchanged pinned initializer,
+preflight and toolchain sources. Separate durable mount intent, root-only parent,
+serial/UUID/kernel mount/topology/options checks, protected on-volume identity,
+unknown-outcome refusal and explicit observation-only completion. No reformat,
+unmount, fstab/boot-unit modification or Docker/Besu/issuer/mint startup. Parent
+S1/H2 remain open for connected mount and persistence/restart acceptance.
+
+Local suite100 tests:92 passed,8 Linux-only skipped on Windows. Initial run found
+13 negative path-policy assertions not being exercised due to Windows path
+separator normalization in the new helper; changed metadata lookup to POSIX-form
+paths and reran successfully. No real filesystem mount/format occurred in tests.
+Publication and managed code validation pending; no AWS build or host process
+running. Operator remains at sh-5.2. Report coding/testing/publication separately,
+then one operator action at a time. Cross-account portability and burning deferred.

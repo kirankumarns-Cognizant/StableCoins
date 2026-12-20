@@ -1970,3 +1970,46 @@ acceptance remains in the activity history and A02-H2-S1, not this learning note
 Sources: [xfsprogs mkfs.xfs manual](https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html);
 [util-linux blkid manual source](https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/master/misc-utils/blkid.8.adoc);
 project ADR-020 and infrastructure/besu/aws/README.md.
+
+
+## What are an AWS volume, formatting and mounting?
+
+Learned:20 December2026 (IST). An EBS volume is an AWS disk attached to an EC2
+server. A separate data volume can hold blockchain files independently of the
+operating-system disk. Encryption and retention do not replace backup/recovery.
+
+Formatting writes a filesystem, such as XFS, so files can be organized on the
+disk. Formatting an existing filesystem can destroy access to its data. Mounting
+is a separate step that makes the filesystem accessible through a Linux folder;
+after a restart, mounting must be arranged and verified again. Neither operation
+starts a blockchain, issues tokens or proves application recovery.
+
+Project example: the private Besu design has a30-GiB OS disk and a100-GiB separate
+chain-data disk. Its guarded format targets the accepted data-volume identity;
+it does not format the OS disk. Operational evidence stays in activity history.
+
+Versioned deployment source and an account-independent installer are different.
+Reusing code in another account still requires correct resource inputs, access,
+configuration and connected acceptance. A source archive does not contain live
+Aurora data, blockchain state or ignored secret/runtime records.
+
+Source: [AWS: make an EBS volume available for use](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-using-volumes.html);
+project ADR-020 and infrastructure/besu/aws/README.md.
+
+
+### Does opening a new CloudShell session require formatting again?
+
+Follow-up learned:20 December2026. No. Ordinary CloudShell is an AWS administration
+terminal. SSM opens a remote shell on a selected EC2 host. The shell connection
+and that host's persistent EBS storage have separate lifetimes: ending the shell
+does not undo filesystem creation. Host disk commands belong in the selected
+host's SSM session, not on CloudShell's own disks.
+
+Formatting is a one-time explicit storage setup operation. Reopening a terminal
+is not a reason to initialize storage again. Read-only filesystem inspection may
+be requested for verification; it is not a per-CloudShell requirement. Mounting
+and persistence across a host reboot are separate configuration/acceptance steps.
+Project runtime identities and completion evidence stay in the activity history.
+
+Source: [AWS EBS filesystem preparation](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-using-volumes.html);
+project infrastructure/besu/aws/README.md and ADR-020.
