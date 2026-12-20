@@ -3097,3 +3097,91 @@ paths and reran successfully. No real filesystem mount/format occurred in tests.
 Publication and managed code validation pending; no AWS build or host process
 running. Operator remains at sh-5.2. Report coding/testing/publication separately,
 then one operator action at a time. Cross-account portability and burning deferred.
+
+
+### 20 December 2026, 10:07 IST - guarded mount source published
+
+Published six-file commit7f3a066f6ba4902a820d99c3a9e262240fed4914; parent677118db85f056f7b7b9e16155e28ebcf85df816.
+Exact tree/commit/remote main verified, non-force Git Data API publication. Root and
+isolated exact-source suites each ran100 tests:92 passed,8 Linux-only skipped on
+Windows. Manifest blob hashes/Python3.9 grammar passed. All three accepted helper
+companions unchanged. Mount source SHA25679bf2acd39ccbf3465fe82c6e12505dd833eaca940268542ca5e37a5925a55cf.
+
+No AWS build requested or host mount operation running. Disk remains initialized
+XFS UUID99be4cee-b185-4471-a76c-fc5533b5c97d and not mounted by this workflow. Owner
+remains at SSM sh-5.2. Next ONE action: exit to ordinary CloudShell and report prompt.
+Then separately exact source pull, identity if needed, managed validate start/reuse
+saved ~/.stablecoins-build-7f3a066-validate, then status of same build. After managed
+success reopen SSM and first run exact-source hash-verified mode plan; review its
+live output before a separate explicit mount. FOUR companions are required.
+Prepared operator command files are ignored .local/validation/aws-besu-storage-mount-
+{plan,mount,verify,complete}-command.txt. Do not run mount/complete before needed;
+never rerun initialize. Save real mount output, independently verify kernel mount
+and private volume marker, then tackle existing S1 automatic-remount/restart gates.
+No fstab or boot unit, Docker/Besu/TLS/RPC/issuer/mint activated in this increment.
+Portability A02-REDEPLOY-1 and burning remain deferred; S1/H2 stay IN PROGRESS.
+
+
+### 20 December 2026 - exact guarded mount revision passed AWS validation
+
+Owner supplied stablecoins-test-backend-build:8040c223-c5c7-4193-9e6d-126b74ef1da7
+SUCCEEDED/COMPLETED with resolved source7f3a066f6ba4902a820d99c3a9e262240fed4914.
+Managed code-validation gate accepted; raw per-test counts not supplied. Build
+finished. No mount or chain startup executed in this workflow. Owner remains in
+ordinary CloudShell at infrastructure $. Next ONE action: open SSM to accepted
+i-0edc4eea9a8efa5ee, share sh-5.2 prompt, then separately run the four-source
+hash-verified read-only plan from ignored aws-besu-storage-mount-plan-command.txt.
+Review the live plan before a separate mount invocation. Do not rerun initialize.
+S1/H2 remain open for connected mount/marker and persistence/restart acceptance;
+portability and burning deferred. No host setup operation currently running.
+
+
+### 20 December 2026 - connected mount plan and explicit mount passed
+
+Owner ran exact7f3a066 four-source hash-verified plan: CHAIN_MOUNT_PLAN, expected
+UUID99be4cee-b185-4471-a76c-fc5533b5c97d, data volumevol-008eb90fe37e59666, target
+/srv/stablecoins/besu, optionsnodev,nosuid,noexec. mountExecutedfalse/formatExecutedfalse.
+Then owner ran separately provided mount mode and supplied CHAIN_STORAGE_MOUNTED,
+mountExecutedtrue, formatExecutedfalse, same exact UUID/volume/target/options;
+automaticRemountConfiguredfalse, dockerStartedfalse, mintEnabledfalse. Returned
+sh-5.2 prompt confirms command ended. No AWS build or host setup process running
+in this workflow. Successful code path observes kernel identity, writes protected
+on-volume marker and saves separate MOUNT_COMPLETE state before emitting success.
+
+Next one action is independent read-only kernel mount plus protected marker read:
+findmnt exact mountpoint with TARGET,SOURCE,FSTYPE,OPTIONS,UUID, then cat
+/srv/stablecoins/besu/.stablecoins-storage/operation.json. Do not rerun mount or
+initialize. Connected manual mount is accepted, independent evidence still pending.
+A02-H2-S1/H2 remain open for automatic remount and restart/persistence acceptance;
+no Besu/TLS/RPC/issuer/mint functionality activated. Portability and burning deferred.
+
+
+### 20 December 2026 - independent mount and stable EBS links verified
+
+Owner supplied independent kernel mount plus private volume marker: target
+/srv/stablecoins/besu, source/dev/nvme1n1, XFS UUID99be4cee-b185-4471-a76c-fc5533b5c97d,
+effective rw,nosuid,nodev,noexec (plus normal XFS flags), exact expected marker
+context/fingerprint/label. Stable by-id canonical link
+/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_vol008eb90fe37e59666 and its namespace
+aliases plus by-uuid link all resolve to ../../nvme1n1, root-owned. systemctl show
+srv-stablecoins-besu.mount reports LoadState=loaded, ActiveState=active,
+FragmentPath empty, UnitFileState empty. Current manual mount is accepted;
+automatic boot mount is not configured. No host command/build running.
+
+Prepared separate chain-storage-boot.py pinned to the unchanged mount helper.
+Read-only plan and explicit install/verify/complete modes. It verifies accepted
+mounted storage/marker, exact stable EBS link, absence of conflicting fstab/unit/
+drop-in configuration and protected unit paths. Durable boot intent precedes
+exclusive atomic unit-file publication. It validates the unit, reloads definitions
+and enables only the storage mount, without --now, mount, format or reboot.
+Exact unit bytes, local-fs.target wants link and active/loaded/enabled properties
+must match. Boot ID is saved; later verify distinguishes configured storage from
+an actually observed host reboot. Unknown outcomes are preserved; completion
+only observes an already correct configuration and does not repeat enablement.
+
+Local suite115 tests:105 passed,10 Linux-only skipped on Windows. No real mount,
+unit installation, enablement or reboot occurred in tests. Publication, exact-source
+managed validation, connected plan/install/verify and explicit reboot acceptance
+remain pending. Setup-time verifier still requires inactive/masked Docker; do not
+reuse it unchanged as a future running-chain guard. A02-H2-SG1 tracks that existing
+required node-start identity boundary. S1/H2 remain open; portability/burning deferred.

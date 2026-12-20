@@ -1049,3 +1049,39 @@ context/fingerprint and timestamps. Guarded mount/marker source prepared,92 port
 tests passed,8 Linux-only skipped. Publication/managed validation and connected
 mount/marker/verification pending. Automatic remount/restart acceptance remains
 pending under existing S1 criteria. S1/H2 IN PROGRESS; portability/burning deferred.
+
+
+20 December2026 10:07IST A02-H2-S1: guarded mount/marker source7f3a066 published and
+remote verified.92 portable tests passed,8 Linux-only skipped. Exact-source managed
+validation, connected plan/mount/marker acceptance and independent verification
+pending. Existing automatic-remount/restart closure criteria remain pending. No
+AWS build or host process running; S1/H2 IN PROGRESS. Portability/burning deferred.
+
+
+20 December2026 A02-H2-S1: managed build8040c223-c5c7-4193-9e6d-126b74ef1da7
+SUCCEEDED/COMPLETED at exact7f3a066. Code gate accepted. Connected mount plan,
+mount/marker verification and persistence/restart acceptance remain pending.
+Next one action opens SSM, then separate read-only plan. S1/H2 remain IN PROGRESS.
+
+
+20 December2026 A02-H2-S1: connected7f3a066 plan and explicit mount passed for exact
+accepted UUID/volume/target/options. No format repeated; no boot configuration or
+Docker/Besu/issuer startup. Independent kernel/marker evidence next, then existing
+automatic remount/restart closure criteria. S1/H2 remain IN PROGRESS.
+
+
+20 December2026 A02-H2-S1: independent kernel mount/marker, stable EBS by-id/UUID
+links and active mount without a persistent unit verified. Storage-only boot-unit
+helper prepared;105 portable tests passed,10 Linux-only skipped. Publication,
+managed validation, connected boot configuration and explicit reboot persistence
+acceptance pending. S1/H2 remain IN PROGRESS; portability/burning deferred.
+
+## A02-H2-SG1 - Runtime storage identity before Besu startup
+
+OPEN, within accepted A02-H2 node bootstrap/restart scope. Before every Besu start,
+verify expected EBS volume, real mount, filesystem UUID/options and protected
+on-volume identity plus the initialized chain identity. Fail before writing when
+the mount is absent, wrong, stale or falls back to the OS disk. No formatting,
+identity regeneration or chain reset. Runtime checks must support Docker already
+active; do not weaken or silently reuse the setup-only inactive-Docker verifier.
+Close with node startup and stop/start failure-path evidence under parent H2.

@@ -2013,3 +2013,22 @@ Project runtime identities and completion evidence stay in the activity history.
 
 Source: [AWS EBS filesystem preparation](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-using-volumes.html);
 project infrastructure/besu/aws/README.md and ADR-020.
+
+
+### Why can a mount be active without being configured for the next boot?
+
+Learned:20 December2026. systemd monitors mounts made manually and can report an
+active mount even without a persistent unit file. Activity describes what is
+mounted now. Persistent configuration describes what the host should mount on a
+later boot. Enabling a mount unit arranges boot-time activation; it does not by
+itself prove that a reboot restored the right storage.
+
+A useful acceptance check records the current boot identity, then verifies after
+a deliberate reboot that the boot changed while the volume, filesystem identity,
+mount options and private data marker still match. Storage recovery alone does
+not prove blockchain/database recovery. Mounting storage also does not authorize
+starting the blockchain or minting tokens.
+
+Sources: [systemd.mount](https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html)
+(runtime mount monitoring); project storage acceptance design in ADR-020 and
+infrastructure/besu/aws/README.md.

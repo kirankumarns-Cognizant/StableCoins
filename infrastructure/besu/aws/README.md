@@ -334,3 +334,46 @@ commands; Linux-only tests exercise temporary-file marker durability and identit
 refusal, not a real mount. A managed code gate is not connected mount acceptance.
 Sources: [util-linux findmnt manual](https://man7.org/linux/man-pages/man8/findmnt.8.html)
 and [mount manual](https://man7.org/linux/man-pages/man8/mount.8.html).
+
+
+## Storage-only boot mount (A02-H2-S1)
+
+`chain-storage-boot.py` is additive to the unchanged accepted mount/initialization/
+preflight/toolchain chain. FIVE source files need exact revision/SHA256 validation
+before use. After publication and managed validation, use plan before explicit
+install. Each operation requires accepted instance/volume/confirmation arguments.
+Current fixed resource bindings remain deliberate; portability is A02-REDEPLOY-1.
+
+Plan is read-only. It re-verifies the mounted filesystem, COMPLETE mount journal,
+private on-volume marker, actual EBS by-id link and block identity. It rejects
+conflicting fstab entries (including escaped storage targets), existing unit files,
+fragments/drop-ins, unknown state, untrusted paths or a non-active current mount.
+Install saves a durable private boot intent with the current Linux boot ID before
+creating /etc/systemd/system/srv-stablecoins-besu.mount. Atomic no-overwrite file
+publication preserves pending/uncertain state. Exact root-owned 0644 unit bytes
+bind What to the observed canonical EBS volume-ID link, Type=xfs and the existing
+nodev,nosuid,noexec target/options. WantedBy=local-fs.target, bounded timeouts and
+DirectoryMode=0700 prepare storage only. No fstab entry or application service is
+changed. systemd-analyze verify runs before daemon-reload and enabling this unit.
+Enablement is without --now: there is no explicit mount, unmount, format, service
+start or reboot. Kernel/storage identity, exact unit bytes, no drop-ins and the
+correct local-fs.target wants symlink must all verify before boot setup completes.
+
+Verify observes existing configuration and storage without modifying it. Complete
+can finish a saved intent only if all file/enablement/storage checks already pass;
+it never creates a unit or retries reload/enable. Preserve every pending record or
+partial unit write and report errors. Never replace custom configuration, erase
+state, reinitialize or guess at a repair. Replaying install refuses existing intent.
+
+A configured mount is not proof of reboot persistence. Verification returns
+rebootObserved=false until it sees a changed host boot ID with the same accepted
+mounted storage/UUID/marker and enabled exact unit. Reboot is a separate explicit
+operator activity, not part of this helper. Preserve SSM recovery access and
+confirm no active workloads before any reboot. Docker remains masked/inactive,
+Besu/issuer/mint disabled. Acceptance is storage-only; it does not prove coordinated
+chain/database recovery. Subsequent Besu start must independently validate storage
+and chain identity under A02-H2-SG1, including when Docker is already active; this
+setup-time verifier intentionally continues to require inactive/masked Docker.
+
+Sources: [systemd.mount](https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html)
+and [systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
