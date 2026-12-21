@@ -1104,40 +1104,18 @@ No reboot or chain activation yet; portability and burning deferred.
 
 ## A02-H2-R1 - Besu container image provenance
 
-IN PROGRESS, within accepted H2 image/bootstrap scope. Original AWS26.9.0 candidate
-REJECTED: high GHSA-hq9h-5hr4-xp4j affects>=26.4.0,<26.11.2. Owner-fetched official
-release26.11.2 is the next candidate (published/non-prerelease), not yet approved.
-Existing local26.9.0 setup is unchanged. Resolve/review exact linux/amd64 digest,
-complete release/config compatibility and security evidence, then publish the
-approved reference before pull/execution. Do not start Docker/nodes from a floating
-tag. Close with reviewed pin and connected image identity/version evidence, not
-metadata alone. Node initialization and runtime storage identity remain separate
-under H2/SG1. Portability and burning stay deferred. Historical evidence follows.
-
-
-20 December2026 A02-H2-R1: linux/amd64 manifestd684e36c identified and raw digest/
-structure verified; upstream26.9.0 final release confirmed from owner-fetched API.
-Advisory/compatibility/security review and approved runtime pin/version evidence
-pending. No pull/run or Docker activation. R1 IN PROGRESS; not closed on metadata.
-
-
-20 December2026 A02-H2-R1: candidate26.11.2 digestd061e114/config3e14f20d verified;
-image/release commit equality and vendor patch ancestry confirmed. Open-ended high
-range resolved by explicit vendor fixed-version/source proof, preserving raw metadata.
-Unbounded medium vendor protocol advisory retains private-network controls. Image
-defaultsroot: require explicit non-root/restricted runtime. No dependency scan or
-runtime compatibility/version test yet. Inspect Docker configuration, then publish/
-validate guarded runtime setup before activation. R1/H2/SG1 open; S1 closed.
-
+CLOSED — bounded image-provenance/readiness scope accepted for Besu Version 2.
+The selected private ECR digest is recorded in infrastructure/besu/aws/besu-v2-image-acceptance.json.
+Application preservation, ECR Basic zero-findings and isolated launcher/native/storage acceptance passed.
+Version 1 remains retained with its three medium findings; it is not approved for runtime use.
+Chain bootstrap, storage startup guards, private RPC/TLS and issuer acceptance remain separate.
 
 ## A02-H2-D1 - Guarded Docker engine activation
-IN PROGRESS. Source and local validation prepared;127 tests run,116 passed,11 Linux-only skipped.
-Requires source publication, managed validation, connected read-only plan, explicit fingerprint-confirmed activation and independent engine verification.
-Keep Docker disabled at boot. Do not pull/run images or start Besu through this step.
-Preserve uncertain intent and report real service states. No blind activation retry.
-SG1 has a new active-Docker-capable storage component but initialized-chain startup identity and connected acceptance remain pending.
-R1 candidate26.11.2 is digest-pinned in metadata only; dependency scan and isolated runtime version evidence remain pending.
-No architecture change or business-service activation. Burning/portability deferred.
+
+CLOSED — guarded Docker activation and connected engine verification accepted.
+DOCKER_ENGINE_VERIFIED retained fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025.
+Docker uses its private Unix socket; boot autostart remains disabled.
+This closure does not authorize chain startup. Retain the original activation journal.
 
 ### A02-H2-D1-F1 — Docker runtime directory verification
 - Status: CLOSED — AWS validation and connected engine verification passed; recorded 2026-12-20 18:52:39 UTC.
@@ -1150,7 +1128,7 @@ No architecture change or business-service activation. Burning/portability defer
 - Closure evidence: Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
 
 ### A02-H2-R1-SCAN1 — Pinned Besu image scanning
-- Status: IN PROGRESS — infrastructure deployed; ECR scan complete; image blocked by 82 findings. Readiness handling tracked by A02-H2-R1-SCAN2.
+- Status: CLOSED — dedicated repository/manual scanning capability accepted; selected Version 2 passed the ECR Basic zero-findings gate. Version 1 remains retained and blocked.
 - Parent: A02-H2-R1.
 - Scope: dedicated Besu ECR repository, narrowly scoped mirror/scan job, and digest-bound Basic scan evidence. Existing six application repositories remain unchanged.
 - Acceptance: tested and reviewed infrastructure; deployed scan job; pinned image/config identity verified; completed ECR scan with zero findings at every reported severity, otherwise explicit review remains required.
@@ -1159,36 +1137,36 @@ No architecture change or business-service activation. Burning/portability defer
 - Source validation: 154 Python tests passed with zero skips in root AWS CloudShell at 2026-12-20 19:39:13 UTC; TypeScript compilation passed; two CDK/build suites passed all 13 tests. Focused coverage includes nine gate tests and twelve worker tests. No scanning resources have been deployed and no ECR dependency scan has run.
 
 ### A02-H2-R1-SCAN2 — Scan-record readiness handling
-- Status: IN PROGRESS — bounded readiness helper and worker/CDK integration source-tested; publication, managed validation, deployment and connected acceptance pending.
+- Status: CLOSED — bounded readiness handling source-tested, deployed and exercised by build 114ea1ee-89a0-41c8-9e9c-2c521a12048d; completed findings reached the gate without the original ScanNotFound waiter failure.
 - Observed: the initial waiter stopped on ScanNotFoundException; the same image scan subsequently completed.
 - Closure: bounded readiness polling with a deadline; preserve fail-closed handling of permission and terminal scan errors; tests and connected validation; no duplicate push or scan request during readiness recovery.
 
 ### A02-H2-R1-IMG1 — OS-patched Besu candidate
-- Status: IN PROGRESS — source validation complete; publication, managed validation, deployment and candidate build/scan/compatibility acceptance pending.
+- Status: SUPERSEDED — Ubuntu-patched Version 1 is retained with three medium findings. The owner-selected Corretto-based Version 2 was accepted under A02-H2-R1-IMG1-F6; its Java runtime intentionally differs.
 - Parent: A02-H2-R1. Preserve the reviewed 26.11.2 application/JRE file contents while updating OS packages from a fixed, signature-checked Ubuntu snapshot.
 - Closure: tested build integration; published and managed-validated source; reviewed deployment; recorded candidate config/digest and package inventory; unchanged application/JRE file manifest; completed scan satisfying the existing zero-findings gate; isolated compatibility evidence. Chain startup remains separately gated.
 
 ### A02-H2-R1-IMG1-F1 — Embedded BuildSpec size
-- Status: IN PROGRESS — compressed embedding and size guard written; tests pending.
+- Status: CLOSED — compressed embedding and size guard tested, managed-validated and deployed; subsequent accepted deployment used a 21,876-byte BuildSpec.
 - Parent: A02-H2-R1-IMG1.
 - Cause: CodeBuild rejected the inline BuildSpec above its 25,600-character limit; CloudFormation completed rollback.
 - Closure: exact embedded-source recovery and hash verification tested; managed validation passed; reviewed deployment accepted by CodeBuild. Image scan acceptance remains under the parent item.
 
 ### A02-H2-R1-IMG1-F2 — Diagnose patched-image build failure
-- Status: IN PROGRESS — failed Docker build returned exit 100; underlying package error was truncated.
+- Status: CLOSED — diagnostic logging exposed the underlying build failures; Version 1 subsequently built, published and completed its scan without bypassing the gate.
 - Parent: A02-H2-R1-IMG1.
 - Failed build: 5cf9f656-58ea-436d-856b-e5d9a0ba0a87.
 - Closure: retain Docker build failure output, identify and correct the observed cause, and complete the candidate build and scan without weakening package verification.
 
 ### A02-H2-R1-IMG1-F3 — Bootstrap image HTTPS trust
-- Status: IN PROGRESS — source written; tests pending.
+- Status: CLOSED — CA bootstrap and portability corrections validated; connected Version 1 build successfully fetched HTTPS snapshot indexes.
 - Parent: A02-H2-R1-IMG1.
 - Observed cause: build 1b58630e-5b1f-47b3-b2d8-798a22a42990 reported no system certificates and failed HTTPS verification for the Ubuntu snapshot.
 - Correction: validate and copy the managed worker system CA bundle into the build context, record its hash, then install ca-certificates from the signed fixed snapshot.
 - Closure: bootstrap and rejection tests pass; managed build completes with HTTPS and package-signature verification enabled; candidate scan acceptance remains under the parent.
 
 ### A02-H2-R1-IMG1-F4 — Isolate APT snapshot sources
-- Status: IN PROGRESS — source written; tests pending.
+- Status: SUPERSEDED FOR SELECTED RUNTIME — exclusive snapshot sources were verified by the successful Version 1 build; final image acceptance uses the alternative Version 2 path under F6.
 - Parent: A02-H2-R1-IMG1.
 - Evidence: build b80e1301-3bee-4d99-8402-8618575c7460 successfully fetched HTTPS snapshot indexes but also fetched inherited live archive/security indexes; the guard stopped it.
 - Correction: explicit dated HTTPS snapshot sources, Ubuntu archive signing key, inherited source discovery disabled for every apt-get invocation, and stale indexes removed.
@@ -1196,7 +1174,7 @@ No architecture change or business-service activation. Burning/portability defer
 - Closure: source isolation tests and managed validation pass; connected image build uses only the fixed snapshot and passes existing scan acceptance.
 
 ### A02-H2-R1-IMG1-F5 — Remaining patched-image findings
-- Status: OPEN — published candidate has three medium findings; scan acceptance remains blocked.
+- Status: CLOSED VIA REPLACEMENT — Version 2 passed the zero-findings gate and isolated compatibility. The three Version 1 findings remain recorded; Version 1 is retained, not declared fixed.
 - Parent: A02-H2-R1-IMG1.
 - Findings: CVE-2026-127040, CVE-2026-127039 and CVE-2026-120666.
 - Next: assess supported package fixes or runtime packaging with dependency and compatibility evidence.
@@ -1210,3 +1188,9 @@ No architecture change or business-service activation. Burning/portability defer
 - A02-H2-R1-IMG1-F6 update: released Expat fix identified in ALAS2023-2026-3657; separate candidate recipe written, not tested or built. Require unchanged Java files and unchanged non-Expat package inventory before scan acceptance.
 
 - A02-H2-R1-IMG1-F6 update: clean alternative base accepted by the ECR Basic gate; launcher/native inventory reviewed. Version 2 recipe written, not tested or built. Preserve /opt/besu contents and Version 1; validate Corretto/native compatibility and the complete image scan before acceptance.
+
+### A02-H2-P1 — Reusable session prerequisite checks
+- Status: IN PROGRESS — 10 focused tests and live CloudShell check passed; verified host-bundle deployment and connected host execution pending.
+- Parent: A02-H2.
+- Scope: distinguish CloudShell/host, check required tools and saved acceptance, reuse the existing protected host/storage guard, and report prerequisites without automatic installation, initialization or startup.
+- Closure: focused tests, published source, CloudShell execution and connected host execution; document the repeatable resume command.

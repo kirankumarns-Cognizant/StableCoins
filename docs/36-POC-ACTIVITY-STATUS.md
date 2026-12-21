@@ -3415,3 +3415,9 @@ References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regressio
 - Native-library extraction requires separate executable temporary scratch; persistent chain storage remains noexec.
 - Version 1 remains preserved. Private-chain deployment, consensus and business acceptance remain pending; minting stays disabled.
 - Acceptance manifest: infrastructure/besu/aws/besu-v2-image-acceptance.json; backlog A02-H2-R1-IMG1-F6.
+
+### Reusable prerequisite checker — CloudShell validation
+- Recorded: 2026-12-21T18:33:00.196500+00:00.
+- Ten focused tests and live CloudShell execution passed.
+- Owner confirmed Compose 5.8.1 installation and engine query on the Besu host; no containers started.
+- Checksum manifest prepared for eight host-bundle files. Host deployment/execution remains pending under A02-H2-P1.

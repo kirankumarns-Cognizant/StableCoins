@@ -430,3 +430,17 @@ Scan readiness uses bounded read-only polling. A temporarily unavailable scan re
 ConfigDigest/BaseConfigDigest outputs identify the reviewed base. The generated candidate config and private manifest digests come from the build result. ImageMode, UbuntuSnapshot, PatchPolicySha256 and DockerfileSha256 identify patch inputs.
 
 Source tests are not connected acceptance. The candidate must still be built, scanned against the unchanged zero-findings gate, and compatibility-tested. Chain startup and minting remain disabled. Track acceptance in A02-H2-R1-IMG1, A02-H2-R1-SCAN2, A02-H2-R1 and A02-H2-SG1.
+
+## Reusable session prerequisite checks — A02-H2-P1
+
+Run from the repository root in ordinary CloudShell:
+
+    python3 -B infrastructure/besu/aws/session-preflight.py --context cloudshell
+
+Host mode requires the checksum-verified dependency bundle and sudo inside SSM.
+It reuses the protected host/storage guard and checks pinned Compose, capacity
+and accepted-image delivery.
+
+This checker installs nothing and never initializes storage, generates keys,
+starts containers or authorizes chain startup. Initialized-chain identity and
+startup/restart acceptance remain under A02-H2-SG1.
