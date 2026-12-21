@@ -3395,3 +3395,11 @@ Reference: A02-H2-R1-IMG1. Passed 189 tests with zero skips in root AWS CloudShe
 ### OS-patched candidate source ready for publication
 Recorded: 2026-12-21T07:23:33.908453+00:00.
 References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regression passed 189 tests with zero skips at 2026-12-21T06:55:29.581128+00:00. Targeted integration passed 17 Python tests, TypeScript compilation and 20 CDK/build tests. The patched-image build path and bounded scan readiness are implemented and source-tested. No patched candidate has been built or scanned, and the deployed stack remains at 6651443. The original image remains blocked by its recorded findings. Next: publish and validate the exact revision before reviewing and deploying the updated job.
+
+### CA bundle portability correction — 2026-12-21T13:58:57.517266+00:00
+- Managed validation of aa7a077 failed before image execution because the Python default CA file was unavailable.
+- Added standard Linux CA-bundle discovery while retaining ownership, permissions and certificate validation.
+- Removed host certificate dependencies from worker tests using a public certificate fixture.
+- Owner-reported focused validation: 37 Python tests and 17 CDK tests passed.
+- Full Linux-root Python regression and diff check passed in this command sequence.
+- Publication, managed validation and live image HTTPS acceptance remain separate milestones.

@@ -1,3 +1,5 @@
+import hashlib
+from unittest.mock import patch
 """Synthetic AWS/Docker commands; real temporary-file receipt handling."""
 import ast
 import copy
@@ -178,6 +180,16 @@ class FakeCommands:
 class PatchJobTests(unittest.TestCase):
     def setUp(self):
         self.fake = FakeCommands()
+        def prepare_ca(context):
+            data = (ROOT / "testdata/build-ca.pem").read_bytes()
+            target = Path(context) / "build-ca-certificates.crt"
+            with target.open("xb") as stream:
+                stream.write(data)
+            target.chmod(0o644)
+            return hashlib.sha256(data).hexdigest()
+        ca_patch = patch.object(job, "write_build_ca", side_effect=prepare_ca)
+        ca_patch.start()
+        self.addCleanup(ca_patch.stop)
 
     def execute(self, revision=REVISION, build_id=job.PROJECT + ":unit"):
         return job.build_and_scan(

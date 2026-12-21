@@ -112,8 +112,22 @@ def read_receipts(docker, reference, directory, run, policy):
                           for name, value in data.items()},
         "receiptContainerStarted": False, "receiptContainerRemoved": True}
 
+def find_build_ca():
+    defaults = ssl.get_default_verify_paths()
+    candidates = [
+        defaults.cafile,
+        getattr(defaults, "openssl_cafile", None),
+        "/etc/ssl/certs/ca-certificates.crt",
+        "/etc/pki/tls/certs/ca-bundle.crt",
+        "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file():
+            return candidate
+    return None
+
 def write_build_ca(context):
-    configured = ssl.get_default_verify_paths().cafile
+    configured = find_build_ca()
     require(bool(configured), "PATCH_BUILD_CA_BUNDLE_MISSING")
     source = Path(configured).resolve(strict=True)
     metadata = source.stat()

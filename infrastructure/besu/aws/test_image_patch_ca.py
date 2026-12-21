@@ -17,18 +17,20 @@ class BuildCATests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.context = Path(self.directory.name)
-        self.bundle = Path(ssl.get_default_verify_paths().cafile).read_bytes()
+        self.bundle = Path(__file__).with_name("testdata").joinpath("build-ca.pem").read_bytes()
         self.source = MagicMock()
         self.source.resolve.return_value = self.source
         self.source.stat.return_value = SimpleNamespace(st_uid=0, st_mode=0o100644)
         self.source.is_file.return_value = True
         self.source.read_bytes.return_value = self.bundle
-        self.addCleanup(patch.stopall)
-        patch.object(job.ssl, "get_default_verify_paths",
-                     return_value=SimpleNamespace(cafile="/managed-ca.pem")).start()
-        patch.object(job, "Path", side_effect=lambda value:
-                     self.source if str(value) == "/managed-ca.pem"
-                     else Path(value)).start()
+        resolver_patch = patch.object(job, "find_build_ca", return_value="/managed-ca.pem")
+        resolver_patch.start()
+        self.addCleanup(resolver_patch.stop)
+        path_patch = patch.object(job, "Path", side_effect=lambda value:
+                                 self.source if str(value) == "/managed-ca.pem"
+                                 else Path(value))
+        path_patch.start()
+        self.addCleanup(path_patch.stop)
 
     def test_unicode_comments_preserved_and_certificates_validated(self):
         data = "# Certificate authority: Ångström\n".encode("utf-8") + self.bundle
@@ -53,7 +55,7 @@ class BuildCATests(unittest.TestCase):
         self.assertFalse((self.context / "build-ca-certificates.crt").exists())
 
     def test_missing_configuration_refused(self):
-        job.ssl.get_default_verify_paths.return_value = SimpleNamespace(cafile=None)
+        job.find_build_ca.return_value = None
         with self.assertRaisesRegex(RuntimeError, "MISSING"):
             job.write_build_ca(self.context)
 
