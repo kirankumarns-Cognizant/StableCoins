@@ -23,6 +23,11 @@ def command(args, input_text=None, timeout=180):
     result = subprocess.run(args, input=input_text, capture_output=True,
                             text=True, timeout=timeout)
     if result.returncode:
+        if args and args[0] == "docker" and "build" in args:
+            print("DOCKER_BUILD_FAILURE_OUTPUT_BEGIN", flush=True)
+            print(result.stdout, flush=True)
+            print(result.stderr, flush=True)
+            print("DOCKER_BUILD_FAILURE_OUTPUT_END", flush=True)
         raise RuntimeError("COMMAND_FAILED: " + " ".join(args)
                            + " " + result.stderr[-4000:])
     return result.stdout.strip()

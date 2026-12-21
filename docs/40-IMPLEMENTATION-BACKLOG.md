@@ -1173,3 +1173,9 @@ No architecture change or business-service activation. Burning/portability defer
 - Parent: A02-H2-R1-IMG1.
 - Cause: CodeBuild rejected the inline BuildSpec above its 25,600-character limit; CloudFormation completed rollback.
 - Closure: exact embedded-source recovery and hash verification tested; managed validation passed; reviewed deployment accepted by CodeBuild. Image scan acceptance remains under the parent item.
+
+### A02-H2-R1-IMG1-F2 — Diagnose patched-image build failure
+- Status: IN PROGRESS — failed Docker build returned exit 100; underlying package error was truncated.
+- Parent: A02-H2-R1-IMG1.
+- Failed build: 5cf9f656-58ea-436d-856b-e5d9a0ba0a87.
+- Closure: retain Docker build failure output, identify and correct the observed cause, and complete the candidate build and scan without weakening package verification.
