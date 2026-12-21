@@ -1,4 +1,4 @@
-FROM amazoncorretto@sha256:67d03253dd66eef9397521605dddc96d8ff7079f9b2fe06200ca74b023ee7733
+FROM 640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:310fb6abf67d635b7e11e286a312e8d649939987de0beb755446e6bd89e02fcd
 USER 0:0
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN for tool in rpm sha256sum sort awk dnf readlink mkdir cp rm; do command -v "$tool" >/dev/null || { printf "MISSING_BUILD_TOOL: %s\n" "$tool" >&2; exit 1; }; done; \
