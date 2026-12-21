@@ -9,7 +9,9 @@ RUN . /etc/os-release; \
     export LC_ALL=C; \
     JAVA_ROOT="$(readlink -f "$JAVA_HOME")"; \
     test -d "$JAVA_ROOT"; \
-    find "$JAVA_ROOT" -type f -exec sha256sum {} + | sort > /tmp/java-before.sha256; \
+    shopt -s globstar dotglob nullglob; \
+    java_file_manifest() { local file; for file in "$JAVA_ROOT"/**; do if [[ -f "$file" && ! -L "$file" ]]; then sha256sum "$file"; fi; done | sort; }; \
+    java_file_manifest > /tmp/java-before.sha256; \
     test -s /tmp/java-before.sha256; \
     rpm -qa --qf '%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort | awk '$1!="expat"' > /tmp/packages-before.txt; \
     dnf --releasever=2023.12.20261218 --disablerepo='*' --enablerepo=amazonlinux \
@@ -19,7 +21,7 @@ RUN . /etc/os-release; \
     rpm -V expat; \
     rpm -qa --qf '%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort | awk '$1!="expat"' > /tmp/packages-after.txt; \
     cmp /tmp/packages-before.txt /tmp/packages-after.txt; \
-    find "$JAVA_ROOT" -type f -exec sha256sum {} + | sort > /tmp/java-after.sha256; \
+    java_file_manifest > /tmp/java-after.sha256; \
     cmp /tmp/java-before.sha256 /tmp/java-after.sha256; \
     mkdir -p /usr/share/stablecoins; \
     cp /tmp/java-after.sha256 /usr/share/stablecoins/java-files.sha256; \
