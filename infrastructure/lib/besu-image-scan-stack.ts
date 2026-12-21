@@ -7,6 +7,12 @@ import { Construct } from 'constructs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+export function validateBuildSpecSize(spec: string): void {
+  if (Buffer.byteLength(spec, 'utf8') > 25600)
+    throw new Error('BESU_SCAN_BUILDSPEC_TOO_LARGE');
+}
 
 const ACCOUNT = '640237069320';
 const REGION = 'us-west-2';
@@ -182,8 +188,10 @@ export class BesuImageScanStack extends cdk.Stack {
     if (patchMode) assets.push('image-patch-policy.json', 'Dockerfile.os-patched',
       'image-patch-plan.py', 'image-patch-job.py');
     for (const name of assets) {
-      const encoded = readFileSync(join(sourceDirectory, name)).toString('base64');
-      commands.push(`python3 -c 'import base64,pathlib; pathlib.Path("${work}/${name}").write_bytes(base64.b64decode("${encoded}"))'`);
+      const bytes = readFileSync(join(sourceDirectory, name));
+      const encoded = gzipSync(bytes, { level: 9 }).toString('base64');
+      const digest = createHash('sha256').update(bytes).digest('hex');
+      commands.push(`python3 -c 'import base64,gzip,hashlib,pathlib; data=gzip.decompress(base64.b64decode("${encoded}")); hashlib.sha256(data).hexdigest()=="${digest}" or (_ for _ in ()).throw(RuntimeError("EMBEDDED_SOURCE_HASH_MISMATCH")); pathlib.Path("${work}/${name}").write_bytes(data)'`);
     }
     let invocation = `python3 -B ${work}/image-scan-job.py --policy ${work}/runtime-policy.json --source-revision ${props.sourceRevision}`;
     if (patchMode) invocation += ` --patch-policy ${work}/image-patch-policy.json --dockerfile ${work}/Dockerfile.os-patched`;
@@ -192,6 +200,7 @@ export class BesuImageScanStack extends cdk.Stack {
       version: '0.2', env: { shell: 'bash' },
       phases: { build: { 'on-failure': 'ABORT', commands } },
     });
+    validateBuildSpecSize(buildSpec);
     const project = new codebuild.CfnProject(this, 'ScanProject', {
       name: PROJECT,
       serviceRole: role.roleArn,

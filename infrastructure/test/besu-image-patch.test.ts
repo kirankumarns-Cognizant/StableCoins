@@ -1,3 +1,5 @@
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
@@ -42,6 +44,7 @@ test('patch mode reports base provenance and keeps startup disabled', () => {
 test('patch mode embeds eight exact assets and explicit worker arguments', () => {
   const project = Object.values(template().findResources('AWS::CodeBuild::Project'))[0];
   const spec = JSON.parse(project.Properties.Source.BuildSpec);
+  expect(Buffer.byteLength(JSON.stringify(spec), 'utf8')).toBeLessThanOrEqual(25600);
   const commands = spec.phases.build.commands as string[];
   const embedded = commands.filter(c => c.includes('base64.b64decode'));
   expect(embedded).toHaveLength(8);
@@ -50,7 +53,11 @@ test('patch mode embeds eight exact assets and explicit worker arguments', () =>
     const filename = command.match(/Path\("[^"]+\/([^/"]+)"\)/)![1];
     const encoded = command.match(/b64decode\("([A-Za-z0-9+/=]+)"\)/)![1];
     names.push(filename);
-    expect(Buffer.from(encoded, 'base64')).toEqual(readFileSync(join(ROOT, filename)));
+    const decoded = gunzipSync(Buffer.from(encoded, 'base64'));
+    expect(decoded).toEqual(readFileSync(join(ROOT, filename)));
+    expect(command).toContain(createHash('sha256').update(decoded).digest('hex'));
+    expect(command.indexOf('hashlib.sha256(data)')).toBeLessThan(command.indexOf('.write_bytes(data)'));
+    expect(command).toContain('EMBEDDED_SOURCE_HASH_MISMATCH');
   }
   expect(names).toEqual(expect.arrayContaining([
     'image-patch-policy.json', 'Dockerfile.os-patched',
@@ -81,6 +88,7 @@ test('default mode does not enable patching merely because files exist', () => {
   t.hasOutput('ImageMode', { Value: 'DIRECT_MIRROR' });
   const project = Object.values(t.findResources('AWS::CodeBuild::Project'))[0];
   const spec = JSON.parse(project.Properties.Source.BuildSpec);
+  expect(Buffer.byteLength(JSON.stringify(spec), 'utf8')).toBeLessThanOrEqual(25600);
   const commands = spec.phases.build.commands as string[];
   expect(commands.filter(c => c.includes('base64.b64decode'))).toHaveLength(4);
   expect(commands[commands.length - 1]).not.toContain('--patch-policy');

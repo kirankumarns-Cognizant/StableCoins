@@ -1167,3 +1167,9 @@ No architecture change or business-service activation. Burning/portability defer
 - Status: IN PROGRESS — source validation complete; publication, managed validation, deployment and candidate build/scan/compatibility acceptance pending.
 - Parent: A02-H2-R1. Preserve the reviewed 26.11.2 application/JRE file contents while updating OS packages from a fixed, signature-checked Ubuntu snapshot.
 - Closure: tested build integration; published and managed-validated source; reviewed deployment; recorded candidate config/digest and package inventory; unchanged application/JRE file manifest; completed scan satisfying the existing zero-findings gate; isolated compatibility evidence. Chain startup remains separately gated.
+
+### A02-H2-R1-IMG1-F1 — Embedded BuildSpec size
+- Status: IN PROGRESS — compressed embedding and size guard written; tests pending.
+- Parent: A02-H2-R1-IMG1.
+- Cause: CodeBuild rejected the inline BuildSpec above its 25,600-character limit; CloudFormation completed rollback.
+- Closure: exact embedded-source recovery and hash verification tested; managed validation passed; reviewed deployment accepted by CodeBuild. Image scan acceptance remains under the parent item.

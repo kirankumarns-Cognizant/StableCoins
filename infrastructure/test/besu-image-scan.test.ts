@@ -1,3 +1,6 @@
+import { validateBuildSpecSize } from '../lib/besu-image-scan-stack';
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
@@ -123,6 +126,7 @@ test('build embeds the exact policy gate and worker with explicit revision', () 
   const spec = JSON.parse(projects[0].Properties.Source.BuildSpec);
   expect(spec.env.shell).toBe('bash');
   expect(spec.phases.build['on-failure']).toBe('ABORT');
+  expect(Buffer.byteLength(JSON.stringify(spec), 'utf8')).toBeLessThanOrEqual(25600);
   const commands = spec.phases.build.commands as string[];
   expect(commands).toContain('umask 077');
   const embedded = commands.filter(c => c.includes('base64.b64decode'));
@@ -130,7 +134,11 @@ test('build embeds the exact policy gate and worker with explicit revision', () 
   for (const command of embedded) {
     const filename = command.match(/Path\("[^"]+\/([^/"]+)"\)/)![1];
     const encoded = command.match(/b64decode\("([A-Za-z0-9+/=]+)"\)/)![1];
-    expect(Buffer.from(encoded, 'base64')).toEqual(readFileSync(join(ROOT, filename)));
+    const decoded = gunzipSync(Buffer.from(encoded, 'base64'));
+    expect(decoded).toEqual(readFileSync(join(ROOT, filename)));
+    expect(command).toContain(createHash('sha256').update(decoded).digest('hex'));
+    expect(command.indexOf('hashlib.sha256(data)')).toBeLessThan(command.indexOf('.write_bytes(data)'));
+    expect(command).toContain('EMBEDDED_SOURCE_HASH_MISMATCH');
   }
   expect(commands[commands.length - 1]).toContain('--source-revision ' + REVISION);
   expect(commands[commands.length - 1]).toContain('python3 -B ');
@@ -180,4 +188,10 @@ test('invalid or enabled image policies are refused', () => {
     changed.candidateImage[key] = value;
     expect(() => validateScanPolicy(changed)).toThrow('BESU_SCAN_POLICY_INVALID');
   }
+});
+
+test('BuildSpec size guard accepts the boundary and rejects oversized UTF-8', () => {
+  expect(() => validateBuildSpecSize('a'.repeat(25600))).not.toThrow();
+  expect(() => validateBuildSpecSize('a'.repeat(25601))).toThrow('BESU_SCAN_BUILDSPEC_TOO_LARGE');
+  expect(() => validateBuildSpecSize('é'.repeat(12801))).toThrow('BESU_SCAN_BUILDSPEC_TOO_LARGE');
 });
