@@ -1208,3 +1208,5 @@ No architecture change or business-service activation. Burning/portability defer
 - Closure: verified immutable image identity, supported scanner coverage, accepted findings, unchanged Besu application files, native-library and isolated compatibility acceptance.
 
 - A02-H2-R1-IMG1-F6 update: released Expat fix identified in ALAS2023-2026-3657; separate candidate recipe written, not tested or built. Require unchanged Java files and unchanged non-Expat package inventory before scan acceptance.
+
+- A02-H2-R1-IMG1-F6 update: clean alternative base accepted by the ECR Basic gate; launcher/native inventory reviewed. Version 2 recipe written, not tested or built. Preserve /opt/besu contents and Version 1; validate Corretto/native compatibility and the complete image scan before acceptance.

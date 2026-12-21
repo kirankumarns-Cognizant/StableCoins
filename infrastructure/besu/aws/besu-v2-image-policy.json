@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "classification": "PRIVATE_DEMO",
+  "candidateVersion": 2,
+  "besuVersion": "26.11.2",
+  "applicationSource": "640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:4a5be4cce85933d0421c9252120ca4eded3e455a0412a2bcf01651955eadefdb",
+  "applicationSourceConfigDigest": "sha256:c3d484b4503f006c280dac8d153990c4fd20c10494e43eeef1131fa46254e876",
+  "runtimeBase": "640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:846edc130ec829c6e0f185bbf571e6deaef23093b99abd4c2ef5d06468b101b1",
+  "runtimeBaseConfigDigest": "sha256:29f0d146aa3623d4204a8df39cdb3633df9e3d254364e28971f036ac40b1c2ba",
+  "runtimeUser": "1000:1000",
+  "applicationDirectory": "/opt/besu",
+  "dockerfileSha256": "ebef9e5d497d396611d00542cc97694a8f2696123b41c9c5faf5dcf3cb178e8b",
+  "version1MustRetain": true,
+  "applicationFileAcceptance": "PENDING",
+  "scanAcceptance": "PENDING",
+  "nativeCompatibility": "PENDING",
+  "chainStartupAllowed": false,
+  "mintEnabled": false
+}

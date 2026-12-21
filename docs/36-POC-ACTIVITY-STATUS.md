@@ -3403,3 +3403,8 @@ References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regressio
 - Owner-reported focused validation: 37 Python tests and 17 CDK tests passed.
 - Full Linux-root Python regression and diff check passed in this command sequence.
 - Publication, managed validation and live image HTTPS acceptance remain separate milestones.
+
+### Alternative runtime base scan accepted — 2026-12-21T16:00:48.796470+00:00
+- Expat-patched Corretto base passed the existing ECR Basic zero-findings gate.
+- Image digest: sha256:846edc130ec829c6e0f185bbf571e6deaef23093b99abd4c2ef5d06468b101b1.
+- Besu integration and compatibility acceptance remain pending under A02-H2-R1-IMG1-F6. Version 1 remains preserved; no chain started.

@@ -1,0 +1,15 @@
+FROM 640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:4a5be4cce85933d0421c9252120ca4eded3e455a0412a2bcf01651955eadefdb AS besu_source
+FROM 640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:846edc130ec829c6e0f185bbf571e6deaef23093b99abd4c2ef5d06468b101b1
+COPY --from=besu_source /opt/besu /opt/besu
+WORKDIR /opt/besu
+ENV PATH="/opt/besu/bin:${PATH}" \
+    BESU_USER_NAME=besu \
+    BESU_PID_PATH=/tmp/pid \
+    BESU_USING_JEMALLOC=false \
+    MALLOC_ARENA_MAX=2 \
+    OTEL_RESOURCE_ATTRIBUTES="service.name=besu,service.version=26.11.2"
+LABEL org.stablecoins.image.stage="VERSION2_CANDIDATE_NOT_STARTUP_APPROVAL" \
+      org.stablecoins.besu.version="26.11.2"
+USER 1000:1000
+ENTRYPOINT ["/opt/besu/bin/besu-entry.sh"]
+CMD ["--help"]
