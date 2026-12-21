@@ -12,6 +12,10 @@ RUN . /etc/os-release; \
     export LC_ALL=C; \
     find /opt/besu "$JAVA_ROOT" -type f -exec sha256sum {} + | sort > /tmp/stablecoins-before.sha256; \
     test -s /tmp/stablecoins-before.sha256; \
+    test -s /usr/share/keyrings/ubuntu-archive-keyring.gpg; \
+    printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg snapshot=no] https://snapshot.ubuntu.com/ubuntu/20261220T190000Z/ noble main restricted universe multiverse' 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg snapshot=no] https://snapshot.ubuntu.com/ubuntu/20261220T190000Z/ noble-updates main restricted universe multiverse' 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg snapshot=no] https://snapshot.ubuntu.com/ubuntu/20261220T190000Z/ noble-backports main restricted universe multiverse' 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg snapshot=no] https://snapshot.ubuntu.com/ubuntu/20261220T190000Z/ noble-security main restricted universe multiverse' > /tmp/stablecoins-snapshot.list; \
+    apt-get() { /usr/bin/apt-get -o Dir::Etc::sourcelist=/tmp/stablecoins-snapshot.list -o Dir::Etc::sourceparts=- "$@"; }; \
+    rm -rf /var/lib/apt/lists/*; \
     apt-get update --snapshot 20261220T190000Z -o APT::Update::Error-Mode=any; \
     apt-get indextargets --snapshot 20261220T190000Z --format '$(URI)' > /tmp/stablecoins-apt-indexes.txt; \
     test -s /tmp/stablecoins-apt-indexes.txt; \

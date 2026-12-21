@@ -1186,3 +1186,11 @@ No architecture change or business-service activation. Burning/portability defer
 - Observed cause: build 1b58630e-5b1f-47b3-b2d8-798a22a42990 reported no system certificates and failed HTTPS verification for the Ubuntu snapshot.
 - Correction: validate and copy the managed worker system CA bundle into the build context, record its hash, then install ca-certificates from the signed fixed snapshot.
 - Closure: bootstrap and rejection tests pass; managed build completes with HTTPS and package-signature verification enabled; candidate scan acceptance remains under the parent.
+
+### A02-H2-R1-IMG1-F4 — Isolate APT snapshot sources
+- Status: IN PROGRESS — source written; tests pending.
+- Parent: A02-H2-R1-IMG1.
+- Evidence: build b80e1301-3bee-4d99-8402-8618575c7460 successfully fetched HTTPS snapshot indexes but also fetched inherited live archive/security indexes; the guard stopped it.
+- Correction: explicit dated HTTPS snapshot sources, Ubuntu archive signing key, inherited source discovery disabled for every apt-get invocation, and stale indexes removed.
+- Snapshot redirection is disabled only on already date-pinned source URLs; signature and TLS checks remain enabled.
+- Closure: source isolation tests and managed validation pass; connected image build uses only the fixed snapshot and passes existing scan acceptance.

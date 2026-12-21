@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "classification": "PRIVATE_DEMO",
   "basePolicySha256": "c4ed2e810140a30e65227a69e0f3192fc10684aa9f7edeb1179b76500561088b",
-  "dockerfileSha256": "3db1ba3b9baa1094f36b5c4657f66d801687c3d3e74b400fdaa767f08c7b299a",
+  "dockerfileSha256": "2cacf15402a3c4e93c1b9d38cee4a32f155c80f6531cb6fc472b08bfc0a56ac2",
   "ubuntuRelease": "24.04",
   "snapshot": "20261220T190000Z",
   "minimumPerlBaseVersion": "5.38.2-3.2ubuntu0.9",
