@@ -1203,7 +1203,7 @@ No architecture change or business-service activation. Burning/portability defer
 - Closure: replacement candidate passes the existing scan gate and isolated compatibility checks.
 
 ### A02-H2-R1-IMG1-F6 — Evaluate alternative Java runtime base
-- Status: IN PROGRESS — evaluating Amazon Corretto 25 headless on AL2023; no runtime replacement approved.
+- Status: CLOSED — Version 2 image readiness accepted; private-chain and business acceptance remain under the parent.
 - Parent: A02-H2-R1-IMG1.
 - Closure: verified immutable image identity, supported scanner coverage, accepted findings, unchanged Besu application files, native-library and isolated compatibility acceptance.
 

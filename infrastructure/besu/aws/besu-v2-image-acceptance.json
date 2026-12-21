@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "classification": "PRIVATE_DEMO",
+  "status": "IMAGE_READINESS_ACCEPTED",
+  "imageReference": "640237069320.dkr.ecr.us-west-2.amazonaws.com/stablecoins-test/besu-runtime@sha256:ad26b3a30d9dd3fd001cac390a1a58b7c0104fd86c1ea1a5b303745980e0713c",
+  "configDigest": "sha256:dd146fe613fa591d3d7f4a0b6fae61449f968748e32c8a92891b309f2e26d6da",
+  "applicationManifestSha256": "4553b7a663af45fef923654d2c357ee7ce0a9d8f4e6ec85a0839cd6ad87dac15",
+  "sourceRevision": "edaabfb48af068248cf8015f2f493104928846b1",
+  "scan": {
+    "status": "ECR_BASIC_SCAN_GATE_PASSED",
+    "registryId": "640237069320",
+    "repositoryName": "stablecoins-test/besu-runtime",
+    "imageDigest": "sha256:ad26b3a30d9dd3fd001cac390a1a58b7c0104fd86c1ea1a5b303745980e0713c",
+    "imageScanCompletedAt": "2026-12-21T16:21:50+00:00",
+    "findingSeverityCounts": {},
+    "assessmentScope": "ECR_BASIC_REPORTED_FINDINGS",
+    "chainStartupAllowed": false,
+    "mintEnabled": false
+  },
+  "launcherProbe": "3586e9fb-02bb-4f9f-97a4-72d8c17cb5db",
+  "nativeStorageProbe": "d2089a51-4175-43e0-aa49-f58c3bbf67e1",
+  "bundledNativeLibrariesLoaded": 10,
+  "runtimeUser": "1000:1000",
+  "runtimeRequirements": {
+    "generalTmp": "noexec",
+    "nativeLibraryScratch": "separate writable executable temporary directory",
+    "nativeScratchMustNotUsePersistentChainVolume": true
+  },
+  "version1MustRetain": true,
+  "chainStartupAllowed": false,
+  "mintEnabled": false,
+  "recordedAtUTC": "2026-12-21T16:36:54.437777+00:00"
+}

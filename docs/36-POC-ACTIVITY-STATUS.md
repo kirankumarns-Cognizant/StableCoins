@@ -3408,3 +3408,10 @@ References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regressio
 - Expat-patched Corretto base passed the existing ECR Basic zero-findings gate.
 - Image digest: sha256:846edc130ec829c6e0f185bbf571e6deaef23093b99abd4c2ef5d06468b101b1.
 - Besu integration and compatibility acceptance remain pending under A02-H2-R1-IMG1-F6. Version 1 remains preserved; no chain started.
+
+### Besu Version 2 image readiness accepted — 2026-12-21T16:36:54.437777+00:00
+- Published image: sha256:ad26b3a30d9dd3fd001cac390a1a58b7c0104fd86c1ea1a5b303745980e0713c.
+- Application preservation, ECR Basic zero-findings gate, Java/launcher, bundled native loading and temporary RocksDB write/read/reopen checks passed.
+- Native-library extraction requires separate executable temporary scratch; persistent chain storage remains noexec.
+- Version 1 remains preserved. Private-chain deployment, consensus and business acceptance remain pending; minting stays disabled.
+- Acceptance manifest: infrastructure/besu/aws/besu-v2-image-acceptance.json; backlog A02-H2-R1-IMG1-F6.
