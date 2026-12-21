@@ -1194,3 +1194,17 @@ No architecture change or business-service activation. Burning/portability defer
 - Correction: explicit dated HTTPS snapshot sources, Ubuntu archive signing key, inherited source discovery disabled for every apt-get invocation, and stale indexes removed.
 - Snapshot redirection is disabled only on already date-pinned source URLs; signature and TLS checks remain enabled.
 - Closure: source isolation tests and managed validation pass; connected image build uses only the fixed snapshot and passes existing scan acceptance.
+
+### A02-H2-R1-IMG1-F5 — Remaining patched-image findings
+- Status: OPEN — published candidate has three medium findings; scan acceptance remains blocked.
+- Parent: A02-H2-R1-IMG1.
+- Findings: CVE-2026-127040, CVE-2026-127039 and CVE-2026-120666.
+- Next: assess supported package fixes or runtime packaging with dependency and compatibility evidence.
+- Closure: replacement candidate passes the existing scan gate and isolated compatibility checks.
+
+### A02-H2-R1-IMG1-F6 — Evaluate alternative Java runtime base
+- Status: IN PROGRESS — evaluating Amazon Corretto 25 headless on AL2023; no runtime replacement approved.
+- Parent: A02-H2-R1-IMG1.
+- Closure: verified immutable image identity, supported scanner coverage, accepted findings, unchanged Besu application files, native-library and isolated compatibility acceptance.
+
+- A02-H2-R1-IMG1-F6 update: released Expat fix identified in ALAS2023-2026-3657; separate candidate recipe written, not tested or built. Require unchanged Java files and unchanged non-Expat package inventory before scan acceptance.
