@@ -1,0 +1,40 @@
+FROM hyperledger/besu@sha256:d061e11485c825e76e77419a073db4b16bd4591b435de16d68355855f001fe99
+USER 0:0
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+RUN . /etc/os-release; \
+    test "$ID" = ubuntu; \
+    test "$VERSION_ID" = 24.04; \
+    test -d /opt/besu; \
+    test -n "${JAVA_HOME:-}"; \
+    JAVA_ROOT="$(readlink -f "$JAVA_HOME")"; \
+    test -d "$JAVA_ROOT"; \
+    export LC_ALL=C; \
+    find /opt/besu "$JAVA_ROOT" -type f -exec sha256sum {} + | sort > /tmp/stablecoins-before.sha256; \
+    test -s /tmp/stablecoins-before.sha256; \
+    apt-get update --snapshot 20261220T190000Z -o APT::Update::Error-Mode=any; \
+    apt-get indextargets --snapshot 20261220T190000Z --format '$(URI)' > /tmp/stablecoins-apt-indexes.txt; \
+    test -s /tmp/stablecoins-apt-indexes.txt; \
+    while IFS= read -r uri; do \
+      case "$uri" in \
+        https://snapshot.ubuntu.com/ubuntu/20261220T190000Z/*) ;; \
+        *) echo "UNPINNED_APT_INDEX: $uri" >&2; exit 1 ;; \
+      esac; \
+    done < /tmp/stablecoins-apt-indexes.txt; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade \
+      --snapshot 20261220T190000Z --with-new-pkgs \
+      --no-install-recommends --no-remove -y; \
+    test -z "$(dpkg --audit)"; \
+    dpkg --compare-versions "$(dpkg-query -W -f='${Version}' perl-base)" ge 5.38.2-3.2ubuntu0.9; \
+    find /opt/besu "$JAVA_ROOT" -type f -exec sha256sum {} + | sort > /tmp/stablecoins-after.sha256; \
+    cmp /tmp/stablecoins-before.sha256 /tmp/stablecoins-after.sha256; \
+    mkdir -p /usr/share/stablecoins; \
+    cp /tmp/stablecoins-after.sha256 /usr/share/stablecoins/besu-jre-files.sha256; \
+    cp /tmp/stablecoins-apt-indexes.txt /usr/share/stablecoins/apt-index-uris.txt; \
+    dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' \
+      | sort > /usr/share/stablecoins/package-inventory.tsv; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*; \
+    rm -f /tmp/stablecoins-before.sha256 /tmp/stablecoins-after.sha256 /tmp/stablecoins-apt-indexes.txt
+LABEL org.stablecoins.image.stage="CANDIDATE_NOT_STARTUP_APPROVAL" \
+      org.stablecoins.ubuntu.snapshot="20261220T190000Z"
+USER 1000:1000

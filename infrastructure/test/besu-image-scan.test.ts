@@ -126,7 +126,7 @@ test('build embeds the exact policy gate and worker with explicit revision', () 
   const commands = spec.phases.build.commands as string[];
   expect(commands).toContain('umask 077');
   const embedded = commands.filter(c => c.includes('base64.b64decode'));
-  expect(embedded).toHaveLength(3);
+  expect(embedded).toHaveLength(4);
   for (const command of embedded) {
     const filename = command.match(/Path\("[^"]+\/([^/"]+)"\)/)![1];
     const encoded = command.match(/b64decode\("([A-Za-z0-9+/=]+)"\)/)![1];

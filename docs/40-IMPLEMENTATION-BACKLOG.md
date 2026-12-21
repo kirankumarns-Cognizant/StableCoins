@@ -1150,10 +1150,20 @@ No architecture change or business-service activation. Burning/portability defer
 - Closure evidence: Revision 2f490b24af33c61f41edaf3dfd92ea30bcec5e4f; CodeBuild c7fb6674-018b-47cc-8f08-3fbc4a275dbc SUCCEEDED. Connected completion returned DOCKER_ENGINE_VERIFIED with original fingerprint 5d2113a85678f47ca1234491b63a20468c8e482194ab0b264d0c9ac7c9df8025. Private Unix socket verified; boot autostart disabled. No image or container started; chain and mint remain disabled.
 
 ### A02-H2-R1-SCAN1 — Pinned Besu image scanning
-- Status: IN PROGRESS — implementation and source tests complete; publication, managed validation, deployment and connected scan pending.
+- Status: IN PROGRESS — infrastructure deployed; ECR scan complete; image blocked by 82 findings. Readiness handling tracked by A02-H2-R1-SCAN2.
 - Parent: A02-H2-R1.
 - Scope: dedicated Besu ECR repository, narrowly scoped mirror/scan job, and digest-bound Basic scan evidence. Existing six application repositories remain unchanged.
 - Acceptance: tested and reviewed infrastructure; deployed scan job; pinned image/config identity verified; completed ECR scan with zero findings at every reported severity, otherwise explicit review remains required.
 - A scan-gate pass alone does not approve chain startup or minting. Remaining runtime acceptance stays under A02-H2-R1 and A02-H2-SG1.
 
 - Source validation: 154 Python tests passed with zero skips in root AWS CloudShell at 2026-12-20 19:39:13 UTC; TypeScript compilation passed; two CDK/build suites passed all 13 tests. Focused coverage includes nine gate tests and twelve worker tests. No scanning resources have been deployed and no ECR dependency scan has run.
+
+### A02-H2-R1-SCAN2 — Scan-record readiness handling
+- Status: IN PROGRESS — bounded readiness helper and worker/CDK integration source-tested; publication, managed validation, deployment and connected acceptance pending.
+- Observed: the initial waiter stopped on ScanNotFoundException; the same image scan subsequently completed.
+- Closure: bounded readiness polling with a deadline; preserve fail-closed handling of permission and terminal scan errors; tests and connected validation; no duplicate push or scan request during readiness recovery.
+
+### A02-H2-R1-IMG1 — OS-patched Besu candidate
+- Status: IN PROGRESS — source validation complete; publication, managed validation, deployment and candidate build/scan/compatibility acceptance pending.
+- Parent: A02-H2-R1. Preserve the reviewed 26.11.2 application/JRE file contents while updating OS packages from a fixed, signature-checked Ubuntu snapshot.
+- Closure: tested build integration; published and managed-validated source; reviewed deployment; recorded candidate config/digest and package inventory; unchanged application/JRE file manifest; completed scan satisfying the existing zero-findings gate; isolated compatibility evidence. Chain startup remains separately gated.

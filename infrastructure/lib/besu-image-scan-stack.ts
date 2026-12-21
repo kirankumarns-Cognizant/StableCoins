@@ -17,6 +17,7 @@ export interface ScanPolicy {
   schemaVersion: number;
   classification: string;
   candidateImage: {
+    version?: string;
     reference: string;
     configDigest: string;
     platform: string;
@@ -45,10 +46,56 @@ export function validateScanPolicy(value: unknown): ScanPolicy {
   return policy as ScanPolicy;
 }
 
+export interface PatchSourcePolicy {
+  schemaVersion: number;
+  classification: string;
+  basePolicySha256: string;
+  dockerfileSha256: string;
+  ubuntuRelease: string;
+  snapshot: string;
+  minimumPerlBaseVersion: string;
+  runtimeUser: string;
+  chainStartupAllowed: boolean;
+  mintEnabled: boolean;
+}
+
+export function validatePatchSource(
+  baseBytes: Buffer, policyBytes: Buffer, recipeBytes: Buffer,
+): PatchSourcePolicy {
+  const base = validateScanPolicy(JSON.parse(baseBytes.toString('utf8')));
+  const policy = JSON.parse(policyBytes.toString('utf8')) as Partial<PatchSourcePolicy> | null;
+  const keys = ['schemaVersion', 'classification', 'basePolicySha256',
+    'dockerfileSha256', 'ubuntuRelease', 'snapshot', 'minimumPerlBaseVersion',
+    'runtimeUser', 'chainStartupAllowed', 'mintEnabled'].sort().join(',');
+  const minimum = typeof policy?.minimumPerlBaseVersion === 'string'
+    ? /^5\.38\.2-3\.2ubuntu0\.(\d+)$/.exec(policy.minimumPerlBaseVersion) : null;
+  if (!policy || typeof policy !== 'object' || Array.isArray(policy) ||
+      Object.keys(policy).sort().join(',') !== keys ||
+      policy.schemaVersion !== 1 || policy.classification !== 'PRIVATE_DEMO' ||
+      policy.chainStartupAllowed !== false || policy.mintEnabled !== false ||
+      policy.ubuntuRelease !== '24.04' || policy.runtimeUser !== '1000:1000' ||
+      base.candidateImage.version !== '26.11.2' ||
+      policy.basePolicySha256 !== createHash('sha256').update(baseBytes).digest('hex') ||
+      policy.dockerfileSha256 !== createHash('sha256').update(recipeBytes).digest('hex') ||
+      typeof policy.snapshot !== 'string' ||
+      !/^\d{8}T\d{6}Z$/.test(policy.snapshot) ||
+      !minimum || Number(minimum[1]) < 9) {
+    throw new Error('BESU_PATCH_SOURCE_INVALID');
+  }
+  const value = policy.snapshot;
+  const iso = `${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}T${value.slice(9,11)}:${value.slice(11,13)}:${value.slice(13,15)}.000Z`;
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime()) || date.toISOString() !== iso ||
+      date.getTime() > Date.now())
+    throw new Error('BESU_PATCH_SNAPSHOT_INVALID');
+  return policy as PatchSourcePolicy;
+}
+
 export interface BesuImageScanProps extends cdk.StackProps {
   targetAccount: string;
   sourceRevision: string;
   scanConfirmation: string;
+  patchConfirmation?: string;
 }
 
 /** Infrastructure only. Deployment never starts a build or a Besu container. */
@@ -64,6 +111,10 @@ export class BesuImageScanStack extends cdk.Stack {
       throw new Error('BESU_SCAN_EXACT_REVISION_REQUIRED');
     if (props.scanConfirmation !== 'stablecoins-besu-image-scan')
       throw new Error('BESU_SCAN_CONFIRMATION_REQUIRED');
+    if (props.patchConfirmation !== undefined &&
+        props.patchConfirmation !== 'stablecoins-besu-os-patch')
+      throw new Error('BESU_PATCH_CONFIRMATION_REQUIRED');
+    const patchMode = props.patchConfirmation === 'stablecoins-besu-os-patch';
     super(scope, id, {
       ...props, env: { account: ACCOUNT, region: REGION },
       synthesizer: new cdk.CliCredentialsStackSynthesizer(),
@@ -71,8 +122,16 @@ export class BesuImageScanStack extends cdk.Stack {
     cdk.Tags.of(this).add('Project', 'StableCoins');
     cdk.Tags.of(this).add('Environment', 'test');
     const sourceDirectory = join(__dirname, '../besu/aws');
-    const policy = validateScanPolicy(JSON.parse(
-      readFileSync(join(sourceDirectory, 'runtime-policy.json'), 'utf8')));
+    const baseBytes = readFileSync(join(sourceDirectory, 'runtime-policy.json'));
+    const policy = validateScanPolicy(JSON.parse(baseBytes.toString('utf8')));
+    let patchPolicy: PatchSourcePolicy | undefined;
+    let patchPolicyHash = 'NOT_APPLICABLE';
+    if (patchMode) {
+      const bytes = readFileSync(join(sourceDirectory, 'image-patch-policy.json'));
+      patchPolicy = validatePatchSource(baseBytes, bytes,
+        readFileSync(join(sourceDirectory, 'Dockerfile.os-patched')));
+      patchPolicyHash = createHash('sha256').update(bytes).digest('hex');
+    }
     const repository = new ecr.CfnRepository(this, 'BesuRepository', {
       repositoryName: REPOSITORY,
       imageTagMutability: ecr.TagMutability.IMMUTABLE,
@@ -112,14 +171,23 @@ export class BesuImageScanStack extends cdk.Stack {
       ],
       resources: [repository.attrArn],
     }));
+    if (patchMode) role.addToPolicy(new iam.PolicyStatement({
+      actions: ['ecr:GetDownloadUrlForLayer'],
+      resources: [repository.attrArn],
+    }));
     const work = '/tmp/stablecoins-besu-scan';
     const commands = ['set -euo pipefail', 'umask 077', `mkdir -m 700 ${work}`];
-    for (const name of ['runtime-policy.json', 'image-scan-gate.py', 'image-scan-job.py']) {
+    const assets = ['runtime-policy.json', 'image-scan-gate.py',
+      'image-scan-job.py', 'image-scan-readiness.py'];
+    if (patchMode) assets.push('image-patch-policy.json', 'Dockerfile.os-patched',
+      'image-patch-plan.py', 'image-patch-job.py');
+    for (const name of assets) {
       const encoded = readFileSync(join(sourceDirectory, name)).toString('base64');
       commands.push(`python3 -c 'import base64,pathlib; pathlib.Path("${work}/${name}").write_bytes(base64.b64decode("${encoded}"))'`);
     }
-    commands.push(
-      `python3 -B ${work}/image-scan-job.py --policy ${work}/runtime-policy.json --source-revision ${props.sourceRevision}`);
+    let invocation = `python3 -B ${work}/image-scan-job.py --policy ${work}/runtime-policy.json --source-revision ${props.sourceRevision}`;
+    if (patchMode) invocation += ` --patch-policy ${work}/image-patch-policy.json --dockerfile ${work}/Dockerfile.os-patched`;
+    commands.push(invocation);
     const buildSpec = JSON.stringify({
       version: '0.2', env: { shell: 'bash' },
       phases: { build: { 'on-failure': 'ABORT', commands } },
@@ -151,6 +219,11 @@ export class BesuImageScanStack extends cdk.Stack {
       SourceRevision: props.sourceRevision,
       PublicImage: policy.candidateImage.reference,
       ConfigDigest: policy.candidateImage.configDigest,
+      BaseConfigDigest: policy.candidateImage.configDigest,
+      ImageMode: patchMode ? 'OS_PATCH_CANDIDATE' : 'DIRECT_MIRROR',
+      UbuntuSnapshot: patchPolicy?.snapshot || 'NOT_APPLICABLE',
+      PatchPolicySha256: patchPolicyHash,
+      DockerfileSha256: patchPolicy?.dockerfileSha256 || 'NOT_APPLICABLE',
       BuildSpecSha256: createHash('sha256').update(buildSpec).digest('hex'),
       ChainStartupAllowed: 'false',
       MintEnabled: 'false',

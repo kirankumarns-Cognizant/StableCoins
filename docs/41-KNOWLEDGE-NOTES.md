@@ -2032,3 +2032,19 @@ starting the blockchain or minting tokens.
 Sources: [systemd.mount](https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html)
 (runtime mount monitoring); project storage acceptance design in ADR-020 and
 infrastructure/besu/aws/README.md.
+
+### Why can a reviewed application image still need OS package updates?
+Learned: 20 December 2026.
+
+A container bundles an application with operating-system packages and often a language runtime. Reviewing the application release and its upstream advisories does not establish that every bundled dependency is patched. An immutable image digest continues to identify the original contents after vendors publish fixes. Updating those contents creates a new image and digest that need their own validation.
+
+A dated Ubuntu archive snapshot fixes package selection for a repeatable update workflow. This does not guarantee byte-identical rebuilt images or protection against vulnerabilities discovered later. Package inventories and application-file checks help explain what changed.
+
+Sources: https://snapshot.ubuntu.com/ ; https://ubuntu.com/security/notices/USN-9884-1
+
+### Does corporate OpenAI access necessarily mean unlimited usage?
+Learned: 20 December 2026.
+
+Corporate workspaces can have shared credit balances, individual or group usage limits, and workspace spending controls. The agreement and administrator settings determine the applicable allowance. Feature permission and remaining allowance are separate concepts; a connection or local-tool error alone does not establish quota exhaustion.
+
+Sources: https://help.openai.com/en/articles/20001001-manage-usage-limits-and-overages-in-chatgpt-enterprise-and-edu ; https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan

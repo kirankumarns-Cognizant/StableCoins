@@ -67,11 +67,9 @@ class FakeCommands:
                                   {"images": [], "failures": [{"failureCode": self.lookup_failure}]})
             if action == ("ecr", "get-login-password"):
                 return "synthetic-ecr-password"
-            if action == ("ecr", "wait"):
+            if action == ("ecr", "describe-image-scan-findings"):
                 if self.wait_error:
                     raise RuntimeError("SYNTHETIC_WAIT_FAILURE")
-                return ""
-            if action == ("ecr", "describe-image-scan-findings"):
                 return json.dumps(self.scan)
         if args[0] == "docker":
             assert args[1] == "--config"

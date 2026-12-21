@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "classification": "PRIVATE_DEMO",
+  "basePolicySha256": "c4ed2e810140a30e65227a69e0f3192fc10684aa9f7edeb1179b76500561088b",
+  "dockerfileSha256": "c0a36a0ba55c81da54da2d276fbcfa6bce8a6eb92ffefe2386f39f150b0acabd",
+  "ubuntuRelease": "24.04",
+  "snapshot": "20261220T190000Z",
+  "minimumPerlBaseVersion": "5.38.2-3.2ubuntu0.9",
+  "runtimeUser": "1000:1000",
+  "chainStartupAllowed": false,
+  "mintEnabled": false
+}

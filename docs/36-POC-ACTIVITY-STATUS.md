@@ -3375,3 +3375,23 @@ Implemented a dedicated retained, encrypted, immutable ECR repository and a manu
 The job role is restricted to its repository and logs, with regional registry authentication/configuration permissions. The six application repositories and EC2 host role are unchanged.
 Validation: TypeScript compilation passed; two CDK/build suites passed 13 tests. Full root AWS CloudShell Python suite passed 154 tests with zero skips at 2026-12-20 19:39:13 UTC.
 These are source tests. Publication, managed validation, reviewed CDK deployment and actual scanning remain pending. No scan approval, blockchain startup or minting acceptance is claimed.
+
+### Besu dependency scan blocked — 2026-12-20T20:00:34+00:00
+Reference: A02-H2-R1-SCAN1. Recorded: 2026-12-20T20:04:44.526630+00:00.
+Managed validation passed and the dedicated scan infrastructure was deployed. The mirror worker verified config identity and pushed private digest sha256:8a7dd01f596e3fff1505740a1f7005e769fb4c418088c0718fa8437187c2c7a6. Its build stopped on ScanNotFoundException before findings assessment. The later ECR scan completed with counts {"CRITICAL": 4, "HIGH": 27, "LOW": 14, "MEDIUM": 37}. Image acceptance is blocked by the existing zero-findings gate. No chain startup or minting is authorized. Next: review remediation metadata. Waiter readiness is tracked by A02-H2-R1-SCAN2.
+
+### Scan readiness source integration — 2026-12-20T20:54:09.701413+00:00
+References: A02-H2-R1-SCAN2, A02-H2-R1-IMG1. The helper passed eight focused tests. Worker/CDK integration passed 12 Python worker tests and 9 CDK tests. Recipe/policy validation previously passed ten tests. Changes remain local and undeployed. The deployed revision is still 6651443; the image remains blocked by its recorded dependency findings.
+
+### Patched-image worker source tests — 2026-12-21T03:52:38.170646+00:00
+Reference: A02-H2-R1-IMG1. Passed 12 focused tests with zero skips. AWS and Docker commands were mocked; temporary-file receipt handling was exercised. No candidate image was built or scanned. Source remains uncommitted and undeployed; connected acceptance remains pending.
+
+### Patch-mode source integration — 2026-12-21T04:05:21.954200+00:00
+Reference: A02-H2-R1-IMG1. TypeScript compilation and targeted CLI/worker/CDK/build tests passed. Patch mode requires explicit confirmation; its extra ECR layer-read permission is limited to the Besu repository. These are source tests. No patched image was built, scanned or approved; deployment remains unchanged.
+
+### Patched-image full Python regression — 2026-12-21T06:55:29.581128+00:00
+Reference: A02-H2-R1-IMG1. Passed 189 tests with zero skips in root AWS CloudShell; git diff whitespace check passed. Targeted integration previously passed 17 Python tests, TypeScript compilation and 20 CDK/build tests. These are source checks. The patched image remains unbuilt and unscanned; deployment remains unchanged.
+
+### OS-patched candidate source ready for publication
+Recorded: 2026-12-21T07:23:33.908453+00:00.
+References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regression passed 189 tests with zero skips at 2026-12-21T06:55:29.581128+00:00. Targeted integration passed 17 Python tests, TypeScript compilation and 20 CDK/build tests. The patched-image build path and bounded scan readiness are implemented and source-tested. No patched candidate has been built or scanned, and the deployed stack remains at 6651443. The original image remains blocked by its recorded findings. Next: publish and validate the exact revision before reviewing and deploying the updated job.

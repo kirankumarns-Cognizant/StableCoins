@@ -416,3 +416,17 @@ reported severity. Any finding requires review; there is no bypass switch.
 A Basic scan pass describes reported findings only and does not approve chain
 startup or minting. Acceptance and remaining gaps are tracked by
 A02-H2-R1-SCAN1, A02-H2-R1 and A02-H2-SG1.
+
+## OS-patched Besu candidate — A02-H2-R1-IMG1
+
+Patch mode requires the additional CDK context `patchConfirmation=stablecoins-besu-os-patch`, alongside targetAccount, the exact sourceRevision and scanConfirmation. Without that explicit confirmation, the project retains its direct-mirror behavior.
+
+The patch recipe uses the reviewed 26.11.2 base and a fixed Ubuntu snapshot. It checks application/JRE file contents before and after OS package updates, requires the vendor-fixed Perl minimum, records package/manifest receipts, and sets runtime user 1000:1000. Normal repository authentication remains enabled.
+
+The worker validates base layers, configuration, provenance labels and receipts. A matching immutable candidate is reused after interruption. Cached-image validation requires ecr:GetDownloadUrlForLayer on this Besu repository only. Receipt containers are created, inspected and removed without starting a Besu process.
+
+Scan readiness uses bounded read-only polling. A temporarily unavailable scan record is retried until the deadline; permission and terminal scan errors stop the job. No readiness retry triggers another push or scan request.
+
+ConfigDigest/BaseConfigDigest outputs identify the reviewed base. The generated candidate config and private manifest digests come from the build result. ImageMode, UbuntuSnapshot, PatchPolicySha256 and DockerfileSha256 identify patch inputs.
+
+Source tests are not connected acceptance. The candidate must still be built, scanned against the unchanged zero-findings gate, and compatibility-tested. Chain startup and minting remain disabled. Track acceptance in A02-H2-R1-IMG1, A02-H2-R1-SCAN2, A02-H2-R1 and A02-H2-SG1.

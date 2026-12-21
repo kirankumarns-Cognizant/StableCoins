@@ -7,5 +7,6 @@ new BesuImageScanStack(app, 'StableCoinsTestBesuImageScan', {
   targetAccount: app.node.tryGetContext('targetAccount'),
   sourceRevision: app.node.tryGetContext('sourceRevision'),
   scanConfirmation: app.node.tryGetContext('scanConfirmation'),
+  patchConfirmation: app.node.tryGetContext('patchConfirmation'),
 });
 app.synth();

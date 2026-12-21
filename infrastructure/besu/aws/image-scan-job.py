@@ -24,7 +24,7 @@ def command(args, input_text=None, timeout=180):
                             text=True, timeout=timeout)
     if result.returncode:
         raise RuntimeError("COMMAND_FAILED: " + " ".join(args)
-                           + " " + result.stderr[:1500])
+                           + " " + result.stderr[-4000:])
     return result.stdout.strip()
 
 def emit(status, **values):
@@ -113,10 +113,16 @@ def mirror_and_scan(policy, revision, assess, run=command, build_id=None):
         digest = locate()
         require(digest is not None, "PUSH_OUTCOME_UNCONFIRMED")
     emit("WAITING_FOR_ECR_BASIC_SCAN", imageDigest=digest, reused=reused)
-    aws("ecr", "wait", "image-scan-complete", "--repository-name", REPOSITORY,
-        "--image-id", "imageDigest=" + digest, timeout=360)
-    report = aws("ecr", "describe-image-scan-findings", "--repository-name", REPOSITORY,
-                 "--image-id", "imageDigest=" + digest)
+    readiness_path = Path(__file__).with_name("image-scan-readiness.py")
+    readiness_spec = importlib.util.spec_from_file_location("scan_readiness", readiness_path)
+    readiness = importlib.util.module_from_spec(readiness_spec)
+    readiness_spec.loader.exec_module(readiness)
+    report = readiness.wait_for_scan(
+        lambda request_timeout: aws(
+            "ecr", "describe-image-scan-findings",
+            "--repository-name", REPOSITORY,
+            "--image-id", "imageDigest=" + digest,
+            timeout=request_timeout))
     emit("ECR_SCAN_COUNTS", imageDigest=digest,
          counts=report.get("imageScanFindings", {}).get("findingSeverityCounts"))
     result = assess(report, digest)
@@ -127,14 +133,30 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--policy", required=True)
     parser.add_argument("--source-revision", required=True)
+    parser.add_argument("--patch-policy")
+    parser.add_argument("--dockerfile")
     args = parser.parse_args()
     try:
+        require((args.patch_policy is None) == (args.dockerfile is None),
+                "PATCH_ARGUMENT_PAIR_REQUIRED")
         path = Path(__file__).with_name("image-scan-gate.py")
         spec = importlib.util.spec_from_file_location("scan_gate", path)
         gate = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(gate)
-        result = mirror_and_scan(json.loads(Path(args.policy).read_text()),
-                                 args.source_revision, gate.assess_scan)
+        if args.patch_policy is not None:
+            patch_path = Path(__file__).with_name("image-patch-job.py")
+            patch_spec = importlib.util.spec_from_file_location("patch_job", patch_path)
+            patch_job = importlib.util.module_from_spec(patch_spec)
+            patch_spec.loader.exec_module(patch_job)
+            result = patch_job.build_and_scan(
+                Path(args.policy).read_bytes(),
+                Path(args.patch_policy).read_bytes(),
+                Path(args.dockerfile).read_bytes(),
+                args.source_revision, gate.assess_scan,
+                run=command, emit=emit)
+        else:
+            result = mirror_and_scan(json.loads(Path(args.policy).read_text()),
+                                     args.source_revision, gate.assess_scan)
         emit("BESU_IMAGE_SCAN_COMPLETED", result=result)
         return 0
     except Exception as error:
