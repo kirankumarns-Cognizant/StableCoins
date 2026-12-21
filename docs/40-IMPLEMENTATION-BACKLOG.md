@@ -1194,3 +1194,9 @@ This closure does not authorize chain startup. Retain the original activation jo
 - Parent: A02-H2.
 - Scope: distinguish CloudShell/host, check required tools and saved acceptance, reuse the existing protected host/storage guard, and report prerequisites without automatic installation, initialization or startup.
 - Closure: focused tests, published source, CloudShell execution and connected host execution; document the repeatable resume command.
+
+### A02-H2-R2 — Accepted image delivery to the Besu host
+- Status: IN PROGRESS — TypeScript compilation and nine focused infrastructure/build tests passed; publication, managed validation, reviewed deployment and image delivery pending.
+- Parent: A02-H2.
+- Scope: add region-restricted ECR authentication and repository-scoped pull permissions to the existing host role. No role trust, EC2, volume, security-group or signing permissions change.
+- Closure: tested/published source; reviewed IAM-only deployment; accepted image pulled by immutable digest with an ephemeral Docker authentication profile; local config identity and host preflight pass. No chain startup through this item.
