@@ -1,7 +1,8 @@
 FROM amazoncorretto@sha256:67d03253dd66eef9397521605dddc96d8ff7079f9b2fe06200ca74b023ee7733
 USER 0:0
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-RUN . /etc/os-release; \
+RUN for tool in rpm sha256sum sort awk dnf readlink mkdir cp rm; do command -v "$tool" >/dev/null || { printf "MISSING_BUILD_TOOL: %s\n" "$tool" >&2; exit 1; }; done; \
+    . /etc/os-release; \
     test "$ID" = amzn; \
     test "$VERSION_ID" = 2023; \
     test "$(rpm -q --qf '%{ARCH}' expat)" = x86_64; \
@@ -10,6 +11,7 @@ RUN . /etc/os-release; \
     JAVA_ROOT="$(readlink -f "$JAVA_HOME")"; \
     test -d "$JAVA_ROOT"; \
     shopt -s globstar dotglob nullglob; \
+    compare_manifests() { local before after; before="$(< "$1")"; after="$(< "$2")"; [[ "$before" == "$after" ]]; }; \
     java_file_manifest() { local file; for file in "$JAVA_ROOT"/**; do if [[ -f "$file" && ! -L "$file" ]]; then sha256sum "$file"; fi; done | sort; }; \
     java_file_manifest > /tmp/java-before.sha256; \
     test -s /tmp/java-before.sha256; \
@@ -20,9 +22,9 @@ RUN . /etc/os-release; \
     test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' expat)" = 2.11.0-1.amzn2023.0.2; \
     rpm -V expat; \
     rpm -qa --qf '%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort | awk '$1!="expat"' > /tmp/packages-after.txt; \
-    cmp /tmp/packages-before.txt /tmp/packages-after.txt; \
+    compare_manifests /tmp/packages-before.txt /tmp/packages-after.txt; \
     java_file_manifest > /tmp/java-after.sha256; \
-    cmp /tmp/java-before.sha256 /tmp/java-after.sha256; \
+    compare_manifests /tmp/java-before.sha256 /tmp/java-after.sha256; \
     mkdir -p /usr/share/stablecoins; \
     cp /tmp/java-after.sha256 /usr/share/stablecoins/java-files.sha256; \
     rpm -qa --qf '%{NAME} %{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /usr/share/stablecoins/package-inventory.txt; \

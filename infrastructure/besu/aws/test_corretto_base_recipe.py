@@ -51,6 +51,27 @@ class CorrettoRecipeTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(RECIPE.encode()).hexdigest(),
                          policy["dockerfileSha256"])
         self.assertNotIn('find "$JAVA_ROOT"', RECIPE)
-        self.assertIn("cmp /tmp/java-before.sha256 /tmp/java-after.sha256", RECIPE)
-        self.assertIn("cmp /tmp/packages-before.txt /tmp/packages-after.txt", RECIPE)
+        self.assertIn("compare_manifests /tmp/java-before.sha256 /tmp/java-after.sha256", RECIPE)
+        self.assertIn("compare_manifests /tmp/packages-before.txt /tmp/packages-after.txt", RECIPE)
         self.assertIn("install -y expat-2.11.0-1.amzn2023.0.2.x86_64", RECIPE)
+
+    def test_manifest_comparison_accepts_equal_and_rejects_changed_content(self):
+        function = next(line.strip().rstrip(chr(92)).strip()
+                        for line in RECIPE.splitlines()
+                        if "compare_manifests() {" in line)
+        with tempfile.TemporaryDirectory() as directory:
+            before = Path(directory) / "before"
+            after = Path(directory) / "after"
+            before.write_text("package version1\nfile hash1\n")
+            command = function + '\ncompare_manifests "$BEFORE" "$AFTER"'
+            environment = {**os.environ, "BEFORE":str(before), "AFTER":str(after)}
+            for content, expected in (
+                ("package version1\nfile hash1\n", 0),
+                ("package version2\nfile hash1\n", 1),
+                ("package version1\nfile hash2\n", 1),
+            ):
+                after.write_text(content)
+                result = subprocess.run(
+                    ["/bin/bash", "--noprofile", "--norc", "-euo", "pipefail", "-c", command],
+                    env=environment, capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, expected, result.stderr)

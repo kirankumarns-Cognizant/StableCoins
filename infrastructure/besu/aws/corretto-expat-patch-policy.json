@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "baseReference": "amazoncorretto@sha256:67d03253dd66eef9397521605dddc96d8ff7079f9b2fe06200ca74b023ee7733",
   "baseConfigDigest": "sha256:4cf75bf5117c4f583ce8c3fdf3f1207d01d64f7e05a6a93209b885afa1e5ef28",
-  "dockerfileSha256": "b4e1e30c045ca7fa37ad9968193a3c4ad5869eb50e2c0f105303259feb495997",
+  "dockerfileSha256": "6bbb67d20c769a7784fee8d47bb351f9bf99cc36ccfe5f327149e822eb15df02",
   "releaseVersion": "2023.12.20261218",
   "fixedPackage": "expat-2.11.0-1.amzn2023.0.2.x86_64",
   "advisory": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3657.html",
