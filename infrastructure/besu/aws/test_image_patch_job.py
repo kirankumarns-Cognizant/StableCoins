@@ -119,7 +119,20 @@ class FakeCommands:
                                    else self.candidate])
             if action == "build":
                 context = Path(args[-1])
-                assert {p.name for p in context.iterdir()} == {"Dockerfile"}
+                assert {p.name for p in context.iterdir()} == {
+                    "Dockerfile", "build-ca-certificates.crt"}
+                ca = context / "build-ca-certificates.crt"
+                assert ca.is_file() and not ca.is_symlink()
+                data = ca.read_bytes()
+                assert b"-----BEGIN CERTIFICATE-----" in data
+                assert b"PRIVATE KEY" not in data
+                verifier = job.ssl.SSLContext(job.ssl.PROTOCOL_TLS_CLIENT)
+                certificates = job.re.findall(
+                    b"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",
+                    data, job.re.DOTALL)
+                verifier.load_verify_locations(
+                    cadata=b"\n".join(certificates).decode("ascii"))
+                assert verifier.cert_store_stats()["x509_ca"] > 0
                 assert (context / "Dockerfile").read_bytes() == RECIPE
                 assert "--pull=false" in args
                 labels = dict(args[i + 1].split("=", 1)

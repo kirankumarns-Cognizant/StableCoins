@@ -65,6 +65,9 @@ def patch_plan(base_bytes, policy_bytes, recipe_bytes, now=None):
     require(len(shells) == 1 and json.loads(shells[0]) ==
             ["/bin/bash", "-euo", "pipefail", "-c"], "PATCH_RECIPE_SHELL_INVALID")
     required = [
+        "COPY build-ca-certificates.crt /etc/ssl/certs/ca-certificates.crt",
+        "apt-get install --snapshot " + snapshot
+        + " --no-install-recommends --no-remove -y ca-certificates",
         "test \"$VERSION_ID\" = 24.04",
         "apt-get update --snapshot " + snapshot,
         "apt-get indextargets --snapshot " + snapshot,

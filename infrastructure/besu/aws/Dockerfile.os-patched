@@ -1,5 +1,6 @@
 FROM hyperledger/besu@sha256:d061e11485c825e76e77419a073db4b16bd4591b435de16d68355855f001fe99
 USER 0:0
+COPY build-ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN . /etc/os-release; \
     test "$ID" = ubuntu; \
@@ -20,6 +21,7 @@ RUN . /etc/os-release; \
         *) echo "UNPINNED_APT_INDEX: $uri" >&2; exit 1 ;; \
       esac; \
     done < /tmp/stablecoins-apt-indexes.txt; \
+    DEBIAN_FRONTEND=noninteractive apt-get install --snapshot 20261220T190000Z --no-install-recommends --no-remove -y ca-certificates; \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade \
       --snapshot 20261220T190000Z --with-new-pkgs \
       --no-install-recommends --no-remove -y; \

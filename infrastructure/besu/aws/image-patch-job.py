@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import ssl
 from pathlib import Path
 import re
 import tempfile
@@ -111,6 +112,33 @@ def read_receipts(docker, reference, directory, run, policy):
                           for name, value in data.items()},
         "receiptContainerStarted": False, "receiptContainerRemoved": True}
 
+def write_build_ca(context):
+    configured = ssl.get_default_verify_paths().cafile
+    require(bool(configured), "PATCH_BUILD_CA_BUNDLE_MISSING")
+    source = Path(configured).resolve(strict=True)
+    metadata = source.stat()
+    require(source.is_file() and metadata.st_uid == 0
+            and metadata.st_mode & 0o022 == 0,
+            "PATCH_BUILD_CA_BUNDLE_UNTRUSTED")
+    data = source.read_bytes()
+    require(0 < len(data) <= 4194304
+            and b"-----BEGIN CERTIFICATE-----" in data
+            and b"PRIVATE KEY" not in data,
+            "PATCH_BUILD_CA_BUNDLE_INVALID")
+    verifier = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    certificates = re.findall(
+        b"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",
+        data, re.DOTALL)
+    require(bool(certificates), "PATCH_BUILD_CA_CERTIFICATES_MISSING")
+    verifier.load_verify_locations(cadata=b"\n".join(certificates).decode("ascii"))
+    require(verifier.cert_store_stats()["x509_ca"] > 0,
+            "PATCH_BUILD_CA_BUNDLE_EMPTY")
+    target = Path(context) / "build-ca-certificates.crt"
+    with target.open("xb") as stream:
+        stream.write(data)
+    target.chmod(0o644)
+    return hashlib.sha256(data).hexdigest()
+
 def build_and_scan(base_bytes, policy_bytes, recipe_bytes, revision,
                    assess, run, emit, build_id=None):
     build_id = build_id if build_id is not None else os.environ.get("CODEBUILD_BUILD_ID", "")
@@ -187,6 +215,9 @@ def build_and_scan(base_bytes, policy_bytes, recipe_bytes, revision,
                 "PATCH_BASE_IMAGE_IDENTITY_MISMATCH")
         if not reused:
             (context / "Dockerfile").write_bytes(recipe_bytes)
+            ca_digest = write_build_ca(context)
+            emit("BUILD_CA_BUNDLE_PREPARED", sha256=ca_digest,
+                 source="MANAGED_WORKER_SYSTEM_TRUST")
             labels = {
                 "org.stablecoins.patch.inputs": plan["inputDigest"],
                 "org.stablecoins.base.config": plan["baseConfigDigest"],

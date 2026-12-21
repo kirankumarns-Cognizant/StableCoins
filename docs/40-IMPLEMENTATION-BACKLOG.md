@@ -1179,3 +1179,10 @@ No architecture change or business-service activation. Burning/portability defer
 - Parent: A02-H2-R1-IMG1.
 - Failed build: 5cf9f656-58ea-436d-856b-e5d9a0ba0a87.
 - Closure: retain Docker build failure output, identify and correct the observed cause, and complete the candidate build and scan without weakening package verification.
+
+### A02-H2-R1-IMG1-F3 — Bootstrap image HTTPS trust
+- Status: IN PROGRESS — source written; tests pending.
+- Parent: A02-H2-R1-IMG1.
+- Observed cause: build 1b58630e-5b1f-47b3-b2d8-798a22a42990 reported no system certificates and failed HTTPS verification for the Ubuntu snapshot.
+- Correction: validate and copy the managed worker system CA bundle into the build context, record its hash, then install ca-certificates from the signed fixed snapshot.
+- Closure: bootstrap and rejection tests pass; managed build completes with HTTPS and package-signature verification enabled; candidate scan acceptance remains under the parent.
