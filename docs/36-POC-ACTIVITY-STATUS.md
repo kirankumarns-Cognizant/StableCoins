@@ -3421,3 +3421,9 @@ References: A02-H2-R1-IMG1 and A02-H2-R1-SCAN2. Full Linux-root Python regressio
 - Ten focused tests and live CloudShell execution passed.
 - Owner confirmed Compose 5.8.1 installation and engine query on the Besu host; no containers started.
 - Checksum manifest prepared for eight host-bundle files. Host deployment/execution remains pending under A02-H2-P1.
+
+### Offline AWS chain planner - CloudShell source validation
+RecordedAtUTC: 2026-12-22T05:10:28.839451+00:00. Reference: A02-H2-C1.
+Verified source archive imported at base 94bf8c7; 15 focused tests passed.
+Planner performs offline input checks only; initialization/startup/minting remain disabled.
+Publication and exact-source managed validation are separate milestones.

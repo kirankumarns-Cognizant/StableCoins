@@ -1200,3 +1200,15 @@ This closure does not authorize chain startup. Retain the original activation jo
 - Parent: A02-H2.
 - Scope: add region-restricted ECR authentication and repository-scoped pull permissions to the existing host role. No role trust, EC2, volume, security-group or signing permissions change.
 - Closure: tested/published source; reviewed IAM-only deployment; accepted image pulled by immutable digest with an ephemeral Docker authentication profile; local config identity and host preflight pass. No chain startup through this item.
+
+### A02-H2-C1 - AWS chain initialization tooling
+- Status: IN PROGRESS. Offline planner implemented; 15 focused tests passed in CloudShell.
+- Parent: A02-H2; startup identity acceptance remains A02-H2-SG1.
+- Scope: validate pinned host/storage/image/network and explicit public setup-account/gas inputs without host changes, key generation or startup.
+- Remaining: publication and exact-revision managed validation; complete dependency delivery; reviewed dedicated setup identity/gas intent; explicit durable initializer and connected acceptance.
+- Existing public payment wallets remain unchanged. Metadata inventory found no matching issuer/setup/wallet records under searched StableCoins prefixes in us-west-2; this is not proof of absence elsewhere.
+- Closure: tested/published/managed-validated tooling; explicit initialization on verified storage; protected identities, interruption/concurrency guards and retained-state evidence. No financial activation.
+### A02-H2-TLS1 - Private Besu application RPC transport
+- Status: OPEN under A02/A03-I1 and accepted ADR-020.
+- Closure: approved private DNS/certificate provisioning, TLS termination and renewal, Java hostname/chain verification, blockchain-service-only ingress and restricted application RPC methods, with connected acceptance.
+- No cleartext substitution or administrative RPC on the application endpoint.

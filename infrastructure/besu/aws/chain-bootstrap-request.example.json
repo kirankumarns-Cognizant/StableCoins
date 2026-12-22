@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "accountId": "640237069320",
+  "region": "us-west-2",
+  "instanceId": "i-0edc4eea9a8efa5ee",
+  "dataVolumeId": "vol-008eb90fe37e59666",
+  "filesystemUUID": "99be4cee-b185-4471-a76c-fc5533b5c97d",
+  "mountpoint": "/srv/stablecoins/besu",
+  "networkId": "besu-aws",
+  "chainId": 20261125,
+  "setupAccount": null
+}
