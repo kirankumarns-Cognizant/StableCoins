@@ -6,6 +6,7 @@ const expected=[['payment-service','IssuerCustomerSetupIT',4],['payment-service'
 const unitExpected=[['platform-flow','IssuerContractTest',7],['platform-flow','IssuerRuntimePolicyTest',4],['platform-flow','IssuerRecoveryTest',6],['blockchain-service','AwsIssuerSigningServiceTest',6],['payment-service','IssuerAccessSecurityTest',8]];
 function commands(managed=false){const list = [
  ['npm',['--prefix','infrastructure/besu','ci','--ignore-scripts','--no-fund']],
+ ['npm',['--prefix','infrastructure/besu','test']],
  ['npm',['--prefix','infrastructure/besu/issuer','ci','--ignore-scripts','--no-fund']],
  ['npm',['--prefix','infrastructure/besu/issuer','test']],
  ['npm',['--prefix','infrastructure/besu/issuer','audit']],

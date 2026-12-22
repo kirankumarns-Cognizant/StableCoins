@@ -7,5 +7,5 @@ new IssuerCredentialKeyStack(app, 'StableCoinsTestIssuerCredentialKey', {
   targetAccount: app.node.tryGetContext('targetAccount'),
   sourceRevision: app.node.tryGetContext('sourceRevision'),
   issuerCredentialKeyConfirmation: app.node.tryGetContext('issuerCredentialKeyConfirmation'),
-  description: 'Dedicated retained issuer credential encryption key; no secret values or chain activation',
+  description: 'Retained issuer credential key and dedicated setup-account provisioning role',
 });

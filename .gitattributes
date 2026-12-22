@@ -3,3 +3,7 @@
 *.sh text eol=lf
 services/mvnw text eol=lf
 **/Dockerfile text eol=lf
+
+# Compared byte-for-byte with generated Besu configuration.
+services/payment-service/src/test/resources/besu-catalog.properties text eol=lf
+services/payment-service/src/test/resources/besu-staged.properties text eol=lf

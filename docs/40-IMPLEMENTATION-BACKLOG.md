@@ -1212,3 +1212,9 @@ This closure does not authorize chain startup. Retain the original activation jo
 - Status: OPEN under A02/A03-I1 and accepted ADR-020.
 - Closure: approved private DNS/certificate provisioning, TLS termination and renewal, Java hostname/chain verification, blockchain-service-only ingress and restricted application RPC methods, with connected acceptance.
 - No cleartext substitution or administrative RPC on the application endpoint.
+
+### A03-I1-KMS1 — Separate AWS issuer credential encryption key
+
+- Parent: A03-I1 under ADR-020. Dedicated key deployment and live configuration verification are complete. See the 2026-12-22 activity entry for build and deployment evidence.
+- Pending under A03-I1: demonstrate least-privilege credential delivery and verify issuer signer readiness. This deployment created the encryption key and alias only.
+- Next decision for A02-H2-C1: approve the private-demo setup identity and its opening native-gas allocation in wei. Wallet provisioning, runtime grants and chain startup require separate approval.

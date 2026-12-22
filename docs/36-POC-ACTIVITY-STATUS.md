@@ -3427,3 +3427,9 @@ RecordedAtUTC: 2026-12-22T05:10:28.839451+00:00. Reference: A02-H2-C1.
 Verified source archive imported at base 94bf8c7; 15 focused tests passed.
 Planner performs offline input checks only; initialization/startup/minting remain disabled.
 Publication and exact-source managed validation are separate milestones.
+
+### 2026-12-22 — AWS issuer credential encryption key deployed (A03-I1-KMS1)
+
+All 17 focused tests passed locally. CodeBuild run `stablecoins-test-backend-build:c0a93041-8920-4a92-98e5-12b343b44282` resolved GitHub revision `ab030fb9279eab6c868e067cb1f50d4a5d51b352`, logged `PASS test/issuer-credential-key.test.ts` and finished `SUCCEEDED`.
+CloudFormation reported `CREATE_COMPLETE` for `StableCoinsTestIssuerCredentialKey` in `us-west-2` with termination protection enabled.
+KMS resolved `alias/stablecoins-testing-issuer-credentials` to the stack's enabled, single-region, customer-managed symmetric encryption key. The live policy matched the 17 reviewed administrative actions delegated to the account, with no application-use permissions. KMS confirmed automatic rotation every 365 days.

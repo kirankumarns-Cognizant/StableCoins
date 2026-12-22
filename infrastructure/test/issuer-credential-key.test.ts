@@ -11,11 +11,11 @@ function stack(overrides: Partial<IssuerCredentialKeyProps> = {}) {
   return new IssuerCredentialKeyStack(new cdk.App(), 'IssuerKeyTest', { ...props, ...overrides });
 }
 
-test('creates exactly a new key and alias, with no credentials or runtime resources', () => {
+test('contains the retained key, its alias and one provisioning role', () => {
   const template = Template.fromStack(stack());
   template.resourceCountIs('AWS::KMS::Key', 1);
   template.resourceCountIs('AWS::KMS::Alias', 1);
-  expect(Object.keys(template.toJSON().Resources)).toHaveLength(2);
+  expect(Object.keys(template.toJSON().Resources)).toHaveLength(3);
   expect(JSON.stringify(template.toJSON())).not.toContain('c3e9c2b9-a750-425a-b9bb-c329ddfb6f6c');
   expect(JSON.stringify(template.toJSON())).not.toContain('alias/stablecoins-testing-besu-data');
 });
@@ -30,7 +30,7 @@ test('key is enabled, symmetric encryption only, single region, and rotates annu
 });
 
 test('both resources retain identity on stack deletion and replacement', () => {
-  for (const resource of Object.values(Template.fromStack(stack()).toJSON().Resources) as any[]) {
+  for (const resource of (Object.values(Template.fromStack(stack()).toJSON().Resources) as any[]).filter(r => r.Type.startsWith("AWS::KMS::"))) {
     expect(resource.DeletionPolicy).toBe('Retain');
     expect(resource.UpdateReplacePolicy).toBe('Retain');
   }
@@ -42,10 +42,20 @@ test('dedicated alias targets only the newly defined key', () => {
   });
 });
 
-test('key policy delegates only explicit account administration, without data use or grants', () => {
+test('key administration is preserved and data use is scoped to setup custody', () => {
   const resource: any = Object.values(Template.fromStack(stack()).findResources('AWS::KMS::Key'))[0];
   const statements = resource.Properties.KeyPolicy.Statement;
-  expect(statements).toHaveLength(1);
+  expect(statements).toHaveLength(2);
+  const secretArn = 'arn:aws:secretsmanager:us-west-2:640237069320:secret:stablecoins/testing/besu/setup-account-??????';
+  expect(statements[1]).toEqual({
+    Sid: 'SetupCredentialViaSecretsManager', Effect: 'Allow', Resource: '*',
+    Principal: { AWS: 'arn:aws:iam::640237069320:root' }, Action: ['kms:GenerateDataKey','kms:Decrypt'],
+    Condition: {
+      ArnEquals: { 'aws:PrincipalArn': 'arn:aws:iam::640237069320:role/stablecoins-testing-besu-setup-provisioner' },
+      StringEquals: { 'kms:ViaService': 'secretsmanager.us-west-2.amazonaws.com' },
+      StringLike: { 'kms:EncryptionContext:SecretARN': secretArn },
+    },
+  });
   expect(statements[0]).toMatchObject({ Sid: 'AccountKeyAdministration', Effect: 'Allow',
     Principal: { AWS: 'arn:aws:iam::640237069320:root' }, Resource: '*' });
   expect(statements[0].Action).toEqual([
@@ -78,7 +88,8 @@ test('outputs bind source and keep all use and activation boundaries disabled', 
   t.hasOutput('SourceRevision', { Value: props.sourceRevision });
   t.hasOutput('KeyAlias', { Value: ISSUER_KEY_ALIAS });
   t.hasOutput('KeyPurpose', { Value: 'ISSUER_CREDENTIAL_ENCRYPTION_ONLY' });
-  for (const name of ['CredentialUseGranted', 'WalletsProvisioned', 'ChainStartupAllowed', 'MintEnabled'])
+  t.hasOutput('CredentialUseGranted', { Value: 'true' });
+  for (const name of ['WalletsProvisioned', 'ChainStartupAllowed', 'MintEnabled'])
     t.hasOutput(name, { Value: 'false' });
 });
 
@@ -101,4 +112,28 @@ test.each(['', 'main', 'abc123', '0'.repeat(40), 'A'.repeat(40)])('rejects inval
 test('requires exact issuer-key stage confirmation', () => {
   expect(() => stack({ issuerCredentialKeyConfirmation: 'stablecoins-besu-os-patch' }))
     .toThrow('EXACT_CONFIRMATION_REQUIRED');
+});
+
+test('only the operator may assume the provisioner and all permissions are resource scoped', () => {
+  const resources = Template.fromStack(stack()).findResources('AWS::IAM::Role');
+  const role = resources.SetupProvisioner.Properties;
+  expect(role.RoleName).toBe('stablecoins-testing-besu-setup-provisioner');
+  expect(role.MaxSessionDuration).toBe(3600);
+  expect(role.AssumeRolePolicyDocument.Statement).toEqual([{
+    Effect: 'Allow', Action: 'sts:AssumeRole',
+    Principal: { AWS: 'arn:aws:iam::640237069320:role/cloudboost_account_operator' },
+  }]);
+  expect(role.ManagedPolicyArns).toBeUndefined();
+  expect(role.Policies).toHaveLength(1);
+  const statements = role.Policies[0].PolicyDocument.Statement;
+  expect(statements.flatMap((s: any) => s.Action)).toEqual([
+    'secretsmanager:CreateSecret','secretsmanager:TagResource','secretsmanager:DescribeSecret',
+    'secretsmanager:GetSecretValue','kms:DescribeKey','kms:GenerateDataKey','kms:Decrypt',
+  ]);
+  for (const s of statements.slice(0,4))
+    expect(s.Resource).toBe('arn:aws:secretsmanager:us-west-2:640237069320:secret:stablecoins/testing/besu/setup-account-??????');
+  for (const s of statements.slice(4))
+    expect(s.Resource).toEqual({ 'Fn::GetAtt': ['IssuerCredentialKey','Arn'] });
+  expect(statements[0].Condition.ArnEquals['secretsmanager:KmsKeyArn']).toEqual(statements[4].Resource);
+  expect(statements[3].Condition.StringEquals['aws:ResourceTag/Custodian']).toBe('stablecoinscustodian');
 });
